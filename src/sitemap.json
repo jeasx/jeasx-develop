@@ -6,11 +6,11 @@
       "href": "https://github.com/jeasx/jsx-async-runtime",
       "text": "<jsx-async-runtime />"
     },
-    "intro": "At its core, Jeasx turns JSX into HTML using jsx-async-runtime. If you know JSX from React, it will feel familiar, but there's a twist: components can be async, so they can simply await data before rendering. The examples in this section show how that works on the server, how pages can stream to the browser piece by piece, and how the very same components can also run in the browser.",
+    "intro": "Jeasx turns JSX into HTML with jsx-async-runtime. It feels like React, but components can be async and simply await data before rendering, on the server and in the browser.",
     "topics": [
       {
         "title": "Server-side JSX",
-        "description": "Learn how JSX works on the server, where every component simply returns HTML. These examples show what you can put into JSX (text, numbers, arrays, even promises that resolve later), how to pass request data down to every component without prop drilling, how to fill components with named slots and render props, how to cache the HTML of slow components, how to tweak the generated HTML globally, how to build web components with Shadow DOM, and how to test your components like plain functions.",
+        "description": "JSX on the server, where every component returns HTML: what JSX can render, context instead of prop drilling, slots, component caching, global HTML tweaks, web components and unit tests.",
         "links": [
           { "path": "/essentials", "title": "JSX essentials" },
           { "path": "/context", "title": "'this' as context" },
@@ -25,7 +25,7 @@
       },
       {
         "title": "Streaming",
-        "description": "Slow data shouldn't make your visitors stare at a blank screen. With streaming, the browser receives and shows the parts of a page that are ready right away, while slower parts (like a sluggish API) follow as soon as they arrive. These examples show different strategies: loading several sources at once, filling placeholders in any order, loading content only when it scrolls into view, and streaming from async iterables or a ReadableStream.",
+        "description": "Show what's ready right away and stream slower parts as they arrive: parallel loading, out-of-order placeholders, lazy loading, async iterables and ReadableStreams.",
         "links": [
           { "path": "/parallel", "title": "Parallel loading" },
           { "path": "/streaming", "title": "Streaming HTML" },
@@ -38,7 +38,7 @@
       },
       {
         "title": "Isomorphic apps",
-        "description": "\"Isomorphic\" means the same code runs on the server and in the browser. The server sends a fully rendered first page, so it loads fast and works without JavaScript. Once JavaScript is available, the browser takes over and re-renders the very same JSX components after every click, with no React, virtual DOM or hydration step involved. Try the interactive apps below, then turn off JavaScript: they still work with plain HTML forms.",
+        "description": "The same JSX runs on server and browser: a fast server-rendered first page, then client-side re-rendering without virtual DOM or hydration. Turn off JavaScript and they still work.",
         "links": [
           { "path": "/todos", "title": "Todos" },
           { "path": "/lottery", "title": "Lottery" },
@@ -51,7 +51,7 @@
       },
       {
         "title": "Client-side apps and games",
-        "description": "JSX isn't only for servers: jsx-async-runtime also renders directly in the browser. These examples are fully interactive pages built entirely on the client, from components that fetch their own data and live-updating feeds to small games that redraw the screen many times per second. A good place to see how far plain JSX can go without a big frontend framework.",
+        "description": "jsx-async-runtime also renders in the browser: data-fetching components, live feeds and small games, all without a big frontend framework.",
         "links": [
           { "path": "/client-jsx", "title": "Solar system" },
           { "path": "/social-feed", "title": "Social feed" },
@@ -70,11 +70,11 @@
   {
     "id": "framework",
     "title": "From pages to production",
-    "intro": "Jeasx is more than a JSX renderer: it's a complete framework for building and running real websites. This section walks through typical tasks from a first page to a production-ready site, including server-rendered pages and forms, generating images, PDFs and emails, live updates, and the security and error handling every public site needs.",
+    "intro": "Jeasx is a complete framework for real websites: pages and forms, images, PDFs and emails, live updates, security and error handling.",
     "topics": [
       {
         "title": "Server-rendered websites and apps",
-        "description": "The classic way to build for the web: the server builds the complete HTML page and the browser just displays it. These examples cover typical real-world sites, such as a blog, a product catalog, a cookbook written in Markdown (MDX) and a multi-step booking form, using data from APIs or JSON files. They work without any client-side JavaScript; where JavaScript is available, extras like smooth page transitions and instant form validation make them feel even nicer (this is called progressive enhancement).",
+        "description": "Classic server-rendered sites like a blog, product catalog, MDX cookbook and booking form. They work without JavaScript and get progressively enhanced when it's available.",
         "links": [
           { "path": "/blog", "title": "Blog" },
           { "path": "/products", "title": "Products" },
@@ -90,7 +90,7 @@
       },
       {
         "title": "Beyond HTML: images, PDFs, emails and live streams",
-        "description": "A route in Jeasx is just a function that answers a request, so it can send back much more than web pages. These examples use JSX to generate SVG graphics, HTML emails, PDF documents and social media preview images, scale and upload images, and push live updates to the browser with Server-Sent Events or WebSockets. You'll also see how one URL can serve different formats depending on what the client asks for.",
+        "description": "A route is just a function answering a request: generate SVG, emails, PDFs and preview images, process uploads, and push live updates via Server-Sent Events or WebSockets.",
         "links": [
           { "path": "/svg", "title": "JSX for SVG" },
           { "path": "/email", "title": "JSX for emails" },
@@ -106,7 +106,7 @@
       },
       {
         "title": "Security, errors and post-processing",
-        "description": "Everything a real site needs before going live. Learn how to restrict pages to logged-in users (with a simple password prompt or a full login with sessions), keep cookies tamper-proof, defend against injected scripts with a Content Security Policy, keep bots out with a captcha, and limit how often an API can be called. The remaining examples show how to catch errors with error boundaries, so a failing or slow part of a page shows a fallback instead of breaking the whole page, and how to clean up or adjust the final HTML just before it is sent to the browser.",
+        "description": "Ready for production: login and sessions, signed cookies, Content Security Policy, bot protection, rate limiting, error boundaries and post-processing of the final HTML.",
         "links": [
           { "path": "/login", "title": "Login and sessions" },
           { "path": "/basic-auth", "title": "Basic auth" },
@@ -124,11 +124,11 @@
   {
     "id": "integrations",
     "title": "Integrations in userland",
-    "intro": "Jeasx doesn't need special plugins or adapters to work with other tools. You connect libraries like HTMX, React, Vue or Svelte yourself, with a few lines of ordinary code that you can read, understand and change. This section shows how, so you can add interactivity with the tools you already know.",
+    "intro": "No plugins or adapters needed: connect HTMX, React, Vue or Svelte yourself with a few lines of plain code.",
     "topics": [
       {
         "title": "Hypermedia with HTMX",
-        "description": "HTMX is a small library that lets you make pages interactive by adding HTML attributes instead of writing JavaScript. When a user clicks or types, HTMX asks the server for a piece of HTML and swaps it into the page. Since every Jeasx route can return such HTML snippets, the two fit together naturally. These examples show common patterns like inline editing, search-as-you-type and infinite scrolling.",
+        "description": "HTMX adds interactivity with HTML attributes by swapping in HTML snippets from the server, which any Jeasx route can return. Patterns include inline editing, active search and infinite scroll.",
         "links": [
           { "path": "/htmx", "title": "Click to edit" },
           { "path": "/active-search", "title": "Active search" },
@@ -139,7 +139,7 @@
       },
       {
         "title": "JavaScript libraries and frameworks",
-        "description": "Already know React, Vue, Svelte or another frontend framework? You can keep using it. Most of the page is rendered as fast, static HTML on the server, and your favorite framework only powers the small interactive parts (so-called islands), like a counter or a widget. Each example shows the full setup in plain code, with no special plugins, and the last one mixes several frameworks on a single page.",
+        "description": "Keep using your favorite framework for small interactive islands on otherwise static server-rendered pages, set up in plain code, even mixed on one page.",
         "links": [
           { "path": "/react", "title": "React" },
           { "path": "/preact", "title": "Preact" },
