@@ -24,18 +24,21 @@ export const THREADS = availableParallelism();
 
 // Kept on globalThis: in development, Jeasx reloads changed routes as new modules. A pool
 // started by an older version of this file is shut down instead of leaking its threads.
-const KEY = Symbol.for("jeasx-expo.raytracer.pool");
-
 /**
  * @typedef {{ angle: number, samples: number }} View
  * @typedef {{ id: number, view: View, column: number, row: number,
  *   resolve: (png: string) => void, reject: (error: unknown) => void }} Task
  * @type {{ url: string, idle: Worker[], queue: Task[], pending: Map<number, Task> }}
  */
-let pool = globalThis[KEY];
+let pool = globalThis.raytracerPool;
 if (pool?.url !== import.meta.url) {
   pool?.idle.forEach((worker) => worker.terminate());
-  pool = globalThis[KEY] = { url: import.meta.url, idle: [], queue: [], pending: new Map() };
+  pool = globalThis.raytracerPool = {
+    url: import.meta.url,
+    idle: [],
+    queue: [],
+    pending: new Map(),
+  };
 }
 
 let started = false;

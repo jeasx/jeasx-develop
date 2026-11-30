@@ -1,5 +1,8 @@
+// Alpine reads its directives (x-data, x-on, …) from the markup the server rendered.
+// This script registers the components used there and starts Alpine.
 import Alpine from "alpinejs";
 
+// Makes Alpine available in the browser console for debugging.
 globalThis.Alpine = Alpine;
 
 // The coffee bar: the menu comes from the server, everything else is client state.

@@ -3,10 +3,16 @@ import { LitElement, css, html } from "lit";
 import { classMap } from "lit/directives/class-map.js";
 import { repeat } from "lit/directives/repeat.js";
 
+// <list-animation>: a list of fruits which animates every change.
+// Each change replaces the array in the reactive property "items", so Lit renders again.
+// repeat() keys each <li> by its fruit, so Lit moves the existing element instead of
+// rewriting its text, and animate() turns the move into a smooth transition.
+
 const FRUITS = ["🍎", "🍌", "🍇", "🍉", "🍓", "🍍", "🥝", "🍑", "🍒", "🥥", "🍋", "🫐"];
 const MAX_ITEMS = FRUITS.length;
 
-export const styles = [
+// The styles stay inside the shadow DOM of the element, so they don't affect the page.
+const styles = [
   css /*css*/ `
     :host {
       display: block;
@@ -84,6 +90,7 @@ export const styles = [
 ];
 
 class ListAnimation extends LitElement {
+  // "state" properties are internal: changing them renders again, but they have no attribute.
   static properties = {
     items: { state: true },
     column: { state: true },

@@ -34,14 +34,18 @@ export function createServerStore(request, reply) {
     });
 
   /** @param {string} id */
-  const statusOf = (id) =>
-    booked().includes(id)
-      ? "yours"
-      : isTakenByOthers(state.screening, id)
-        ? "taken"
-        : selected().includes(id)
-          ? "selected"
-          : "free";
+  const statusOf = (id) => {
+    if (booked().includes(id)) {
+      return "yours";
+    }
+    if (isTakenByOthers(state.screening, id)) {
+      return "taken";
+    }
+    if (selected().includes(id)) {
+      return "selected";
+    }
+    return "free";
+  };
 
   return {
     renderer: "server",

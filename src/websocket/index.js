@@ -1,3 +1,12 @@
+// The browser side of the shared room: connects to the WebSocket route "./[socket].js",
+// sends the own pointer and draws the cursors of all other visitors.
+//
+// Messages are JSON objects with a "type":
+// - from the server: "welcome" (you and the visitors already here), "join", "move",
+//   "click" and "leave"
+// - to the server: "move" and "click" (positions as fractions of the room), "hide"
+// If the connection drops, it reconnects with a growing delay (1s, 2s, 4s… up to 30s).
+
 const $ = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
 const room = $("room");
 

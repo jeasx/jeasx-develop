@@ -1,3 +1,6 @@
+// Sends requests to the rate-limited API and shows the token bucket of the server.
+// The server reports its state with the "RateLimit-*" headers of every response.
+
 const $ = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
 const tokens = [...document.querySelectorAll(".rl-token")];
 const MAX_LOG = 12;

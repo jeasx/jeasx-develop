@@ -14,8 +14,9 @@ export default function () {
     >
       <h1>Game of Life with client-side JSX</h1>
       <p class="lead">
-        Conway's Game of Life, built from plain JSX components with{" "}
-        <a href="https://github.com/jeasx/jsx-async-runtime">jsx-async-runtime</a>.
+        Conway's Game of Life, where every generation is markup: plain JSX components with{" "}
+        <a href="https://github.com/jeasx/jsx-async-runtime">jsx-async-runtime</a> render it on the
+        server first and in your browser after that.
       </p>
       <p>
         The server renders the first generation, then the very same components render every

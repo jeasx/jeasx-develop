@@ -6,7 +6,7 @@ import cache from "../@helpers/cache";
  * Each route bundles its own copy of this module, so the cache lives on globalThis to be shared by all routes.
  */
 const TTL = 30;
-const componentCache = (globalThis.$componentCache ??= cache({ ttl: TTL * 1000 }));
+const componentCache = (globalThis.componentCache ??= cache({ ttl: TTL * 1000 }));
 
 /**
  * @typedef {object} CacheInfo

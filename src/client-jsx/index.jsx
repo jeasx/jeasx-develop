@@ -1,3 +1,7 @@
+// The same JSX that Jeasx renders on the server also renders in the browser:
+// jsxToString from "jsx-async-runtime" turns components (async ones too) into an HTML
+// string, which is put into the page with innerHTML. No virtual DOM, no hydration.
+
 import { jsxToString } from "jsx-async-runtime";
 import Planet from "./Planet";
 import Planets from "./Planets";

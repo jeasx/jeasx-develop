@@ -26,9 +26,8 @@ export default function ({ request }) {
     >
       <h1>Manage the head</h1>
       <p class="lead">
-        Like React Helmet, but built in userland: put a <code>&lt;head&gt;</code> tag into any
-        component, and its title, meta tags, styles and scripts are moved into the head of the
-        document.
+        Put a <code>&lt;head&gt;</code> tag into any component, and its title, meta tags, styles and
+        scripts are moved into the head of the document. Built in userland, like React Helmet.
       </p>
       <p>
         Duplicate titles, descriptions and keywords are replaced by the last one. A small guard

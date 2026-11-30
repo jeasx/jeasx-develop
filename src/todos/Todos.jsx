@@ -8,11 +8,17 @@ const FILTERS = [
 ];
 
 /**
- * @param {import("./state").State & { from?: string }} props
+ * Renders the todo app. The same component runs on the server and in the browser
+ * (see mount() in "../@helpers/isomorphic.js"), which reads the state from "data-state".
+ * Every button submits its form, so the app also works without JavaScript.
+ *
+ * @param {import("./state").State & { from?: string }} props from: the progress before the last change
+ *   (e.g. "40%"), so the progress bar animates from there instead of from 0
  */
 export default function Todos({ todos, status, from }) {
   const completed = todos.filter((todo) => todo.status === "completed").length;
   const active = todos.length - completed;
+  // Keyed by filter value; "All" has the value undefined.
   const counts = { undefined: todos.length, active, completed };
   const visible = todos.filter((todo) => !status || status === todo.status);
   const percent = todos.length ? Math.round((completed / todos.length) * 100) : 0;

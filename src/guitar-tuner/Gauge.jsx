@@ -12,6 +12,24 @@ const BANDS = [
   { from: 20, to: 50, tone: "far" },
 ];
 
+/** What to do with the string, by state. The space keeps the line's height while idle. */
+const HINTS = { idle: " ", tuned: "In tune", flat: "Tune up ↑", sharp: "Tune down ↓" };
+
+/**
+ * Whether the string is in tune, too low ("flat") or too high ("sharp").
+ *
+ * @param {{ cents: number } | null} note
+ */
+function stateOf(note) {
+  if (!note) {
+    return "idle";
+  }
+  if (Math.abs(note.cents) <= IN_TUNE) {
+    return "tuned";
+  }
+  return note.cents < 0 ? "flat" : "sharp";
+}
+
 /**
  * An arc from -50 to +50 cents with a needle for the detected offset and the
  * note in its center. Without a note, the marker rests in the middle and the dial is dimmed.
@@ -20,13 +38,7 @@ const BANDS = [
  */
 export default function Gauge({ note = null, frequency = null }) {
   const cents = note ? Math.max(-RANGE, Math.min(RANGE, note.cents)) : 0;
-  const state = !note
-    ? "idle"
-    : Math.abs(note.cents) <= IN_TUNE
-      ? "tuned"
-      : note.cents < 0
-        ? "flat"
-        : "sharp";
+  const state = stateOf(note);
   const ticks = Array.from({ length: 21 }, (_, i) => (i - 10) * 5);
   return (
     <div class={`gauge ${state}`}>
@@ -64,15 +76,7 @@ export default function Gauge({ note = null, frequency = null }) {
         </span>
       </div>
       <p class="status">
-        <span class="hint-text">
-          {state === "tuned"
-            ? "In tune"
-            : state === "flat"
-              ? "Tune up ↑"
-              : state === "sharp"
-                ? "Tune down ↓"
-                : " "}
-        </span>
+        <span class="hint-text">{HINTS[state]}</span>
         <span class="hz">{frequency ? `${frequency.toFixed(1)} Hz` : ""}</span>
       </p>
     </div>

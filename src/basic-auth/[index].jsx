@@ -8,7 +8,10 @@ export default function () {
       css="/basic-auth/index.css"
     >
       <h1>Basic access authentication</h1>
-      <p class="lead">A guard protects a part of this site with HTTP basic authentication.</p>
+      <p class="lead">
+        A guard protects a part of this site with HTTP basic authentication. Guards are{" "}
+        <code>[...guard].js</code> files that run before every route in their folder and below.
+      </p>
       <p>
         It checks the <code>Authorization</code> header of every request below{" "}
         <code>/basic-auth/protected</code> and answers with <code>401</code> and a{" "}

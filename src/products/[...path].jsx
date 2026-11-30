@@ -2,6 +2,9 @@ import Layout from "../Layout";
 import Image from "../sharp/Image";
 import { loadProduct } from "./products";
 
+// "[...path]" is a catch-all route: Jeasx calls it for every path below "/products/"
+// that no other route matches. It reads the id from the path itself.
+//
 // Only answer "/products/<id>" with a numeric id, not deeper paths like "/products/a/1".
 const ID_PATTERN = new URLPattern({ pathname: "/products/:id(\\d+){/}?" });
 
@@ -10,6 +13,7 @@ const ID_PATTERN = new URLPattern({ pathname: "/products/:id(\\d+){/}?" });
  */
 export default async function ({ request, reply }) {
   const id = ID_PATTERN.exec({ pathname: request.path })?.pathname.groups.id;
+  // Returning nothing tells Jeasx to try the next matching route, here the site's [404].
   if (!id) {
     return;
   }

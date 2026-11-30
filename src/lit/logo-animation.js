@@ -1,7 +1,12 @@
 import { AnimateController, animate, fade, flyBelow } from "@lit-labs/motion";
 import { LitElement, css, html } from "lit";
 
-export const styles = [
+// <logo-animation text="…">: lets the letters of its text fly in and out in a loop.
+// The AnimateController notices when an animation is done and starts the next one,
+// so the letters alternate between shown and hidden. A click pauses or resumes it.
+
+// The styles stay inside the shadow DOM of the element, so they don't affect the page.
+const styles = [
   css /*css*/ `
     :host {
       display: block;
@@ -45,6 +50,7 @@ export const styles = [
 ];
 
 class LogoAnimation extends LitElement {
+  // "text" comes from the attribute of the same name; the others are internal state.
   static properties = {
     text: { type: String },
     letters: { state: true },

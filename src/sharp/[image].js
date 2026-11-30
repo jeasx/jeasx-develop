@@ -3,6 +3,12 @@ import { join, sep } from "node:path";
 import sharp from "sharp";
 import limiter, { QueueFullError } from "./limiter";
 
+/**
+ * Serves "/sharp/image?src=…&width=…&height=…&position=…": loads a local image
+ * (from "public/images") or a remote one (from an allowed host), resizes it with sharp
+ * and converts it to the best format the browser accepts (AVIF, WebP or JPEG).
+ * Build the URL with imagePath() from "./Image.jsx", which adds a revision for caching.
+ */
 const LOCAL_IMAGE_DIR = join(process.cwd(), "public", "images");
 const ALLOWED_REMOTE_HOSTS = ["cdn.dummyjson.com"];
 const MAX_REMOTE_BYTES = 10 * 1024 * 1024;

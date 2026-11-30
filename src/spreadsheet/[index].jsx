@@ -15,7 +15,8 @@ export default function ({ cells }) {
     >
       <h1>Spreadsheet</h1>
       <p class="lead">
-        A tiny spreadsheet where the same code runs on the server and in your browser.
+        A tiny spreadsheet whose formulas and JSX components run on the server and in your browser,
+        so it recalculates while you type and still works without JavaScript.
       </p>
       <p>
         The server calculates the sheet and renders it with JSX components. In your browser, the

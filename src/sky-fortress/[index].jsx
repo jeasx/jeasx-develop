@@ -14,8 +14,9 @@ export default function () {
     >
       <h1>Sky fortress with client-side JSX</h1>
       <p class="lead">
-        An isometric arcade shooter in the style of the eighties, built from plain JSX components
-        with <a href="https://github.com/jeasx/jsx-async-runtime">jsx-async-runtime</a>.
+        An isometric arcade shooter in the style of the eighties. Every frame is an SVG, rendered by
+        plain JSX components with{" "}
+        <a href="https://github.com/jeasx/jsx-async-runtime">jsx-async-runtime</a>.
       </p>
       <p>
         The server renders the approach to the fortress, then the very same components project

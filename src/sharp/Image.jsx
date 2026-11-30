@@ -8,7 +8,7 @@ import { join } from "node:path";
  *
  * @type {Map<string, string | undefined>}
  */
-const revisions = (globalThis[Symbol.for("jeasx-expo.imageRevisions")] ??= new Map());
+const revisions = (globalThis.imageRevisions ??= new Map());
 
 export default function Image({
   src,

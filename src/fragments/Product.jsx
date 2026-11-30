@@ -1,6 +1,10 @@
 import { loadProduct } from "../products/products";
 import Image from "../sharp/Image";
 
+/**
+ * One product, rendered as an HTML fragment to swap into the page (see "./[...path].jsx").
+ * An async component: Jeasx waits for the product to load before it sends the markup.
+ */
 export async function Product({ id }) {
   // A fragment replaces part of the page, so every failure (missing product, error response,
   // network error or timeout) ends up in the same message instead of an error status.

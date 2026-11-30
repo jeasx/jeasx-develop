@@ -24,7 +24,10 @@ export default function ({ request }) {
         <h1>
           Lottery <span class="lottery-badge">6 out of 49</span>
         </h1>
-        <p class="lead">Pick six numbers, then reveal the draw.</p>
+        <p class="lead">
+          Pick six numbers, then reveal the draw. The server and your browser share one reducer and
+          JSX component, so the page works with and without JavaScript.
+        </p>
         <p>
           The server renders the first page. After that, the browser handles every click with the
           same reducer and JSX component, so no request is needed. Without JavaScript, every click

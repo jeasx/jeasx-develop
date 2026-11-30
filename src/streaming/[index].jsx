@@ -29,8 +29,7 @@ export default async function ({ request }) {
       <h1>Streaming vs. string rendering</h1>
       <p class="lead">
         Jeasx streams JSX by default: the page shell is flushed immediately and slow parts follow as
-        soon as they are ready. In v2, the complete markup was rendered to a string first and sent
-        in one go.
+        soon as they are ready, so visitors see content before the whole page is rendered.
       </p>
       <p>
         Switch between both modes and compare the numbers below. When streaming, the first byte
@@ -38,8 +37,9 @@ export default async function ({ request }) {
         string, the browser waits for the slowest result before it receives anything at all.
       </p>
       <p>
-        The guard of this example shows how to restore the former string rendering in userland: it
-        wraps <code>this.jsxToString</code> and calls <code>jsxToString</code> from{" "}
+        Before v3, Jeasx always rendered the complete page to a string first. The guard of this
+        example shows how to restore that string rendering in userland: it wraps{" "}
+        <code>this.jsxToString</code> and calls <code>jsxToString</code> from{" "}
         <code>jsx-async-runtime</code> when a route sets <code>this.jsxStream = false</code>.
       </p>
       <nav class="sx-toggle" aria-label="Rendering mode">

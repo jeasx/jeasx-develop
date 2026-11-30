@@ -32,8 +32,8 @@ export default function ({ request, reply, contacts, contact, values, errors, sa
       <div class="cte">
         <h1>Click to edit</h1>
         <p class="lead">
-          Every Jeasx route can return an HTML fragment, which makes Jeasx a perfect match for{" "}
-          <a href="https://four.htmx.org">HTMX</a>.
+          Every Jeasx route can return an HTML fragment, which is all{" "}
+          <a href="https://four.htmx.org">HTMX</a> needs to update a page without a full reload.
         </p>
         <p>
           Edit any card: HTMX fetches the form from the server and swaps it in place. Saving is

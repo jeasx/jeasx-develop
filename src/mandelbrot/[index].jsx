@@ -49,7 +49,7 @@ export default function ({ request }) {
     >
       <h1>Mandelbrot explorer</h1>
       <p class="lead">
-        Every pixel of this fractal is computed on the server and sent as inline SVG: neighbouring
+        Every pixel of this fractal is computed on the server and sent as inline SVG: neighboring
         pixels of the same color are merged into horizontal lines, and all lines of one color share
         a single path.
       </p>

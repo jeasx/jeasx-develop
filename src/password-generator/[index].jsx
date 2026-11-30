@@ -12,13 +12,13 @@ export default function () {
     >
       <h1>Password generator</h1>
       <p class="lead">
-        Strong, random passwords powered by <code>crypto.getRandomValues</code>. Everything happens
-        in your browser - nothing is sent anywhere.
+        Strong, random passwords from <code>crypto.getRandomValues</code>, rendered by a plain JSX
+        component in your browser. Nothing is sent anywhere.
       </p>
       <p>
         Each password contains at least one character from every set you enable. The list is
         rendered with <a href="https://github.com/jeasx/jsx-async-runtime">jsx-async-runtime</a>: on
-        every change, a plain JSX component is turned into HTML with <code>jsxToString</code> - no
+        every change, a plain JSX component is turned into HTML with <code>jsxToString</code>: no
         framework, no virtual DOM, no hydration.
       </p>
       <div class="vault">

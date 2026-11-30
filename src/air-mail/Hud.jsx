@@ -10,18 +10,7 @@ const MESSAGES = {
 export default function Hud({ state, best, fps = 0, day = "" }) {
   const message = MESSAGES[state.status];
   const fuel = Math.max(0, state.fuel);
-  const hint =
-    state.status === "playing" && state.crash <= 0
-      ? state.landed && state.speed === 0
-        ? state.fuel < 99.5
-          ? "Refuelling…"
-          : "Hold ▲ to take off"
-        : fuel === 0
-          ? "Out of fuel! Glide to an airstrip"
-          : fuel < 25
-            ? "Fuel low! Land on the next airstrip"
-            : ""
-      : "";
+  const hint = hintFor(state, fuel);
   return (
     <div class="hud-layer">
       <div class="hud">
@@ -68,4 +57,21 @@ export default function Hud({ state, best, fps = 0, day = "" }) {
       )}
     </div>
   );
+}
+
+/** The hint below the stats while flying, or "" if there is nothing to say. */
+function hintFor(state, fuel) {
+  if (state.status !== "playing" || state.crash > 0) {
+    return "";
+  }
+  if (state.landed && state.speed === 0) {
+    return state.fuel < 99.5 ? "Refuelling…" : "Hold ▲ to take off";
+  }
+  if (fuel === 0) {
+    return "Out of fuel! Glide to an airstrip";
+  }
+  if (fuel < 25) {
+    return "Fuel low! Land on the next airstrip";
+  }
+  return "";
 }
