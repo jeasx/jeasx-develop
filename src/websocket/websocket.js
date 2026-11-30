@@ -96,11 +96,15 @@ export function accept({ request, reply }, { onMessage, onClose, maxPayload = 40
     let length = buffer[1] & 0x7f;
     let offset = 2;
     if (length === 126) {
-      if (buffer.length < 4) return false;
+      if (buffer.length < 4) {
+        return false;
+      }
       length = buffer.readUInt16BE(2);
       offset = 4;
     } else if (length === 127) {
-      if (buffer.length < 10) return false;
+      if (buffer.length < 10) {
+        return false;
+      }
       length = Number(buffer.readBigUInt64BE(2));
       offset = 10;
     }
@@ -147,7 +151,7 @@ export function accept({ request, reply }, { onMessage, onClose, maxPayload = 40
 
   socket.on("data", (/** @type {Buffer} */ chunk) => {
     buffer = buffer.length ? Buffer.concat([buffer, chunk]) : chunk;
-    while (open && readFrame());
+    while (open && readFrame()) {}
   });
   const cleanUp = () => {
     if (open) {

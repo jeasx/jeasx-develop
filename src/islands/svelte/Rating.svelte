@@ -11,7 +11,9 @@
   const average = $derived(counts.reduce((sum, count, i) => sum + count * (i + 1), 0) / total);
 
   function rate(stars) {
-    if (mine) counts[mine - 1]--;
+    if (mine) {
+      counts[mine - 1]--;
+    }
     counts[stars - 1]++;
     mine = stars;
   }

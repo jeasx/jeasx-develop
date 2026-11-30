@@ -45,7 +45,9 @@ export function toCells(input) {
   const cells = {};
   for (const ref of REFS) {
     const value = String(input[ref] ?? "").slice(0, 100);
-    if (value.trim()) cells[ref] = value;
+    if (value.trim()) {
+      cells[ref] = value;
+    }
   }
   return cells;
 }

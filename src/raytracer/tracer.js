@@ -82,21 +82,28 @@ function nearSegment({ x, z, width }, origin, dir, t0, t1) {
  */
 function hitSheet(origin, dir) {
   // Rays starting inside a dent (reflections, shadows) leave it upwards: ignore the sheet.
-  if (dir[1] >= 0 || origin[1] < -EPSILON) return -1;
+  if (dir[1] >= 0 || origin[1] < -EPSILON) {
+    return -1;
+  }
   const t0 = -origin[1] / dir[1];
   const t1 = (-DEEPEST - origin[1]) / dir[1];
   const end = Math.min(t1, t0 + 12);
   // Only dents near the ray matter; rays passing far away from all of them hit the flat part.
   const dents = SPHERES.filter((sphere) => nearSegment(sphere, origin, dir, t0, end));
-  if (dents.length === 0) return t0;
+  if (dents.length === 0) {
+    return t0;
+  }
   // Upper bound of the slope: the dents add up, each at most depth / width * 0.86.
   const steepest = dents.reduce((sum, { depth, width }) => sum + (depth / width) * 0.86, 0);
   // Step as far as the sheet's steepest slope allows: never past the surface, few steps.
   const climb = -dir[1] + steepest * Math.hypot(dir[0], dir[2]);
   let t = t0;
   for (let i = 0; i < 40 && t < end; i++) {
-    const gap = origin[1] + dir[1] * t - sheet(origin[0] + dir[0] * t, origin[2] + dir[2] * t, dents);
-    if (gap < 1e-3) return t;
+    const gap =
+      origin[1] + dir[1] * t - sheet(origin[0] + dir[0] * t, origin[2] + dir[2] * t, dents);
+    if (gap < 1e-3) {
+      return t;
+    }
     t += gap / climb;
   }
   return Math.min(t, end);
@@ -132,7 +139,9 @@ function intersect(origin, dir) {
     const oc = sub(origin, sphere.center);
     const b = dot(oc, dir);
     const disc = b * b - dot(oc, oc) + sphere.radius * sphere.radius;
-    if (disc < 0) continue;
+    if (disc < 0) {
+      continue;
+    }
     const t = -b - Math.sqrt(disc);
     if (t > EPSILON && (!best || t < best.t)) {
       best = { t, sphere };
@@ -150,7 +159,9 @@ function sky(dir) {
   const color = mix([0.35, 0.25, 0.45], [0.04, 0.06, 0.16], Math.sqrt(t));
   // The sun: a bright disc with a warm glow around it.
   const s = Math.max(0, dot(dir, LIGHT));
-  if (s > 0.9993) return [1, 0.95, 0.85];
+  if (s > 0.9993) {
+    return [1, 0.95, 0.85];
+  }
   const glow = s ** 12 * 0.35 + s ** 200 * 0.6;
   return add(color, mul([1, 0.65, 0.35], glow));
 }
@@ -158,7 +169,9 @@ function sky(dir) {
 /** Color seen along a ray. */
 function trace(origin, dir, depth) {
   const hit = intersect(origin, dir);
-  if (!hit) return sky(dir);
+  if (!hit) {
+    return sky(dir);
+  }
 
   const point = add(origin, mul(dir, hit.t));
   let normal, color, mirror;
@@ -232,7 +245,9 @@ for (let slot = 0; slot < BURST_SLOTS; slot++) {
  */
 function sunOnScreen(cam) {
   const ahead = dot(LIGHT, cam.forward);
-  if (ahead <= 0 || intersect(cam.eye, LIGHT)) return null;
+  if (ahead <= 0 || intersect(cam.eye, LIGHT)) {
+    return null;
+  }
   const aspect = WIDTH / HEIGHT;
   return [
     dot(LIGHT, cam.right) / ahead / (aspect * cam.scale),
@@ -262,7 +277,9 @@ function flare(sun, px, py) {
     const gy = py - sun[1] * at;
     const d = Math.hypot(gx, gy) / radius;
     // Beyond 1.6 radii the soft edge has faded out.
-    if (d > 1.6) continue;
+    if (d > 1.6) {
+      continue;
+    }
     // A disc with a slightly brighter rim and a soft edge.
     const disc = (d < 1 ? 0.35 + 0.65 * d ** 4 : Math.exp(-((d - 1) * 12))) * 0.35;
     red += tint[0] * disc;
@@ -300,7 +317,10 @@ export function renderTile(view, left, top) {
         for (let px = x; px < x + block; px++) {
           let color = traced;
           if (sun) {
-            color = add(color, flare(sun, (2 * (px + 0.5)) / WIDTH - 1, 1 - (2 * (py + 0.5)) / HEIGHT));
+            color = add(
+              color,
+              flare(sun, (2 * (px + 0.5)) / WIDTH - 1, 1 - (2 * (py + 0.5)) / HEIGHT),
+            );
           }
           let i = ((py - top) * TILE + (px - left)) * 3;
           for (let c = 0; c < 3; c++) {

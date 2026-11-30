@@ -54,7 +54,9 @@ export default function Memory({ seed }) {
 
   // Two different cards stay visible for a moment, then flip back.
   useEffect(() => {
-    if (open.length !== 2) return;
+    if (open.length !== 2) {
+      return;
+    }
     const timer = setTimeout(() => dispatch({ type: "hide" }), 800);
     return () => clearTimeout(timer);
   }, [open]);

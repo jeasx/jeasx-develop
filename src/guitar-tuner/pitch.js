@@ -59,11 +59,15 @@ export function nearestString(frequency) {
 export function detectPitch(samples, sampleRate) {
   const size = samples.length;
   let rms = 0;
-  for (let i = 0; i < size; i++) rms += samples[i] * samples[i];
+  for (let i = 0; i < size; i++) {
+    rms += samples[i] * samples[i];
+  }
   // Phone microphones without automatic gain are very quiet (iOS about -50 dBFS for a
   // plucked string), so only true silence is skipped; the correlation check below
   // rejects noise regardless of the level.
-  if (Math.sqrt(rms / size) < 0.0005) return null;
+  if (Math.sqrt(rms / size) < 0.0005) {
+    return null;
+  }
 
   const minLag = Math.floor(sampleRate / 1000);
   const maxLag = Math.min(Math.floor(sampleRate / 60), size >> 1);
@@ -82,8 +86,12 @@ export function detectPitch(samples, sampleRate) {
   // Take the first peak that is nearly as high as the best one: later peaks at
   // two or three periods are just as high and would give octave errors.
   let best = 0;
-  for (let lag = minLag; lag <= maxLag; lag++) best = Math.max(best, correlation[lag]);
-  if (best < 0.8) return null;
+  for (let lag = minLag; lag <= maxLag; lag++) {
+    best = Math.max(best, correlation[lag]);
+  }
+  if (best < 0.8) {
+    return null;
+  }
   let lag = minLag;
   while (
     lag < maxLag &&

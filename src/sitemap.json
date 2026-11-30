@@ -15,8 +15,10 @@
           { "path": "/essentials", "title": "JSX essentials" },
           { "path": "/context", "title": "'this' as context" },
           { "path": "/slots", "title": "Component slots" },
-          { "path": "/component-cache", "title": "Component caching" },
+          { "path": "/toc", "title": "Table of contents" },
           { "path": "/interceptor", "title": "Intercept JSX" },
+          { "path": "/component-cache", "title": "Component caching" },
+          { "path": "/loader", "title": "Request-scoped loading" },
           { "path": "/shadow-dom", "title": "Web components" },
           { "path": "/testing", "title": "Unit tests" }
         ]
@@ -78,6 +80,7 @@
           { "path": "/products", "title": "Products" },
           { "path": "/pagination", "title": "Periodic table" },
           { "path": "/wizard", "title": "Flight booking" },
+          { "path": "/validation", "title": "Form validation" },
           { "path": "/mdx", "title": "Cookbook" },
           { "path": "/repositories", "title": "GitHub repos" },
           { "path": "/sqlite", "title": "SQLite CRUD" },

@@ -25,12 +25,16 @@ export function evaluate(cells) {
   const visiting = new Set();
 
   const valueOf = (ref) => {
-    if (ref in values) return values[ref];
+    if (ref in values) {
+      return values[ref];
+    }
     const input = (cells[ref] ?? "").trim();
     if (!input.startsWith("=")) {
       return (values[ref] = input !== "" && !isNaN(Number(input)) ? Number(input) : input);
     }
-    if (visiting.has(ref)) throw new Error("#CYCLE!");
+    if (visiting.has(ref)) {
+      throw new Error("#CYCLE!");
+    }
     visiting.add(ref);
     try {
       values[ref] = calculate(input.slice(1));
@@ -44,8 +48,12 @@ export function evaluate(cells) {
   /** A cell used in a formula: empty cells count as 0, text can't be calculated. */
   const numberOf = (ref) => {
     const value = valueOf(ref);
-    if (typeof value === "number") return value;
-    if (value === "") return 0;
+    if (typeof value === "number") {
+      return value;
+    }
+    if (value === "") {
+      return 0;
+    }
     throw new Error(value.startsWith("#") ? value : "#VALUE!");
   };
 
@@ -61,11 +69,15 @@ export function evaluate(cells) {
       )
       .replace(/[A-Z]\d+/g, (ref) => `(${numberOf(ref)})`);
     const result = arithmetic(expression);
-    if (!Number.isFinite(result)) throw new Error("#DIV/0!");
+    if (!Number.isFinite(result)) {
+      throw new Error("#DIV/0!");
+    }
     return result;
   };
 
-  for (const ref of Object.keys(cells)) valueOf(ref);
+  for (const ref of Object.keys(cells)) {
+    valueOf(ref);
+  }
   return values;
 }
 
@@ -95,18 +107,26 @@ function arithmetic(expression) {
   };
   const factor = () => {
     const token = tokens[pos++];
-    if (token === "-") return -factor();
+    if (token === "-") {
+      return -factor();
+    }
     if (token === "(") {
       const value = sum();
-      if (tokens[pos++] !== ")") throw new Error("#ERROR!");
+      if (tokens[pos++] !== ")") {
+        throw new Error("#ERROR!");
+      }
       return value;
     }
-    if (!/^\d/.test(token ?? "")) throw new Error("#ERROR!");
+    if (!/^\d/.test(token ?? "")) {
+      throw new Error("#ERROR!");
+    }
     return Number(token);
   };
 
   const value = sum();
-  if (pos < tokens.length) throw new Error("#ERROR!");
+  if (pos < tokens.length) {
+    throw new Error("#ERROR!");
+  }
   return value;
 }
 

@@ -54,7 +54,9 @@ const TRACKS = [
 function noise(ctx, time, duration, cutoff, volume) {
   const buffer = ctx.createBuffer(1, ctx.sampleRate * duration, ctx.sampleRate);
   const data = buffer.getChannelData(0);
-  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  for (let i = 0; i < data.length; i++) {
+    data[i] = Math.random() * 2 - 1;
+  }
   const source = ctx.createBufferSource();
   const filter = ctx.createBiquadFilter();
   const gain = ctx.createGain();
@@ -88,7 +90,9 @@ export default function Beats({ pattern, tempo: initialTempo }) {
       () => {
         const ctx = audio.current;
         gridRef.current.forEach((row, track) => {
-          if (row[current]) TRACKS[track].play(ctx, ctx.currentTime, current);
+          if (row[current]) {
+            TRACKS[track].play(ctx, ctx.currentTime, current);
+          }
         });
         setStep(current);
         current = (current + 1) % STEPS;

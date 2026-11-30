@@ -22,7 +22,9 @@ const cache = (globalThis.capCache ??= { nonces: new Map(), tokens: new Map() })
 function add(map, key, expires) {
   const now = Date.now();
   map.entries().forEach(([k, e]) => {
-    if (e < now) map.delete(k);
+    if (e < now) {
+      map.delete(k);
+    }
   });
   map.set(key, expires);
   if (map.size > MAX_ENTRIES) {

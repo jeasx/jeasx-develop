@@ -49,7 +49,9 @@ export default function highlightMarkup(markup, changed, kind = "added") {
 <script>
   // Scroll only this frame (scrollIntoView would move the parent page too).
   const first = document.querySelector(".added, .removed");
-  if (first) scrollTo(0, first.offsetTop - innerHeight / 3);
+  if (first) {
+    scrollTo(0, first.offsetTop - innerHeight / 3);
+  }
 </script>
 </body>
 </html>`;

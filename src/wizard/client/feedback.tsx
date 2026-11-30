@@ -45,8 +45,12 @@ export function showSummary(data: Data) {
 
 function hasValue(form: HTMLFormElement, name: string) {
   const el = form.elements.namedItem(name);
-  if (el instanceof RadioNodeList) return el.value !== "";
-  if (el instanceof HTMLInputElement) return el.type === "checkbox" ? el.checked : el.value !== "";
+  if (el instanceof RadioNodeList) {
+    return el.value !== "";
+  }
+  if (el instanceof HTMLInputElement) {
+    return el.type === "checkbox" ? el.checked : el.value !== "";
+  }
   return false;
 }
 

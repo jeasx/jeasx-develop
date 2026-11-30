@@ -42,8 +42,9 @@ async function frame(now) {
   }
   // Wait for each render, so slow devices drop frames instead of piling them up.
   await render();
-  if (state.status === "playing" || state.status === "countdown") requestAnimationFrame(frame);
-  else {
+  if (state.status === "playing" || state.status === "countdown") {
+    requestAnimationFrame(frame);
+  } else {
     running = false;
     // The state may have changed during the render, e.g. by pausing.
     render();
@@ -61,7 +62,9 @@ function toggle() {
       requestAnimationFrame(frame);
     }
   }
-  if (!running) render();
+  if (!running) {
+    render();
+  }
   game.focus();
 }
 
@@ -77,16 +80,22 @@ const KEYS = {
 };
 
 function press(event, down) {
-  if (event.target instanceof HTMLInputElement) return;
+  if (event.target instanceof HTMLInputElement) {
+    return;
+  }
   const key = KEYS[event.key.length === 1 ? event.key.toLowerCase() : event.key];
   if (key) {
     event.preventDefault();
     input[key] = down;
     // Stepping on the gas also starts a race that waits for the player.
-    if (down && key === "up" && (state.status === "ready" || state.status === "over")) toggle();
+    if (down && key === "up" && (state.status === "ready" || state.status === "over")) {
+      toggle();
+    }
   } else if (down && (event.key === " " || event.key === "Enter")) {
     // Let buttons handle their own activation.
-    if (event.target instanceof HTMLButtonElement) return;
+    if (event.target instanceof HTMLButtonElement) {
+      return;
+    }
     event.preventDefault();
     toggle();
   }
@@ -104,10 +113,14 @@ const pad = document.getElementById("pad");
 // pointer (detail 0), so that still counts.
 const isStart = (event) => /** @type {Element} */ (event.target).closest("[data-action=start]");
 pad.addEventListener("pointerup", (event) => {
-  if (event.button === 0 && isStart(event)) toggle();
+  if (event.button === 0 && isStart(event)) {
+    toggle();
+  }
 });
 pad.addEventListener("click", (event) => {
-  if (event.detail === 0 && isStart(event)) toggle();
+  if (event.detail === 0 && isStart(event)) {
+    toggle();
+  }
 });
 for (const button of pad.querySelectorAll("[data-key]")) {
   const key = /** @type {HTMLElement} */ (button).dataset.key;
@@ -115,8 +128,9 @@ for (const button of pad.querySelectorAll("[data-key]")) {
     event.preventDefault();
     input[key] = down;
     button.classList.toggle("held", down);
-    if (down && key === "up" && state.status !== "playing" && state.status !== "countdown")
+    if (down && key === "up" && state.status !== "playing" && state.status !== "countdown") {
       toggle();
+    }
   };
   button.addEventListener("pointerdown", hold(true));
   for (const type of ["pointerup", "pointercancel", "pointerleave"]) {
@@ -127,12 +141,16 @@ for (const button of pad.querySelectorAll("[data-key]")) {
 
 // A tap on the road starts or pauses the race.
 game.addEventListener("pointerup", (event) => {
-  if (event.button === 0) toggle();
+  if (event.button === 0) {
+    toggle();
+  }
 });
 
 // Pause when the tab is hidden.
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden && (state.status === "playing" || state.status === "countdown")) toggle();
+  if (document.hidden && (state.status === "playing" || state.status === "countdown")) {
+    toggle();
+  }
 });
 
 render();

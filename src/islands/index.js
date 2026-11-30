@@ -55,7 +55,9 @@ async function hydrateIsland(island) {
   const { framework, hydrate } = island.dataset;
   const root = island.querySelector(".island-root");
   const strategy = STRATEGIES[hydrate];
-  if (!(root instanceof HTMLElement) || !strategy) return;
+  if (!(root instanceof HTMLElement) || !strategy) {
+    return;
+  }
 
   setStatus(island, "waiting", hydrate === "load" ? "loading…" : `waiting for ${hydrate}`);
   await strategy(island);
@@ -79,7 +81,9 @@ async function hydrateIsland(island) {
 function setStatus(island, state, text) {
   island.dataset.state = state;
   const status = island.querySelector(".island-status");
-  if (status) status.textContent = text;
+  if (status) {
+    status.textContent = text;
+  }
 }
 
 /**
@@ -108,7 +112,9 @@ async function measureBundle(url) {
 
 /** Adds the size of a bundle to its chip and the total, once per bundle. */
 async function countBundle(framework, url) {
-  if (totals.bundles.has(url)) return;
+  if (totals.bundles.has(url)) {
+    return;
+  }
   totals.bundles.add(url);
   const { size, transferred } = await measureBundle(url);
   totals.bytes += size;
@@ -119,7 +125,9 @@ async function countBundle(framework, url) {
     const label = chip.querySelector("[data-size]");
     // A cached bundle transfers nothing, or only headers when the browser revalidates it (304).
     const cached = transferred < Math.min(size, 2048);
-    if (label) label.textContent = `${kb(size)}${cached ? " · cached" : ""}`;
+    if (label) {
+      label.textContent = `${kb(size)}${cached ? " · cached" : ""}`;
+    }
   }
   const summary = document.querySelector("[data-summary]");
   if (summary) {
@@ -135,7 +143,9 @@ function kb(bytes) {
 /** Adds an entry to the timeline: when, since navigation, an island was hydrated. */
 function addToTimeline(framework, component, hydrate) {
   const timeline = document.querySelector("[data-timeline]");
-  if (!timeline) return;
+  if (!timeline) {
+    return;
+  }
   const item = document.createElement("li");
   item.dataset.framework = framework;
   const time = document.createElement("time");

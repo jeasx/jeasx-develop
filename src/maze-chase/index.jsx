@@ -76,18 +76,24 @@ const KEYS = {
 function turn(dir) {
   state = steer(state, dir);
   // Steering also starts a game that waits for the player.
-  if (state.status === "ready" || state.status === "caught") toggle();
+  if (state.status === "ready" || state.status === "caught") {
+    toggle();
+  }
 }
 
 document.addEventListener("keydown", (event) => {
-  if (event.target instanceof HTMLInputElement) return;
+  if (event.target instanceof HTMLInputElement) {
+    return;
+  }
   const dir = KEYS[event.key];
   if (dir) {
     event.preventDefault();
     turn(dir);
   } else if (event.key === " " || event.key === "Enter") {
     // Let buttons handle their own activation.
-    if (event.target instanceof HTMLButtonElement) return;
+    if (event.target instanceof HTMLButtonElement) {
+      return;
+    }
     event.preventDefault();
     toggle();
   }
@@ -96,9 +102,14 @@ document.addEventListener("keydown", (event) => {
 /** @param {Event} event */
 function press(event) {
   const key = /** @type {Element} */ (event.target).closest("button");
-  if (!key) return;
-  if (key.dataset.action === "start") toggle();
-  else if (key.dataset.dir) turn(key.dataset.dir);
+  if (!key) {
+    return;
+  }
+  if (key.dataset.action === "start") {
+    toggle();
+  } else if (key.dataset.dir) {
+    turn(key.dataset.dir);
+  }
 }
 
 // The pad acts on release instead of on "click": while the maze renders every
@@ -107,10 +118,14 @@ function press(event) {
 // pointer (detail 0), so that still counts.
 const pad = document.getElementById("pad");
 pad.addEventListener("pointerup", (event) => {
-  if (event.button === 0) press(event);
+  if (event.button === 0) {
+    press(event);
+  }
 });
 pad.addEventListener("click", (event) => {
-  if (event.detail === 0) press(event);
+  if (event.detail === 0) {
+    press(event);
+  }
 });
 
 // Swipes on the maze steer, too.
@@ -119,12 +134,16 @@ game.addEventListener("pointerdown", (event) => {
   touch = { x: event.clientX, y: event.clientY };
 });
 game.addEventListener("pointerup", (event) => {
-  if (!touch) return;
+  if (!touch) {
+    return;
+  }
   const dx = event.clientX - touch.x;
   const dy = event.clientY - touch.y;
   touch = null;
   if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) {
-    if (state.status !== "playing") toggle();
+    if (state.status !== "playing") {
+      toggle();
+    }
     return;
   }
   turn(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : dy > 0 ? "down" : "up");
@@ -132,7 +151,9 @@ game.addEventListener("pointerup", (event) => {
 
 // Pause when the tab is hidden, so nobody gets caught while away.
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden && state.status === "playing") toggle();
+  if (document.hidden && state.status === "playing") {
+    toggle();
+  }
 });
 
 render();

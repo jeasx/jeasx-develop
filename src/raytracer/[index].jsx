@@ -38,24 +38,24 @@ export default function ({ request }) {
         dependencies.
       </p>
       <p>
-        Glossy and mirror spheres rest on a soft rubber sheet, each sinking into it by its weight.
-        A low sun throws long shadows across the bent checkerboard, its light bounces between the
+        Glossy and mirror spheres rest on a soft rubber sheet, each sinking into it by its weight. A
+        low sun throws long shadows across the bent checkerboard, its light bounces between the
         spheres and the sheet, and a lens flare with ghosts and streaks completes the view.
       </p>
       <p>
-        The image is traced in {TILE}×{TILE} pixel tiles, spiralling outwards from the center, by
-        a pool of worker threads on the server: one per CPU core, shared by all requests, so the
-        main thread stays free. Every finished tile is encoded as a PNG with nothing but{" "}
-        <code>node:zlib</code>, and an <code>async function*</code> component streams it right
-        away as an <code>&lt;img&gt;</code> with a data URL. CSS grid puts each tile in place, no matter in which order it arrives. Apart
-        from a tiny inline script that keeps your scroll position when you change the view, no
-        JavaScript runs in your browser.
+        The image is traced in {TILE}×{TILE} pixel tiles, spiralling outwards from the center, by a
+        pool of worker threads on the server: one per CPU core, shared by all requests, so the main
+        thread stays free. Every finished tile is encoded as a PNG with nothing but{" "}
+        <code>node:zlib</code>, and an <code>async function*</code> component streams it right away
+        as an <code>&lt;img&gt;</code> with a data URL. CSS grid puts each tile in place, no matter
+        in which order it arrives. Apart from a tiny inline script that keeps your scroll position
+        when you change the view, no JavaScript runs in your browser.
       </p>
       <p>
-        Switch to <em>Web Workers</em> to move the work into your browser: the server only sends
-        an empty canvas, and a pool of workers (one per CPU core) runs the very same{" "}
-        <code>tracer.js</code>. Each worker traces one tile at a time and posts its pixels back,
-        so the main thread stays free while all cores compute in parallel.
+        Switch to <em>Web Workers</em> to move the work into your browser: the server only sends an
+        empty canvas, and a pool of workers (one per CPU core) runs the very same{" "}
+        <code>tracer.js</code>. Each worker traces one tile at a time and posts its pixels back, so
+        the main thread stays free while all cores compute in parallel.
       </p>
 
       <section class="rt-studio" id="studio" aria-label="Ray tracer">
@@ -160,12 +160,16 @@ async function* Tiles({ view }) {
       traceTile(view, column, row).then((png) => ({ key, column, row, png })),
     );
   };
-  while (next < Math.min(THREADS, list.length)) submit();
+  while (next < Math.min(THREADS, list.length)) {
+    submit();
+  }
   let done = 0;
   while (running.size) {
     const { key, column, row, png } = await Promise.race(running.values());
     running.delete(key);
-    if (next < list.length) submit();
+    if (next < list.length) {
+      submit();
+    }
     done++;
     yield (
       <>
@@ -207,7 +211,9 @@ function KeepScroll() {
   const key = "raytracer-scroll";
   document.querySelector(".rt-bar").addEventListener("click", (event) => {
     const link = event.target.closest("a[href]");
-    if (!link) return;
+    if (!link) {
+      return;
+    }
     event.preventDefault();
     try {
       sessionStorage.setItem(key, String(scrollY));
@@ -219,7 +225,9 @@ function KeepScroll() {
     y = sessionStorage.getItem(key);
     sessionStorage.removeItem(key);
   } catch {}
-  if (y === null) return;
+  if (y === null) {
+    return;
+  }
   y = Number(y);
   const root = document.documentElement;
   root.style.minHeight = y + innerHeight + "px";
@@ -232,8 +240,12 @@ function KeepScroll() {
   };
   events.forEach((type) => addEventListener(type, stop, { passive: true }));
   const apply = () => {
-    if (!active) return;
-    if (Math.abs(scrollY - y) > 1) scrollTo(0, y);
+    if (!active) {
+      return;
+    }
+    if (Math.abs(scrollY - y) > 1) {
+      scrollTo(0, y);
+    }
     requestAnimationFrame(apply);
   };
   apply();

@@ -17,7 +17,9 @@ function laptime(seconds) {
 function Lights({ state }) {
   const lit = state.status === "countdown" ? 3 - Math.ceil(state.countdown) + 1 : 0;
   const go = state.status === "playing" && state.clock < 1;
-  if (!lit && !go) return null;
+  if (!lit && !go) {
+    return null;
+  }
   return (
     <div class="lights" role="status" aria-label={go ? "Go!" : `${4 - lit}`}>
       {[1, 2, 3].map((n) => (

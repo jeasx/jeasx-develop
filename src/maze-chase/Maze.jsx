@@ -53,7 +53,9 @@ function Sprite({
       </>
     );
   }
-  if (!far && Math.abs(dx) + Math.abs(dy) > 1) dx = dy = 0;
+  if (!far && Math.abs(dx) + Math.abs(dy) > 1) {
+    dx = dy = 0;
+  }
   return (
     <div
       class={`sprite ${className}`}
@@ -112,7 +114,9 @@ const POINTS_TICKS = 8;
 /** The points for an eaten ghost float up from where it was caught. */
 function Points({ ghost, tick }) {
   const caught = ghost.caught;
-  if (!caught || tick - caught.tick >= POINTS_TICKS) return null;
+  if (!caught || tick - caught.tick >= POINTS_TICKS) {
+    return null;
+  }
   return (
     <div
       class="points"
@@ -133,7 +137,9 @@ const STARS = 10;
  * render, so it plays over several ticks without restarting.
  */
 function Sparkles({ y, elapsed }) {
-  if (elapsed >= SPARKLE_TICKS) return null;
+  if (elapsed >= SPARKLE_TICKS) {
+    return null;
+  }
   return (
     <>
       {[0, COLS - 1].map((x) => (
@@ -176,8 +182,12 @@ export default function Maze({ state, previous = state, clock = 0 }) {
     >
       {WALLS.flatMap((row, y) =>
         row.map((tile, x) => {
-          if (tile === "wall") return <div class={wallClass(x, y)} />;
-          if (tile === "door") return <div class="tile door" />;
+          if (tile === "wall") {
+            return <div class={wallClass(x, y)} />;
+          }
+          if (tile === "door") {
+            return <div class="tile door" />;
+          }
           const dot = dots[y * COLS + x];
           const edge = tile === "" && (x === 0 || x === COLS - 1);
           const tunnel = edge ? (x === 0 ? " tunnel west" : " tunnel east") : "";

@@ -1,5 +1,5 @@
 import * as prettier from "prettier";
-import highlightMarkup from "../@helpers/highlightMarkup";
+import highlightMarkup from "./highlightMarkup";
 import toText from "../@helpers/toText";
 import Layout from "../Layout";
 import extractStyles from "./extractStyles";

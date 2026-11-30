@@ -53,7 +53,9 @@ export function luhn(number: string) {
     let digit = Number(number[number.length - 1 - i]);
     if (i % 2 === 1) {
       digit *= 2;
-      if (digit > 9) digit -= 9;
+      if (digit > 9) {
+        digit -= 9;
+      }
     }
     sum += digit;
   }
@@ -62,9 +64,14 @@ export function luhn(number: string) {
 
 /** Expects digits only. */
 export function cardBrand(number: string): "Visa" | "Mastercard" | "Amex" | undefined {
-  if (/^4\d{12}(\d{3}){0,2}$/.test(number)) return "Visa";
-  if (/^(5[1-5]\d{2}|222[1-9]|22[3-9]\d|2[3-6]\d{2}|27[01]\d|2720)\d{12}$/.test(number))
+  if (/^4\d{12}(\d{3}){0,2}$/.test(number)) {
+    return "Visa";
+  }
+  if (/^(5[1-5]\d{2}|222[1-9]|22[3-9]\d|2[3-6]\d{2}|27[01]\d|2720)\d{12}$/.test(number)) {
     return "Mastercard";
-  if (/^3[47]\d{13}$/.test(number)) return "Amex";
+  }
+  if (/^3[47]\d{13}$/.test(number)) {
+    return "Amex";
+  }
   return undefined;
 }

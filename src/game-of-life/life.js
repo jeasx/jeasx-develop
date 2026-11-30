@@ -23,7 +23,9 @@ const PATTERN = [
 /** The board is a flat array of booleans, row by row. */
 export function initialCells() {
   const cells = Array.from({ length: COLS * ROWS }, () => false);
-  for (const [x, y] of PATTERN) cells[y * COLS + x] = true;
+  for (const [x, y] of PATTERN) {
+    cells[y * COLS + x] = true;
+  }
   return cells;
 }
 

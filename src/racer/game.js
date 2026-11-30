@@ -66,11 +66,15 @@ function buildTrack() {
     const start = height();
     const end = start + hill * SEGMENT;
     const total = enter + hold + leave;
-    for (let n = 0; n < enter; n++)
+    for (let n = 0; n < enter; n++) {
       add(easeIn(0, curve, n / enter), easeInOut(start, end, n / total));
-    for (let n = 0; n < hold; n++) add(curve, easeInOut(start, end, (enter + n) / total));
-    for (let n = 0; n < leave; n++)
+    }
+    for (let n = 0; n < hold; n++) {
+      add(curve, easeInOut(start, end, (enter + n) / total));
+    }
+    for (let n = 0; n < leave; n++) {
       add(easeInOut(curve, 0, n / leave), easeInOut(start, end, (enter + hold + n) / total));
+    }
   }
 
   road(40, 40, 40);
@@ -101,15 +105,20 @@ function buildTrack() {
     place(i, "crowd", 1.7);
   }
   segments.forEach((segment, i) => {
-    if (Math.abs(segment.curve) >= 4 && i % 6 === 0)
+    if (Math.abs(segment.curve) >= 4 && i % 6 === 0) {
       place(i, "crowd", Math.sign(segment.curve) * 1.7);
+    }
   });
   for (let i = 20; i < segments.length - 10; i += 3 + Math.floor(rnd() * 4)) {
-    if (segments[i].sprites.length) continue;
+    if (segments[i].sprites.length) {
+      continue;
+    }
     const side = rnd() < 0.5 ? -1 : 1;
     const kind = rnd();
     place(i, kind < 0.55 ? "tree" : kind < 0.8 ? "pine" : "bush", side * (1.4 + rnd() * 2.5));
-    if (rnd() < 0.4) place(i, rnd() < 0.5 ? "tree" : "pine", -side * (1.5 + rnd() * 3));
+    if (rnd() < 0.4) {
+      place(i, rnd() < 0.5 ? "tree" : "pine", -side * (1.5 + rnd() * 3));
+    }
   }
   for (let i = 60; i < segments.length; i += 120) {
     place(i, "billboard", (i / 120) % 2 ? 1.6 : -1.6);
@@ -176,9 +185,12 @@ export function initialState() {
 
 /** Starts a new race, or continues a paused one. */
 export function start(state) {
-  if (state.status === "paused") return { ...state, status: state.clock ? "playing" : "countdown" };
-  if (state.status === "ready" || state.status === "over")
+  if (state.status === "paused") {
+    return { ...state, status: state.clock ? "playing" : "countdown" };
+  }
+  if (state.status === "ready" || state.status === "over") {
     return { ...initialState(), status: "countdown" };
+  }
   return state;
 }
 
@@ -199,7 +211,9 @@ export function step(state, input, dt) {
     const countdown = state.countdown - dt;
     return countdown > 0 ? { ...state, countdown } : { ...state, countdown: 0, status: "playing" };
   }
-  if (state.status !== "playing") return state;
+  if (state.status !== "playing") {
+    return state;
+  }
 
   let { speed, x, lap, lapTime, lastLap, bestLap, time, crash } = state;
   const segment = segmentAt(state.position + PLAYER_Z);
@@ -220,10 +234,16 @@ export function step(state, input, dt) {
   const steer = (input.left ? -1 : 0) + (input.right ? 1 : 0);
   x += steer * dx - dx * percent * segment.curve * CENTRIFUGAL;
 
-  if (input.up) speed += ACCELERATION * dt;
-  else if (input.down) speed += BRAKING * dt;
-  else speed += DECELERATION * dt;
-  if (Math.abs(x) > 1 && speed > OFFROAD_LIMIT) speed += OFFROAD_DECELERATION * dt;
+  if (input.up) {
+    speed += ACCELERATION * dt;
+  } else if (input.down) {
+    speed += BRAKING * dt;
+  } else {
+    speed += DECELERATION * dt;
+  }
+  if (Math.abs(x) > 1 && speed > OFFROAD_LIMIT) {
+    speed += OFFROAD_DECELERATION * dt;
+  }
 
   crash = Math.max(0, crash - dt);
   // The tires slide when a curve pulls hard at speed, and more so when the

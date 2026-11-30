@@ -45,7 +45,9 @@ function play() {
     const now = performance.now();
     frames = [...frames.filter((time) => now - time < 1000), now];
     await tick();
-    if (timer) timer = setTimeout(loop, 1000 / Number(speed.value));
+    if (timer) {
+      timer = setTimeout(loop, 1000 / Number(speed.value));
+    }
   };
   frames = [];
   timer = setTimeout(loop, 0);
@@ -65,11 +67,16 @@ function pause() {
  */
 async function control(event) {
   const button = /** @type {Element} */ (event.target).closest("[data-action]");
-  if (!(button instanceof HTMLElement)) return;
+  if (!(button instanceof HTMLElement)) {
+    return;
+  }
   switch (button.dataset.action) {
     case "play":
-      if (timer) pause();
-      else play();
+      if (timer) {
+        pause();
+      } else {
+        play();
+      }
       break;
     case "step":
       pause();
@@ -94,10 +101,14 @@ async function control(event) {
 // changing page like content revealed by hovering. Keyboard activation of a
 // button fires a click without a pointer (detail 0), so that still counts.
 controls.addEventListener("pointerup", (event) => {
-  if (event.button === 0) control(event);
+  if (event.button === 0) {
+    control(event);
+  }
 });
 controls.addEventListener("click", (event) => {
-  if (event.detail === 0) control(event);
+  if (event.detail === 0) {
+    control(event);
+  }
 });
 
 // Painting: pressing the mouse button on a cell toggles it, and moving over other cells
@@ -112,9 +123,13 @@ let paint = null;
  */
 function paintAt(x, y) {
   const cell = document.elementFromPoint(x, y)?.closest(".board .cell");
-  if (!(cell instanceof HTMLElement)) return;
+  if (!(cell instanceof HTMLElement)) {
+    return;
+  }
   const index = Number(cell.dataset.index);
-  if (cells[index] === paint) return;
+  if (cells[index] === paint) {
+    return;
+  }
   cells = cells.with(index, paint);
   cell.classList.toggle("alive", paint);
   cell.setAttribute("aria-pressed", String(paint));
@@ -122,7 +137,9 @@ function paintAt(x, y) {
 
 container.addEventListener("pointerdown", (event) => {
   const cell = /** @type {Element} */ (event.target).closest(".cell");
-  if (!(cell instanceof HTMLElement) || event.button !== 0) return;
+  if (!(cell instanceof HTMLElement) || event.button !== 0) {
+    return;
+  }
   event.preventDefault();
   paint = !cells[Number(cell.dataset.index)];
   paintAt(event.clientX, event.clientY);
@@ -130,14 +147,18 @@ container.addEventListener("pointerdown", (event) => {
 
 // Listen on the document, so the stroke continues (and ends) outside the board.
 document.addEventListener("pointermove", (event) => {
-  if (paint !== null) paintAt(event.clientX, event.clientY);
+  if (paint !== null) {
+    paintAt(event.clientX, event.clientY);
+  }
 });
 
 document.addEventListener("pointerup", endStroke);
 document.addEventListener("pointercancel", endStroke);
 
 async function endStroke() {
-  if (paint === null) return;
+  if (paint === null) {
+    return;
+  }
   paint = null;
   await render();
 }
@@ -145,7 +166,9 @@ async function endStroke() {
 // Keyboard users toggle a cell with Enter or Space, which fires a click without a pointer.
 container.addEventListener("click", async (event) => {
   const cell = /** @type {Element} */ (event.target).closest(".cell");
-  if (!(cell instanceof HTMLElement) || event.detail !== 0) return;
+  if (!(cell instanceof HTMLElement) || event.detail !== 0) {
+    return;
+  }
   const index = Number(cell.dataset.index);
   cells = cells.with(index, !cells[index]);
   await render();

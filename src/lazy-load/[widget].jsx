@@ -27,7 +27,9 @@ export default async function ({ request, reply }) {
  * @returns {Record<string, unknown> | null}
  */
 function parseProps(value) {
-  if (value === undefined) return {};
+  if (value === undefined) {
+    return {};
+  }
   try {
     const props = JSON.parse(String(value));
     return props && typeof props === "object" && !Array.isArray(props) ? props : null;

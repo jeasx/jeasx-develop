@@ -50,14 +50,21 @@ const MOVES = {
 form.addEventListener("keydown", (event) => {
   const input = event.target;
   const move = MOVES[event.key];
-  if (!move || !(input instanceof HTMLInputElement)) return;
+  if (!move || !(input instanceof HTMLInputElement)) {
+    return;
+  }
   const [dx, dy] = move;
   const atStart = input.selectionStart === 0 && input.selectionEnd === 0;
   const atEnd = input.selectionStart === input.value.length;
-  if ((dx < 0 && !atStart) || (dx > 0 && !atEnd)) return;
+  if ((dx < 0 && !atStart) || (dx > 0 && !atEnd)) {
+    return;
+  }
   event.preventDefault();
   const col = COLS[COLS.indexOf(input.name[0]) + dx];
   const next = col && form.elements.namedItem(col + (Number(input.name.slice(1)) + dy));
-  if (next instanceof HTMLInputElement) next.focus();
-  else if (event.key === "Enter") input.blur();
+  if (next instanceof HTMLInputElement) {
+    next.focus();
+  } else if (event.key === "Enter") {
+    input.blur();
+  }
 });

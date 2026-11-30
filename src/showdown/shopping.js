@@ -24,7 +24,9 @@ export function update(items, { action, id, text = "" }) {
   switch (action) {
     case "add": {
       const value = text.trim().slice(0, MAX_LENGTH);
-      if (!value || items.length >= MAX_ITEMS) return items;
+      if (!value || items.length >= MAX_ITEMS) {
+        return items;
+      }
       const next = Math.max(0, ...items.map((item) => item.id)) + 1;
       return [...items, { id: next, text: value, done: false }];
     }

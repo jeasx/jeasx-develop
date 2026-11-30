@@ -50,9 +50,15 @@ export const FAMILIES = [
  */
 export function family(number) {
   for (const [name, numbers] of Object.entries(GROUPS)) {
-    if (numbers.includes(number)) return name;
+    if (numbers.includes(number)) {
+      return name;
+    }
   }
-  if (number >= 57 && number <= 71) return "Lanthanide";
-  if (number >= 89 && number <= 103) return "Actinide";
+  if (number >= 57 && number <= 71) {
+    return "Lanthanide";
+  }
+  if (number >= 89 && number <= 103) {
+    return "Actinide";
+  }
   return "Transition metal";
 }

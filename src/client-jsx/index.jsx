@@ -54,9 +54,13 @@ async function fetchPlanet(name) {
 // and turns all other cards back to their front.
 function flip(event) {
   const card = event.target.closest(".planet:not(.placeholder)");
-  if (!card) return;
+  if (!card) {
+    return;
+  }
   if (event.type === "keydown") {
-    if (event.key !== "Enter" && event.key !== " ") return;
+    if (event.key !== "Enter" && event.key !== " ") {
+      return;
+    }
     event.preventDefault();
   }
   const flipped = !card.classList.contains("flipped");

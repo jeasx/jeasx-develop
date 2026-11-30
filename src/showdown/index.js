@@ -4,7 +4,9 @@
 const VERSION = new URL(import.meta.url).search;
 
 document.querySelectorAll(".fw-card[data-framework]").forEach(async (card) => {
-  if (!(card instanceof HTMLElement)) return;
+  if (!(card instanceof HTMLElement)) {
+    return;
+  }
   // A path in a variable, so esbuild doesn't inline the bundle into this loader.
   const url = `/showdown/${card.dataset.framework}/index.js${VERSION}`;
   try {
@@ -27,7 +29,9 @@ async function measure(url) {
   const entry = /** @type {PerformanceResourceTiming | undefined} */ (
     performance.getEntriesByName(new URL(url, location.href).href)[0]
   );
-  if (entry?.decodedBodySize) return entry.decodedBodySize;
+  if (entry?.decodedBodySize) {
+    return entry.decodedBodySize;
+  }
   return (await (await fetch(url, { cache: "force-cache" })).blob()).size;
 }
 
@@ -38,5 +42,7 @@ function kb(bytes) {
 
 function show(card, selector, text) {
   const element = card.querySelector(selector);
-  if (element) element.textContent = text;
+  if (element) {
+    element.textContent = text;
+  }
 }

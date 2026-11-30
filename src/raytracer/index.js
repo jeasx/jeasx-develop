@@ -5,7 +5,9 @@ const paint = /** @type {HTMLCanvasElement | null} */ (document.querySelector(".
 if (paint) {
   renderInWorkers(paint).catch((error) => {
     const busy = document.querySelector(".rt-busy");
-    if (busy) busy.textContent = `failed: ${error.message}`;
+    if (busy) {
+      busy.textContent = `failed: ${error.message}`;
+    }
   });
 }
 

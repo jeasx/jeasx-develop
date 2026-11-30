@@ -1,0 +1,201 @@
+@import "../@styles/stream.css";
+
+/* The demo, framed and labeled like a screenshot of an app: header across the top, activity and
+   team below, side by side on large screens. */
+.ld-demo {
+  display: grid;
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem 2rem;
+  margin: 2.5rem 0 2rem;
+  border: 1px dashed color-mix(in srgb, var(--primary) 50%, transparent);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--primary) 5%, transparent);
+  padding: 2rem 1.5rem 1.5rem;
+
+  @media (width > 44rem) {
+    grid-template-columns: minmax(0, 1fr) 15rem;
+  }
+
+  &::before {
+    position: absolute;
+    top: 0;
+    left: 1.5rem;
+    translate: 0 -50%;
+    border-radius: 999px;
+    background: var(--primary);
+    padding: 0.15rem 0.75rem;
+    content: "Example";
+    color: var(--primary-inverse);
+    font-weight: 600;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  h2 {
+    margin: 0 0 0.5rem;
+    color: var(--muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-align: left;
+    text-transform: uppercase;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+  }
+
+  /* The site styles set square bullets on the items themselves. */
+  li {
+    list-style: none;
+  }
+}
+
+.ld-header {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 1rem;
+  color: var(--muted);
+
+  strong {
+    color: inherit;
+    font-size: 1.1rem;
+  }
+}
+
+.ld-activity li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  padding: 0.6rem 0;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.ld-team {
+  display: grid;
+  gap: 0.5rem;
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-radius: var(--radius);
+    background: #181c25;
+    padding: 0.5rem 0.75rem;
+  }
+
+  small {
+    color: var(--muted);
+  }
+}
+
+/* A user: avatar in the user's color, then the name. */
+.ld-chip {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 600;
+}
+
+.ld-avatar {
+  display: inline-grid;
+  place-items: center;
+  box-shadow: 0 0 0 2px color-mix(in srgb, hsl(var(--hue) 70% 50%) 35%, transparent);
+  border-radius: 50%;
+  background: linear-gradient(135deg, hsl(var(--hue) 75% 55%), hsl(var(--hue) 70% 38%));
+  width: 1.75rem;
+  height: 1.75rem;
+  color: #fff;
+  font-size: 0.8rem;
+}
+
+/* The query log: numbers on top, then one bar per query on a shared time axis. */
+.ld-log {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #181c25;
+  padding: 1.5rem;
+}
+
+.ld-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 1rem;
+  margin: 0 0 1.5rem;
+
+  div {
+    border-radius: var(--radius);
+    background: color-mix(in srgb, currentColor 5%, transparent);
+    padding: 0.75rem 1rem;
+  }
+
+  dt {
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  dd {
+    margin: 0;
+    background: var(--sx-gradient);
+    background-clip: text;
+    color: transparent;
+    font-weight: 800;
+    font-size: 2rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  small {
+    font-size: 1rem;
+  }
+}
+
+.ld-timeline {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+
+  li {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr;
+    align-items: center;
+    gap: 0.75rem;
+    list-style: none;
+  }
+
+  code {
+    background: none;
+    padding: 0;
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+}
+
+/* The bar sits on a track as wide as the time axis, at the time its query ran. */
+.ld-bar {
+  position: relative;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  height: 0.6rem;
+
+  &::after {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--left);
+    border-radius: 999px;
+    background: hsl(var(--hue) 70% 55%);
+    width: var(--width);
+    content: "";
+  }
+}

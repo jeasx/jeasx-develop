@@ -29,7 +29,9 @@ function enhance(form: HTMLFormElement) {
   const answers = () => {
     const values: Form = {};
     for (const [key, value] of new FormData(form)) {
-      if (!key.startsWith("$") && typeof value === "string") values[key] = value;
+      if (!key.startsWith("$") && typeof value === "string") {
+        values[key] = value;
+      }
     }
     return { ...others, [step]: values };
   };
@@ -50,19 +52,31 @@ function enhance(form: HTMLFormElement) {
 
   form.addEventListener("input", (event) => {
     const target = event.target;
-    if (!(target instanceof HTMLInputElement)) return;
-    if (target.type === "radio" || target.type === "checkbox") touched.add(target.name);
+    if (!(target instanceof HTMLInputElement)) {
+      return;
+    }
+    if (target.type === "radio" || target.type === "checkbox") {
+      touched.add(target.name);
+    }
     // Rules depend on each other (e.g. infants ≤ adults), so a change can fix another field.
-    if (target.name === "adults") touched.add("infants");
-    if (target.name === "depart") limitReturn(form, target.value);
-    if (target.name.startsWith("card_")) formatCard(target);
+    if (target.name === "adults") {
+      touched.add("infants");
+    }
+    if (target.name === "depart") {
+      limitReturn(form, target.value);
+    }
+    if (target.name.startsWith("card_")) {
+      formatCard(target);
+    }
     check();
     showSummary(answers());
   });
 
   form.addEventListener("submit", (event) => {
     const submitter = event.submitter;
-    if (submitter instanceof HTMLButtonElement && submitter.value === "back") return;
+    if (submitter instanceof HTMLButtonElement && submitter.value === "back") {
+      return;
+    }
     slots().forEach((slot) => touched.add(slot.getAttribute("data-error-for") ?? ""));
     const errors = check();
     if (Object.keys(errors).length === 0) {
@@ -74,7 +88,9 @@ function enhance(form: HTMLFormElement) {
   });
 
   const depart = form.elements.namedItem("depart");
-  if (depart instanceof HTMLInputElement) limitReturn(form, depart.value);
+  if (depart instanceof HTMLInputElement) {
+    limitReturn(form, depart.value);
+  }
 }
 
 /**

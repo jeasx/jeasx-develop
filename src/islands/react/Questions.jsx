@@ -11,7 +11,9 @@ export default function Questions({ initial }) {
   function ask(event) {
     event.preventDefault();
     const question = text.trim();
-    if (!question) return;
+    if (!question) {
+      return;
+    }
     setQuestions((current) => [
       ...current,
       { id: Date.now(), text: question, votes: 0, mine: true },

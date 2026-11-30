@@ -4,7 +4,9 @@ customElements.define(
   class extends HTMLElement {
     connectedCallback() {
       const root = this.shadowRoot;
-      if (!root) return; // Browser without Declarative Shadow DOM: leave the light DOM alone.
+      if (!root) {
+        return;
+      } // Browser without Declarative Shadow DOM: leave the light DOM alone.
       const visits = /** @type {HTMLElement} */ (root.querySelector("[part=visits]"));
       const output = root.querySelector("output");
       root.querySelector("button").addEventListener("click", () => {

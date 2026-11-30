@@ -1,0 +1,107 @@
+@import "../@styles/card.css";
+@import "../@styles/buttons.css";
+@import "../@styles/forms.css";
+
+/* The demo, framed and labeled like on the other examples. */
+.val-demo {
+  position: relative;
+  margin: 2.5rem 0;
+  border: 1px dashed color-mix(in srgb, var(--primary) 50%, transparent);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--primary) 5%, transparent);
+  padding: 2.5rem 1rem;
+
+  &::before {
+    position: absolute;
+    top: 0;
+    left: 1.5rem;
+    translate: 0 -50%;
+    border-radius: 999px;
+    background: var(--primary);
+    padding: 0.15rem 0.75rem;
+    content: "Example";
+    color: var(--primary-inverse);
+    font-weight: 600;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+}
+
+/* The form (or the welcome message) as a card in the middle of the frame. */
+.val-card {
+  margin: 0 auto;
+  box-shadow:
+    0 0 0 1px rgb(7 8 12 / 0.4),
+    0 1rem 2.5rem rgb(7 8 12 / 0.35);
+  border-radius: var(--radius);
+  background: #181c25;
+  padding: 2rem;
+  max-width: 26rem;
+
+  h2 {
+    margin: 0 0 0.25rem;
+    font-size: 1.4rem;
+    text-align: left;
+  }
+
+  > header {
+    margin-bottom: 1.5rem;
+
+    p {
+      margin: 0;
+      color: var(--muted);
+    }
+  }
+
+  button {
+    margin-top: 0.5rem;
+    width: 100%;
+  }
+
+  > footer {
+    margin-top: 1rem;
+    color: var(--muted);
+    font-size: 0.8rem;
+    text-align: center;
+  }
+}
+
+/* A field that passed its check: green border and a check mark inside. */
+input[data-valid] {
+  border-color: color-mix(in srgb, var(--success) 70%, transparent);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2366c03a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E");
+  background-position: right 0.75rem center;
+  background-size: 1rem;
+  background-repeat: no-repeat;
+  padding-right: 2.5rem;
+}
+
+/* Shown by the server after a submission with errors. */
+.val-summary {
+  border-left: 3px solid var(--error);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--error-bg);
+  padding: 0.6rem 1rem;
+}
+
+.val-done {
+  text-align: center;
+
+  h2 {
+    text-align: center;
+  }
+}
+
+.val-check {
+  display: grid;
+  place-items: center;
+  margin: 0 auto 1rem;
+  border-radius: 50%;
+  background: var(--success);
+  width: 3.5rem;
+  height: 3.5rem;
+  color: #fff;
+  font-weight: 800;
+  font-size: 1.75rem;
+}

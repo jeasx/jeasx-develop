@@ -105,10 +105,14 @@ const BIRD_FLIGHT = 6;
 function Bird({ clock }) {
   // Start a few seconds into the race, not right at the lights.
   const time = clock - 5;
-  if (time < 0) return null;
+  if (time < 0) {
+    return null;
+  }
   const flight = Math.floor(time / BIRD_EVERY);
   const t = (time % BIRD_EVERY) / BIRD_FLIGHT;
-  if (t >= 1) return null;
+  if (t >= 1) {
+    return null;
+  }
   const leftwards = flight % 2 === 1;
   const progress = leftwards ? 1 - t : t;
   const x = -30 + progress * (WIDTH + 60);
@@ -164,7 +168,9 @@ const FLARES = [
  */
 function Flare({ x, clock }) {
   const strength = 1 - Math.min(1, Math.abs(x - WIDTH / 2) / (WIDTH / 2 + 40));
-  if (strength <= 0.05) return null;
+  if (strength <= 0.05) {
+    return null;
+  }
   const dx = WIDTH / 2 - x;
   const dy = HEIGHT / 2 - SUN_Y;
   const flicker = 0.9 + Math.sin(clock * 7) * 0.1;
@@ -236,7 +242,9 @@ const SHADOWS = new Set(["tree", "pine", "bush", "car"]);
  * next to nothing per frame.
  */
 function Shadow({ x, y, w, h, sun }) {
-  if (w < 2) return null;
+  if (w < 2) {
+    return null;
+  }
   const dir = Math.max(-1, Math.min(1, (x - sun) / (WIDTH / 2)));
   return (
     <ellipse
@@ -253,7 +261,9 @@ function Shadow({ x, y, w, h, sun }) {
 function Thing({ type, symbol = type, x, y, scale, width, height, sun, color = "" }) {
   const w = scale * width * (WIDTH / 2);
   const h = scale * height * (WIDTH / 2);
-  if (w < 1 || w > WIDTH * 4) return null;
+  if (w < 1 || w > WIDTH * 4) {
+    return null;
+  }
   return (
     <>
       {SHADOWS.has(type) && <Shadow x={x} y={y} w={w} h={h} sun={sun} />}
@@ -281,7 +291,9 @@ function Cow({ cow, p1, p2, clock, sun }) {
   const scale = lerp(p1.scale, p2.scale, p);
   const w = scale * COW.width * (WIDTH / 2);
   const h = scale * COW.height * (WIDTH / 2);
-  if (w < 2 || w > WIDTH * 4) return null;
+  if (w < 2 || w > WIDTH * 4) {
+    return null;
+  }
   const x = lerp(p1.x, p2.x, p) + cow.offset * lerp(p1.w, p2.w, p);
   const y = lerp(p1.y, p2.y, p);
   const step = Math.floor(clock * 4) % 2 ? "cow-a" : "cow-b";
@@ -354,7 +366,9 @@ function treads(position) {
       // Angle around the visible half of the tire: 0 at the top, π at the bottom.
       const angle = ((((i / TREADS - phase) % 1) + 1) % 1) * Math.PI;
       const height = 1.2 * Math.sin(angle);
-      if (height < 0.2) continue;
+      if (height < 0.2) {
+        continue;
+      }
       const y = 44 - 13 * Math.cos(angle) - height / 2;
       parts.push(`M${x} ${round(y)}h16v${round(height)}h-16Z`);
     }
@@ -519,9 +533,13 @@ export default function Road({ state }) {
     );
     x += dx;
     dx += segment.curve;
-    if (p1.z <= DEPTH) continue;
+    if (p1.z <= DEPTH) {
+      continue;
+    }
     const visible = p2.y < p1.y && p2.y < maxY;
-    if (visible) maxY = horizon = p2.y;
+    if (visible) {
+      maxY = horizon = p2.y;
+    }
     rows.push({ segment, p1, p2, visible });
   }
 

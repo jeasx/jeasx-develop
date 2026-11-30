@@ -124,8 +124,12 @@ function wrap(x) {
 
 function walkable(x, y, ghostInHouse = false) {
   const tile = WALLS[y]?.[wrap(x)];
-  if (tile === undefined) return false;
-  if (tile === "door") return ghostInHouse;
+  if (tile === undefined) {
+    return false;
+  }
+  if (tile === "door") {
+    return ghostInHouse;
+  }
   return tile === "";
 }
 
@@ -142,13 +146,17 @@ function canMove(pos, dir, ghostInHouse) {
 function movePlayer(player) {
   // A queued turn wins as soon as it fits, which makes cornering forgiving.
   const dir = canMove(player, player.next) ? player.next : player.dir;
-  if (!canMove(player, dir)) return { ...player, dir };
+  if (!canMove(player, dir)) {
+    return { ...player, dir };
+  }
   return { ...player, ...move(player, dir), dir };
 }
 
 function target(ghost, state) {
   const { player } = state;
-  if (ghost.inHouse) return EXIT;
+  if (ghost.inHouse) {
+    return EXIT;
+  }
   const ahead = DIRECTIONS[player.dir];
   switch (ghost.aim) {
     case "ambush":
@@ -174,8 +182,12 @@ function target(ghost, state) {
  * house they hurry out.
  */
 function ghostSpeed(ghost, state) {
-  if (ghost.inHouse) return 1;
-  if (state.frightened) return 0.5;
+  if (ghost.inHouse) {
+    return 1;
+  }
+  if (state.frightened) {
+    return 0.5;
+  }
   return Math.min(0.7 + state.level * 0.05, 0.95);
 }
 
@@ -187,10 +199,14 @@ function ghostSpeed(ghost, state) {
 function moveGhost(ghost, state) {
   // Waiting ghosts keep their state, so the eyes can finish their flight home.
   // The first one waits in front of the door, giving the player a head start.
-  if (state.tick < ghost.release) return ghost;
+  if (state.tick < ghost.release) {
+    return ghost;
+  }
   const rate = ghostSpeed(ghost, state);
   const energy = ghost.energy + rate;
-  if (energy < 1) return { ...ghost, energy };
+  if (energy < 1) {
+    return { ...ghost, energy };
+  }
   ghost = { ...ghost, energy: energy - 1 };
   ghost.gap = Math.max(1, Math.ceil((1 - ghost.energy) / rate - 1e-9));
   return stepGhost(ghost, state);
@@ -205,7 +221,9 @@ function stepGhost(ghost, state) {
       Math.abs(move(ghost, dir).x - ghost.x) <= 1,
   );
   // In a dead end, turning around is the only way out.
-  if (options.length === 0) options.push(OPPOSITE[ghost.dir]);
+  if (options.length === 0) {
+    options.push(OPPOSITE[ghost.dir]);
+  }
   let dir;
   if (state.frightened && !ghost.inHouse) {
     dir = options[Math.floor(Math.random() * options.length)];
@@ -234,7 +252,9 @@ function collide(state) {
   let { ghosts, score, combo } = state;
   let caught = state.caught;
   ghosts = ghosts.map((ghost) => {
-    if (ghost.x !== state.player.x || ghost.y !== state.player.y) return ghost;
+    if (ghost.x !== state.player.x || ghost.y !== state.player.y) {
+      return ghost;
+    }
     if (state.frightened && !ghost.inHouse) {
       combo++;
       const points = GHOST_POINTS * 2 ** (combo - 1);
@@ -252,7 +272,9 @@ function collide(state) {
         caught: { x: ghost.x, y: ghost.y, tick: state.tick, points },
       };
     }
-    if (!ghost.inHouse) caught = true;
+    if (!ghost.inHouse) {
+      caught = true;
+    }
     return ghost;
   });
   return { ...state, ghosts, score, combo, caught };
@@ -265,15 +287,21 @@ function collide(state) {
  * @returns {ReturnType<typeof initialState>}
  */
 export function step(state) {
-  if (state.status !== "playing") return state;
+  if (state.status !== "playing") {
+    return state;
+  }
   const tick = state.tick + 1;
   let player = movePlayer(state.player);
   // Remember when the player went through the tunnel, for the sparkles.
-  if (Math.abs(player.x - state.player.x) > 1) player = { ...player, warpedAt: tick };
+  if (Math.abs(player.x - state.player.x) > 1) {
+    player = { ...player, warpedAt: tick };
+  }
   const index = player.y * COLS + player.x;
   const eaten = state.dots[index];
   let { score, frightened, combo, ghosts } = state;
-  if (eaten === "dot") score += DOT_POINTS;
+  if (eaten === "dot") {
+    score += DOT_POINTS;
+  }
   if (eaten === "power") {
     score += POWER_POINTS;
     frightened = FRIGHTENED_TICKS;
@@ -305,13 +333,17 @@ export function step(state) {
     const lives = next.lives - 1;
     return { ...next, lives, status: lives > 0 ? "caught" : "over" };
   }
-  if (!dots.some(Boolean)) return { ...next, status: "cleared" };
+  if (!dots.some(Boolean)) {
+    return { ...next, status: "cleared" };
+  }
   return next;
 }
 
 /** Starts or resumes play, moving on to the next level after a cleared maze. */
 export function start(state) {
-  if (state.status === "over") return { ...initialState(), status: "playing" };
+  if (state.status === "over") {
+    return { ...initialState(), status: "playing" };
+  }
   if (state.status === "cleared") {
     return startPositions({
       ...state,

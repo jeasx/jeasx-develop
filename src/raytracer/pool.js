@@ -43,7 +43,9 @@ let nextId = 0;
 
 /** Starts the threads on first use, so the server boots without them. */
 function start() {
-  if (started) return;
+  if (started) {
+    return;
+  }
   started = true;
   for (let i = 0; i < THREADS; i++) {
     const worker = new Worker(new URL(import.meta.url), { workerData: { role: "raytracer" } });
@@ -56,7 +58,9 @@ function start() {
       dispatch();
     });
     worker.on("error", (error) => {
-      for (const task of pool.pending.values()) task.reject(error);
+      for (const task of pool.pending.values()) {
+        task.reject(error);
+      }
       pool.pending.clear();
     });
     pool.idle.push(worker);

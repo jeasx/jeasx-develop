@@ -26,7 +26,9 @@ function formatCss(css) {
       line(token.slice(0, -1).trim() + " {");
       depth++;
     } else if (token.endsWith("}")) {
-      if (token.slice(0, -1).trim()) line(token.slice(0, -1));
+      if (token.slice(0, -1).trim()) {
+        line(token.slice(0, -1));
+      }
       depth--;
       line("}");
     } else if (token.trim()) {

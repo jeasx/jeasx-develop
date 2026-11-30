@@ -82,11 +82,15 @@ function wrap(text, max, maxLines) {
     if (next.length <= max) {
       line = next;
     } else {
-      if (line) lines.push(line);
+      if (line) {
+        lines.push(line);
+      }
       line = truncate(word, max);
     }
   }
-  if (line) lines.push(line);
+  if (line) {
+    lines.push(line);
+  }
   if (lines.length > maxLines) {
     lines[maxLines - 1] = truncate(`${lines[maxLines - 1]} …`, max);
   }

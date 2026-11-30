@@ -52,7 +52,9 @@ export default function Palette({ colors }) {
 
   // The "Copied" hint disappears after a moment.
   useEffect(() => {
-    if (!copied) return;
+    if (!copied) {
+      return;
+    }
     const timer = setTimeout(() => setCopied(""), 1500);
     return () => clearTimeout(timer);
   }, [copied]);

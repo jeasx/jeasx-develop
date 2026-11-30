@@ -10,7 +10,9 @@ document.addEventListener("htmx:before:request", (event) => {
 document.addEventListener("htmx:after:request", (event) => {
   const { ctx } = event.detail;
   const log = document.getElementById("tf-log");
-  if (!log) return;
+  if (!log) {
+    return;
+  }
   log.querySelector(".tf-log-empty")?.remove();
 
   const url = new URL(ctx.request.action, location.href);
@@ -24,5 +26,7 @@ document.addEventListener("htmx:after:request", (event) => {
   log.prepend(item);
 
   // Keep the log short.
-  while (log.children.length > 6) log.lastElementChild.remove();
+  while (log.children.length > 6) {
+    log.lastElementChild.remove();
+  }
 });

@@ -57,8 +57,12 @@ export function emojiFor(/** @type {Recipe} */ { cuisine, tags }) {
     Korean: "🍲",
     Greek: "🥗",
   };
-  if (tags.includes("Pizza")) return "🍕";
-  if (tags.includes("Cookies")) return "🍪";
+  if (tags.includes("Pizza")) {
+    return "🍕";
+  }
+  if (tags.includes("Cookies")) {
+    return "🍪";
+  }
   return emojis[cuisine] ?? "🍽️";
 }
 

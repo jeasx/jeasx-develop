@@ -35,7 +35,9 @@ function context() {
  */
 function session(type) {
   const audioSession = /** @type {any} */ (navigator).audioSession;
-  if (audioSession) audioSession.type = type;
+  if (audioSession) {
+    audioSession.type = type;
+  }
 }
 
 /** What the display shows at the moment, to skip renders which wouldn't change anything. */
@@ -47,7 +49,9 @@ async function render() {
   // Rendering is the expensive part (Safari is slow with the SVG filters of the dial),
   // so only render when the visible values changed.
   const state = JSON.stringify([note, frequency?.toFixed(1), active, playing]);
-  if (state === shown) return;
+  if (state === shown) {
+    return;
+  }
   shown = state;
   display.innerHTML = await jsxToString(
     <>
@@ -68,7 +72,9 @@ function drawWave(samples, pitched) {
   const ratio = window.devicePixelRatio || 1;
   const width = Math.round(wave.clientWidth * ratio);
   const height = Math.round(wave.clientHeight * ratio);
-  if (!width || !height) return;
+  if (!width || !height) {
+    return;
+  }
   if (wave.width !== width || wave.height !== height) {
     wave.width = width;
     wave.height = height;
@@ -79,7 +85,9 @@ function drawWave(samples, pitched) {
   const count = Math.min(samples.length, 1024);
   const offset = samples.length - count;
   let peak = 0;
-  for (let i = offset; i < samples.length; i++) peak = Math.max(peak, Math.abs(samples[i]));
+  for (let i = offset; i < samples.length; i++) {
+    peak = Math.max(peak, Math.abs(samples[i]));
+  }
   const gain = Math.min(40, 0.9 / Math.max(peak, 1e-5));
   ctx.lineWidth = 1.5 * ratio;
   ctx.lineJoin = "round";
@@ -88,8 +96,11 @@ function drawWave(samples, pitched) {
   for (let x = 0; x < width; x++) {
     const sample = samples[offset + Math.floor((x / width) * count)] * gain;
     const y = height / 2 - sample * (height / 2 - ratio);
-    if (x) ctx.lineTo(x, y);
-    else ctx.moveTo(x, y);
+    if (x) {
+      ctx.lineTo(x, y);
+    } else {
+      ctx.moveTo(x, y);
+    }
   }
   ctx.stroke();
 }
@@ -133,7 +144,9 @@ async function start() {
 
   let last = 0;
   const loop = async (/** @type {number} */ now) => {
-    if (!stream) return;
+    if (!stream) {
+      return;
+    }
     // About 20 measurements per second are plenty for a tuner and keep phones cool.
     // The waveform is cheap and drawn every frame to look fluid.
     analyser.getFloatTimeDomainData(samples);
@@ -144,7 +157,9 @@ async function start() {
     }
     last = now;
     // iOS suspends ("interrupts") audio e.g. after a phone call or when the app was hidden.
-    if (ctx.state !== "running") ctx.resume();
+    if (ctx.state !== "running") {
+      ctx.resume();
+    }
     const detected = detectPitch(samples, ctx.sampleRate);
     if (detected) {
       silence = 0;
@@ -157,7 +172,9 @@ async function start() {
       frequency = null;
     }
     await render();
-    if (stream) frame = requestAnimationFrame(loop);
+    if (stream) {
+      frame = requestAnimationFrame(loop);
+    }
   };
   frame = requestAnimationFrame(loop);
 }
@@ -215,7 +232,9 @@ function pluck(index, when) {
  * @param {number} index
  */
 function repeat(index) {
-  if (!stream) session("playback");
+  if (!stream) {
+    session("playback");
+  }
   const ctx = context();
   ctx.resume();
   let next = ctx.currentTime;
@@ -246,7 +265,9 @@ listen.addEventListener("click", () => (stream ? stop() : start()));
  */
 async function press(event) {
   const button = /** @type {Element} */ (event.target).closest("[data-string]");
-  if (!(button instanceof HTMLElement)) return;
+  if (!(button instanceof HTMLElement)) {
+    return;
+  }
   const index = Number(button.dataset.string);
   tone?.stop();
   // Pressing the repeating string again silences it, another string takes over.
@@ -265,8 +286,12 @@ async function press(event) {
 // clicks on such changing content. So taps act on release; keyboard activation fires
 // a click without a pointer (detail 0), so that still counts.
 display.addEventListener("pointerup", (event) => {
-  if (event.button === 0) press(event);
+  if (event.button === 0) {
+    press(event);
+  }
 });
 display.addEventListener("click", (event) => {
-  if (event.detail === 0) press(event);
+  if (event.detail === 0) {
+    press(event);
+  }
 });

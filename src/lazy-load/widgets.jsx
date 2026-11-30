@@ -123,7 +123,9 @@ function Primes({ count }) {
   const total = toInt(count, { min: 1, max: 100, fallback: 15 });
   const primes = [];
   for (let n = 2; primes.length < total; n++) {
-    if (primes.every((p) => n % p !== 0)) primes.push(n);
+    if (primes.every((p) => n % p !== 0)) {
+      primes.push(n);
+    }
   }
   return <p>{primes.join(", ")}, …</p>;
 }

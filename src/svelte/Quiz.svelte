@@ -12,9 +12,13 @@
   let finished = $derived(index >= questions.length);
 
   function pick(option) {
-    if (picked !== null) return;
+    if (picked !== null) {
+      return;
+    }
     picked = option;
-    if (option === question.answer) score += 1;
+    if (option === question.answer) {
+      score += 1;
+    }
   }
 
   function next() {

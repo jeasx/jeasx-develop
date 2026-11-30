@@ -32,7 +32,9 @@ const cookieName = (framework) => `showdown-${framework}`;
  */
 export function loadItems(request, framework) {
   const stored = readListCookie(request, cookieName(framework));
-  if (!stored) return INITIAL;
+  if (!stored) {
+    return INITIAL;
+  }
   return stored
     .filter((item) => Number.isInteger(item.id) && typeof item.text === "string")
     .slice(0, MAX_ITEMS)

@@ -100,7 +100,9 @@ export default {
     // only does since 24.9 if no "upgrade" listener exists, so this works the same everywhere.
     fastify.server.on("upgrade", (request, socket, head) => {
       // Give back bytes the client sent right after the handshake.
-      if (head?.length) socket.unshift(head);
+      if (head?.length) {
+        socket.unshift(head);
+      }
       Object.defineProperty(request, "socket", { value: socket });
       // Attach the socket, so routes which don't hijack still send a normal response.
       const response = new ServerResponse(request);
