@@ -1,3 +1,4 @@
+import sleep from "../@helpers/sleep";
 import { timeAgo } from "./feed";
 
 /** A round avatar with the person's emoji on a tinted background. */
@@ -14,7 +15,7 @@ export function Avatar({ person, size = "md" }) {
  * An async component: jsx-async-runtime awaits it on the server and in the browser.
  */
 async function LinkPreview({ article }) {
-  await new Promise((resolve) => setTimeout(resolve, 80));
+  await sleep(80);
   return (
     <a class="preview" href={`https://${article.source}`} rel="nofollow">
       <span class="preview-image" aria-hidden="true">

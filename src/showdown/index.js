@@ -1,14 +1,11 @@
 // Loads the bundle of each card and shows its size in the badge of the card.
 
-// Reuse the cache buster of this script (e.g. "?v=abc") for the bundles.
-const VERSION = new URL(import.meta.url).search;
-
 document.querySelectorAll(".fw-card[data-framework]").forEach(async (card) => {
   if (!(card instanceof HTMLElement)) {
     return;
   }
-  // A path in a variable, so esbuild doesn't inline the bundle into this loader.
-  const url = `/showdown/${card.dataset.framework}/index.js${VERSION}`;
+  // Rendered by the server with its hashed path. A path in a variable, so esbuild doesn't inline the bundle.
+  const url = card.dataset.bundle;
   try {
     const module = await import(url);
     module.start(card.querySelector("[data-root]") ?? card);

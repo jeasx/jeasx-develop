@@ -2,6 +2,8 @@
 // new post after a little latency, like a real API would. The server uses them
 // for the first page, the browser for every post arriving afterwards.
 
+import sleep from "../@helpers/sleep";
+
 export const ME = { id: "me", name: "You", avatar: "🙂", hue: 210 };
 
 export const PEOPLE = [
@@ -139,8 +141,6 @@ const COMMENTS = [
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 /** @type {(min: number, max: number) => number} */
 const between = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
-/** @type {(ms: number) => Promise<void>} */
-const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 let counter = 0;
 const id = () => `${Date.now().toString(36)}-${(counter++).toString(36)}`;
 
@@ -218,7 +218,7 @@ const GENERATORS = {
  * @param {number} [age] how many milliseconds ago it was posted
  */
 export async function fetchPost(feed = pick(FEEDS).id, age = 0) {
-  await delay(between(50, 300));
+  await sleep(between(50, 300));
   return {
     id: id(),
     feed,
@@ -242,7 +242,7 @@ export function randomComment() {
   return { id: id(), author: pick(PEOPLE), text: pick(COMMENTS) };
 }
 
-export { pick, id };
+export { id, pick };
 
 /**
  * "just now", "5 min", "2 h", ...

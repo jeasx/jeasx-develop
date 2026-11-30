@@ -1,4 +1,5 @@
 import { html } from "jsx-async-runtime";
+import hashedPath from "../@helpers/hashedPath";
 import Layout from "../Layout";
 import { THREADS, traceTile } from "./pool";
 import { HEIGHT, TILE, WIDTH, parseView, tiles } from "./tracer";
@@ -108,6 +109,7 @@ export default function ({ request }) {
               height={HEIGHT}
               data-angle={view.angle}
               data-samples={view.samples}
+              data-worker={hashedPath("/raytracer/worker/index.js")}
             ></canvas>
           ) : (
             <Tiles view={view} />

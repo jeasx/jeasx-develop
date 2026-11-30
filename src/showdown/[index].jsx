@@ -6,6 +6,7 @@ import { renderToString as reactToString } from "react-dom/server";
 import { render as svelteToString } from "svelte/server";
 import { createSSRApp } from "vue";
 import { renderToString as vueToString } from "vue/server-renderer";
+import hashedPath from "../@helpers/hashedPath";
 import Layout from "../Layout";
 import AlpineList from "./alpine/AlpineList";
 import { renderToString as litToString } from "./lit/renderToString";
@@ -145,7 +146,12 @@ export default async function ({ request, reply }) {
       </form>
       <div class="fw-grid">
         {CARDS.map((card) => (
-          <section class="fw-card" id={card.id} data-framework={card.id}>
+          <section
+            class="fw-card"
+            id={card.id}
+            data-framework={card.id}
+            data-bundle={hashedPath(`/showdown/${card.id}/index.js`)}
+          >
             <header class="fw-head">
               <h2>{card.name}</h2>
               <span class="fw-size" title="JavaScript downloaded for this list" data-size>

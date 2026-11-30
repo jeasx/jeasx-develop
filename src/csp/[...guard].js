@@ -9,7 +9,7 @@ import { createNonce, createPolicy } from "./policy";
  * @param {import("../types").RouteProps} props
  */
 export default function ({ request, reply }) {
-  // Static files run no inline scripts, so they need no nonce.
+  // Static files like index.css need no nonce.
   if (reply.file) {
     return;
   }

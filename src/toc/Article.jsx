@@ -1,6 +1,7 @@
 // The document. Its headings are <H2> and <H3> components, which register themselves for the
 // table of contents. Some are written directly, some are rendered by <Section>, and one is
 // loaded asynchronously.
+import sleep from "../@helpers/sleep";
 import { H2, H3 } from "./Toc";
 
 export default function Article() {
@@ -95,7 +96,7 @@ function Section({ title, children }) {
 
 /** A heading that only exists after an await, like content from a CMS. */
 async function FromCms() {
-  await new Promise((resolve) => setTimeout(resolve, 500));
+  await sleep(500);
   return (
     <>
       <H3>Scripts and styles</H3>

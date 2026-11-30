@@ -1,3 +1,4 @@
+import sleep from "../@helpers/sleep";
 import Layout from "../Layout";
 
 const SOURCES = [
@@ -104,7 +105,7 @@ function Done({ start }) {
 
 /** Simulates a slow backend call. */
 async function query({ name, delay }) {
-  await new Promise((resolve) => setTimeout(resolve, delay));
+  await sleep(delay);
   return {
     name,
     value: `Result from ${name.toLowerCase()} (took ${delay} ms)`,

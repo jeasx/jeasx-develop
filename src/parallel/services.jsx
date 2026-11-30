@@ -1,3 +1,5 @@
+import sleep from "../@helpers/sleep";
+
 /**
  * Public APIs without keys. Each service knows how to fetch and summarize its data.
  * They all receive an AbortSignal, so a slow service is cancelled when the budget is spent.
@@ -125,13 +127,7 @@ export const SERVICES = [
     async load(signal) {
       // Takes up to 1.5 s and fails every second time, to show isolated failures and timeouts.
       const delay = 200 + Math.random() * 1300;
-      await new Promise((resolve, reject) => {
-        const timer = setTimeout(resolve, delay);
-        signal.addEventListener("abort", () => {
-          clearTimeout(timer);
-          reject(signal.reason);
-        });
-      });
+      await sleep(delay, signal);
       if (Math.random() < 0.5) {
         throw new Error("503 Service Unavailable");
       }

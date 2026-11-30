@@ -1,3 +1,4 @@
+import sleep from "../@helpers/sleep";
 import ShadowRoot from "../shadow-dom/ShadowRoot";
 
 /**
@@ -144,9 +145,6 @@ function Dice({ count }) {
 }
 
 // Async components: they wait for a (simulated) slow backend, then return JSX.
-
-/** @param {number} ms */
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** @param {{ city?: unknown }} props */
 async function Weather({ city }) {

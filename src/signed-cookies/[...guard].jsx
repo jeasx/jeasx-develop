@@ -7,7 +7,7 @@ import csrf from "./csrf";
  * @param {import("../types").RouteProps} props
  */
 export default function ({ request, reply }) {
-  // Static files need no token.
+  // Static files like index.css need no token.
   if (reply.file) {
     return;
   }

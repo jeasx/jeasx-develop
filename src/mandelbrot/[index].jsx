@@ -1,4 +1,5 @@
 import { html } from "jsx-async-runtime";
+import hashedPath from "../@helpers/hashedPath";
 import Layout from "../Layout";
 import Picture from "./Picture";
 import {
@@ -129,6 +130,7 @@ export default function ({ request }) {
         <div
           class="mb-canvas"
           id="canvas"
+          data-worker={hashedPath("/mandelbrot/worker/index.js")}
           style={`aspect-ratio: ${WIDTH} / ${HEIGHT}`}
           data-x={view.x}
           data-y={view.y}

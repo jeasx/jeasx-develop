@@ -1,3 +1,5 @@
+import sleep from "../@helpers/sleep";
+
 export const PAGE_SIZE = 10;
 export const PAGES = 10;
 const PAGE_DELAY = 400;
@@ -74,7 +76,7 @@ export async function* Releases({ from, to }) {
 
 /** Simulates a slow, paginated API. */
 async function fetchPage(number) {
-  await new Promise((resolve) => setTimeout(resolve, PAGE_DELAY));
+  await sleep(PAGE_DELAY);
   return {
     number,
     items: Array.from({ length: PAGE_SIZE }, (_, i) => {

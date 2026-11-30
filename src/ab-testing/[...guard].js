@@ -10,6 +10,7 @@ import { FLAGS, PATH, flagsOf, variantOf } from "./flags";
  * @param {import("../types").RouteProps} props
  */
 export default function ({ request, reply }) {
+  // Static files like index.css need no visitor id.
   if (reply.file) {
     return;
   }

@@ -1,6 +1,8 @@
 // A stand-in for a database: every query takes a while and is written to a log, so the page can
 // show how many queries a request ran.
 
+import sleep from "../@helpers/sleep";
+
 /** @typedef {{ id: number, name: string, role: string, hue: number }} User */
 /** @typedef {{ id: number, hue: number, start: number, ms: number }} Query a query for a user */
 
@@ -23,7 +25,7 @@ const DELAY = 60;
  */
 export async function findUser(id, log) {
   const start = performance.now();
-  await new Promise((resolve) => setTimeout(resolve, DELAY));
+  await sleep(DELAY);
   const user = USERS.find((user) => user.id === id);
   log.push({ id, hue: user?.hue ?? 0, start, ms: performance.now() - start });
   return user;

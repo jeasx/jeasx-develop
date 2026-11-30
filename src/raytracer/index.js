@@ -23,8 +23,8 @@ async function renderInWorkers(paint) {
   const context = /** @type {CanvasRenderingContext2D} */ (paint.getContext("2d"));
   const studio = /** @type {HTMLElement} */ (document.querySelector(".rt-studio"));
   const list = tiles();
-  // The worker is bundled like every "index.*" file. Pass on the cache buster of this script.
-  const url = new URL(`worker/index.js${new URL(import.meta.url).search}`, import.meta.url);
+  // The worker is bundled like every "index.*" file. The server renders its hashed URL.
+  const url = new URL(paint.dataset.worker, location.href);
   const count = Math.min(navigator.hardwareConcurrency || 4, list.length);
   let next = 0;
   let done = 0;

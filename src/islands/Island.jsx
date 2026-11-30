@@ -11,6 +11,7 @@ import Questions from "./react/Questions";
 import Schedule from "./react/Schedule";
 import Rating from "./svelte/Rating.svelte";
 import Tickets from "./vue/Tickets.vue";
+import hashedPath from "../@helpers/hashedPath";
 
 /**
  * Server renderers per framework. Each one turns a component and its props into HTML.
@@ -60,6 +61,7 @@ export default async function Island({ framework, component, hydrate = "load", p
       class="island"
       data-framework={framework}
       data-hydrate={hydrate}
+      data-bundle={isStatic ? undefined : hashedPath(`/islands/${framework}/index.js`)}
       data-state={isStatic ? "static" : "server"}
     >
       <p class="island-badge" aria-live="polite">

@@ -1,6 +1,7 @@
 import { html } from "jsx-async-runtime";
 import Prism from "prismjs";
 import "prismjs/components/prism-jsx.js";
+import sleep from "../@helpers/sleep";
 import Layout from "../Layout";
 import Cached from "./Cached";
 
@@ -152,7 +153,7 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
  * @param {{ region: string }} props
  */
 async function Report({ region }) {
-  await new Promise((resolve) => setTimeout(resolve, 1000));
+  await sleep(1000);
   const sales = MONTHS.map((_, index) => Math.round(400 + index * 40 + Math.random() * 600));
   const total = sales.reduce((sum, value) => sum + value, 0);
   const max = Math.max(...sales);

@@ -1,6 +1,7 @@
 import { html } from "jsx-async-runtime";
 import Prism from "prismjs";
 import "prismjs/components/prism-jsx.js";
+import sleep from "../@helpers/sleep";
 import { pick } from "../jokes/jokes";
 import Layout from "../Layout";
 
@@ -153,6 +154,6 @@ async function Jokes({ amount, children }) {
  * @returns {Promise<Joke[]>}
  */
 async function loadJokes(amount) {
-  await new Promise((resolve) => setTimeout(resolve, 300));
+  await sleep(300);
   return pick("general", amount);
 }

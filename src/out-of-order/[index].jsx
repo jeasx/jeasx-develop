@@ -1,4 +1,6 @@
-import Layout, { addCacheBuster } from "../Layout";
+import sleep from "../@helpers/sleep";
+import hashedPath from "../@helpers/hashedPath";
+import Layout from "../Layout";
 
 /** Time span of the bars in ms, a bit longer than the slowest possible delay. */
 const SCALE = 2100;
@@ -54,8 +56,8 @@ export default function () {
       <div>
         <template shadowrootmode="open">
           {/* Page styles don't reach into a shadow root, so it links them itself. */}
-          <link rel="stylesheet" href={addCacheBuster("/index.css")} />
-          <link rel="stylesheet" href={addCacheBuster("/out-of-order/index.css")} />
+          <link rel="stylesheet" href={hashedPath("/index.css")} />
+          <link rel="stylesheet" href={hashedPath("/out-of-order/index.css")} />
           <div class="oo-grid">
             {SOURCES.map(({ id, name }) => (
               <slot name={id}>
@@ -109,6 +111,6 @@ function Done({ start }) {
 /** Simulates a slow backend call with a random delay. */
 async function query({ name }) {
   const delay = 300 + Math.floor(Math.random() * 1700);
-  await new Promise((resolve) => setTimeout(resolve, delay));
+  await sleep(delay);
   return `Result from ${name.toLowerCase()} (took ${delay} ms)`;
 }

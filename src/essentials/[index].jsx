@@ -2,6 +2,7 @@ import { html, jsxToString } from "jsx-async-runtime";
 import * as prettier from "prettier";
 import Prism from "prismjs";
 import "prismjs/components/prism-jsx.js";
+import sleep from "../@helpers/sleep";
 import Layout from "../Layout";
 
 export default function () {
@@ -660,8 +661,4 @@ function* Fibonacci({ count }) {
     yield <li>{a}</li>;
     [a, b] = [b, a + b];
   }
-}
-
-function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
 }

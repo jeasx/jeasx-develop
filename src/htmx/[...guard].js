@@ -9,7 +9,7 @@ import { loadContacts, pick, resetContacts, saveContacts, validate } from "./con
  * @returns {Props | Response | import("fastify").FastifyReply | undefined}
  */
 export default function ({ request, reply }) {
-  // Static files (e.g. "/htmx/index.js") need no contacts.
+  // Static files like index.css need no contacts.
   if (reply.file) {
     return;
   }

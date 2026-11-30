@@ -1,21 +1,6 @@
 // Demo components for the error boundaries: they wait like remote APIs and fail on purpose.
 
-/**
- * Waits like a remote API would, but stops as soon as the signal aborts.
- *
- * @param {number} ms
- * @param {AbortSignal} [signal]
- */
-function sleep(ms, signal) {
-  return new Promise((resolve, reject) => {
-    signal?.throwIfAborted();
-    const timer = setTimeout(resolve, ms);
-    signal?.addEventListener("abort", () => {
-      clearTimeout(timer);
-      reject(signal.reason);
-    });
-  });
-}
+import sleep from "../@helpers/sleep";
 
 /** @this {{ signal?: AbortSignal }} */
 export async function Weather() {

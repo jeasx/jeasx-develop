@@ -9,6 +9,7 @@
 !cli.js
 !env.js
 !jeasx.config.js
+!jeasx.plugins.js
 !package.json
 !serverless.js
 !serverless.js.map

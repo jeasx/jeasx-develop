@@ -1,3 +1,4 @@
+import sleep from "../@helpers/sleep";
 import Layout from "../Layout";
 
 const PAGES = 5;
@@ -158,8 +159,4 @@ function answerStream() {
       }
     },
   });
-}
-
-function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
 }

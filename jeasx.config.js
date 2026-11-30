@@ -4,10 +4,15 @@ import querystring from "node:querystring";
 
 const NODE_ENV_IS_DEVELOPMENT = process.env.NODE_ENV === "development";
 
+/** Maps browser entry points to their hashed outputs. */
+const FILE_MAP_PATH = "dist/.file-map.json";
+
 export default {
   /** @type {() => Promise<import("esbuild").BuildOptions>} */
   ESBUILD_SERVER_OPTIONS: async () => ({
-    define: { "process.env.BUILD_ID": `"${Date.now().toString(36)}"` },
+    define: {
+      "process.env.FILE_MAP_PATH": JSON.stringify(FILE_MAP_PATH),
+    },
     sourcemap: NODE_ENV_IS_DEVELOPMENT && "inline",
     loader: { ".svg": "file" },
     plugins: [
@@ -28,7 +33,7 @@ export default {
   /** @type {() => Promise<import("bun").BuildConfig>} */
   BUN_SERVER_OPTIONS: async () => ({
     define: {
-      "process.env.BUILD_ID": `"${Date.now().toString(36)}"`,
+      "process.env.FILE_MAP_PATH": JSON.stringify(FILE_MAP_PATH),
     },
     sourcemap: NODE_ENV_IS_DEVELOPMENT ? "inline" : "none",
     plugins: [
@@ -48,6 +53,7 @@ export default {
 
   /** @type {() => Promise<import("esbuild").BuildOptions>} */
   ESBUILD_BROWSER_OPTIONS: async () => ({
+    ...(!NODE_ENV_IS_DEVELOPMENT && { entryNames: "[dir]/[name]-[hash]" }),
     define: {
       __VUE_OPTIONS_API__: "false",
       __VUE_PROD_DEVTOOLS__: "false",
@@ -55,6 +61,7 @@ export default {
     },
     loader: { ".svg": "file" },
     plugins: [
+      (await import("./jeasx.plugins.js")).buildFileMap(FILE_MAP_PATH),
       (await import("unplugin-vue/esbuild")).default({ sourceMap: false }),
       (await import("esbuild-svelte")).default({
         compilerOptions: { generate: "client", css: "external" },
@@ -64,12 +71,16 @@ export default {
 
   /** @type {() => Promise<import("bun").BuildConfig>} */
   BUN_BROWSER_OPTIONS: async () => ({
+    ...(!NODE_ENV_IS_DEVELOPMENT && {
+      naming: { entry: "[dir]/[name]-[hash].[ext]", asset: "[dir]/[name]-[hash].[ext]" },
+    }),
     define: {
       __VUE_OPTIONS_API__: "false",
       __VUE_PROD_DEVTOOLS__: "false",
       __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: "false",
     },
     plugins: [
+      (await import("./jeasx.plugins.js")).buildFileMap(FILE_MAP_PATH),
       (await import("unplugin-vue")).default.bun({ sourceMap: false }),
       (await import("esbuild-svelte")).default({
         compilerOptions: { generate: "client", css: "external" },

@@ -1,5 +1,6 @@
-import formBody from "../@helpers/formBody";
 import cache from "../@helpers/cache";
+import formBody from "../@helpers/formBody";
+import sleep from "../@helpers/sleep";
 
 const MIN_LENGTH = 3;
 const MAX_LENGTH = 200;
@@ -107,7 +108,7 @@ async function searchPlaces(search) {
   if (wait === -1) {
     throw new BusyError();
   }
-  await new Promise((resolve) => setTimeout(resolve, wait));
+  await sleep(wait);
 
   try {
     const response = await fetch(

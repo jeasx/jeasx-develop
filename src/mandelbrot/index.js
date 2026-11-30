@@ -131,8 +131,8 @@ async function renderInWorkers(canvas) {
     })),
   ];
 
-  // The worker is bundled like every "index.*" file. Pass on the cache buster of this script.
-  const url = new URL(`worker/index.js${new URL(import.meta.url).search}`, import.meta.url);
+  // The worker is bundled like every "index.*" file. The server renders its hashed URL.
+  const url = new URL(canvas.dataset.worker, location.href);
   const count = Math.min(navigator.hardwareConcurrency || 4, tasks.length);
   const explorer = canvas.closest(".mb-explorer");
   let next = 0;

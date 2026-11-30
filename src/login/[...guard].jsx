@@ -12,7 +12,7 @@ import { getSession } from "./store";
  * @param {import("../types").RouteProps} props
  */
 export default function ({ request, reply }) {
-  // Static files need no session.
+  // Static files like index.css need no session.
   if (reply.file) {
     return;
   }

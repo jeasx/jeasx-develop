@@ -1,6 +1,7 @@
 import { jsxToString } from "jsx-async-runtime";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import sleep from "../@helpers/sleep";
 import { catchErrors, ErrorBoundary } from "./ErrorBoundary";
 import Parallel from "./Parallel";
 
@@ -11,13 +12,7 @@ async function Fails() {
 
 /** @this {{ signal: AbortSignal }} */
 async function Slow() {
-  await new Promise((resolve, reject) => {
-    const timer = setTimeout(resolve, 1000);
-    this.signal.addEventListener("abort", () => {
-      clearTimeout(timer);
-      reject(this.signal.reason);
-    });
-  });
+  await sleep(1000, this.signal);
   return <p>late</p>;
 }
 

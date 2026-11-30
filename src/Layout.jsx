@@ -1,4 +1,5 @@
 import { html } from "jsx-async-runtime";
+import hashedPath from "./@helpers/hashedPath";
 import GithubIcon from "./github.svg";
 
 /**
@@ -36,16 +37,16 @@ export default function Layout({
           <meta name="color-scheme" content="dark" />
           {robots && <meta name="robots" content={robots} />}
           <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-          <link rel="stylesheet" href={addCacheBuster("/index.css")} />
-          {css && <link rel="stylesheet" href={addCacheBuster(css)} />}
+          <link rel="stylesheet" href={hashedPath("/index.css")} />
+          {css && <link rel="stylesheet" href={hashedPath(css)} />}
           <link
             rel="canonical"
             href={`https://expo.jeasx.dev${url.length > 1 && url.endsWith("/") ? url.slice(0, -1) : url}`}
           />
           {/* The nonce is only set by pages with a Content Security Policy (see "/csp"). */}
-          <script type="module" src={addCacheBuster("/index.js")} nonce={this.nonce}></script>
+          <script type="module" src={hashedPath("/index.js")} nonce={this.nonce}></script>
           {script && (
-            <script type="module" src={addCacheBuster(script)} nonce={this.nonce}></script>
+            <script type="module" src={hashedPath(script)} nonce={this.nonce}></script>
           )}
           <title>{title ? `${title} » Jeasx - JSX with Ease` : "Jeasx - JSX with Ease"}</title>
         </head>
@@ -96,13 +97,4 @@ export default function Layout({
       </html>
     </>
   );
-}
-
-/**
- * Appends the build id, so browsers load a changed file instead of a cached copy.
- *
- * @param {string} path
- */
-export function addCacheBuster(path) {
-  return `${path}?v=${process.env.BUILD_ID}`;
 }

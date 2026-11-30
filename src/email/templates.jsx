@@ -1,4 +1,5 @@
 import { jsxToString } from "jsx-async-runtime";
+import sleep from "../@helpers/sleep";
 import {
   Button,
   Callout,
@@ -164,7 +165,7 @@ function PasswordReset({ user }) {
 
 /** Simulates a database query. */
 async function loadOrder(id) {
-  await new Promise((resolve) => setTimeout(resolve, 50));
+  await sleep(50);
   return {
     id,
     date: "2026-11-14",

@@ -1,3 +1,4 @@
+import sleep from "../../@helpers/sleep";
 import planetData from "../planet-data";
 
 const PATTERN = new URLPattern({ pathname: "/client-jsx/api/:name{/}?" });
@@ -13,6 +14,6 @@ export default async function ({ request, reply }) {
     reply.status(404);
     return {};
   }
-  await new Promise((resolve) => setTimeout(resolve, 200 + Math.random() * 600));
+  await sleep(200 + Math.random() * 600);
   return planet;
 }

@@ -10,7 +10,7 @@ import { book, loadAnswers, loadBooking, saveAnswers } from "./storage";
  * validates them and decides where to go next. The pages only render what it returns.
  */
 export default function ({ request, reply }: RouteProps) {
-  // Static files (e.g. "/wizard/index.js") need no answers.
+  // Static files like index.css need no answers.
   if (reply.file) {
     return;
   }

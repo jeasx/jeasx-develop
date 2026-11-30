@@ -1,16 +1,15 @@
 // The island loader: the only script every visitor downloads.
 // It decides per island when to load its framework bundle and hands over the markup.
 
-// Reuse the cache buster of this script (e.g. "?v=abc") for the framework bundles.
-const VERSION = new URL(import.meta.url).search;
-
 /** One bundle per framework, loaded at most once and shared by all its islands. */
 const bundles = new Map();
 
-function loadBundle(framework) {
+/**
+ * @param {string} framework
+ * @param {string} url Rendered by the server with its hashed path, see "./Island.jsx".
+ */
+function loadBundle(framework, url) {
   if (!bundles.has(framework)) {
-    // A path in a variable, so esbuild doesn't inline the bundle into this loader.
-    const url = `/islands/${framework}/index.js${VERSION}`;
     bundles.set(
       framework,
       import(url).then((module) => ({ module, url })),
@@ -65,7 +64,7 @@ async function hydrateIsland(island) {
   setStatus(island, "loading", "loading JS…");
   const start = performance.now();
   try {
-    const { module, url } = await loadBundle(framework);
+    const { module, url } = await loadBundle(framework, island.dataset.bundle);
     const props = root.dataset.props ? JSON.parse(root.dataset.props) : {};
     await module.hydrate(root, root.dataset.component, props);
     const ms = Math.round(performance.now() - start);
