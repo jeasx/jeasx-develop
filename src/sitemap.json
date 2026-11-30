@@ -15,7 +15,7 @@
           { "path": "/essentials", "title": "JSX essentials" },
           { "path": "/context", "title": "'this' as context" },
           { "path": "/slots", "title": "Component slots" },
-          { "path": "/toc", "title": "Table of contents" },
+          { "path": "/toc", "title": "Collect on render" },
           { "path": "/interceptor", "title": "Intercept JSX" },
           { "path": "/component-cache", "title": "Component caching" },
           { "path": "/loader", "title": "Request-scoped loading" },
