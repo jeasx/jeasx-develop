@@ -20,7 +20,7 @@
     "@types/node": "26.6.11",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "alpinejs": "3.17.5",
+    "alpinejs": "3.17.6",
     "cap-widget": "0.1.65",
     "capjs-core": "0.1.22",
     "cheerio": "1.2.0",
