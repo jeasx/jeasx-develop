@@ -12,7 +12,7 @@ import { dirname, join, relative, sep } from "node:path";
 export function buildFileMap(file) {
   const root = dirname(file);
   return {
-    name: "hashed-file-map",
+    name: "jeasx-file-map",
     setup(build) {
       // Outputs aren't hashed in development.
       if (process.env.NODE_ENV === "development") {
