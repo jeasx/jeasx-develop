@@ -9,7 +9,12 @@ let queue = Promise.resolve();
 /**
  * Takes over a submit and returns the submitted fields, including the pressed button.
  *
- * @param {SubmitEvent & { nativeEvent?: SubmitEvent }} event React passes its own event type.
+ * @param {{
+ *   preventDefault(): void;
+ *   currentTarget: EventTarget | null;
+ *   submitter?: HTMLElement | null;
+ *   nativeEvent?: SubmitEvent;
+ * }} event A DOM SubmitEvent, or React's own event type, which wraps it in nativeEvent.
  * @returns {Record<string, string>}
  */
 export function submitForm(event) {
