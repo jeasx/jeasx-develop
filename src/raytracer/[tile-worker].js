@@ -7,11 +7,12 @@ import { TILE, renderTile } from "./tracer";
  * server, so this file is named like a route. A thread loads only the tracer and the PNG
  * encoder this way, not the page with its layout and JSX runtime.
  */
-
 if (!isMainThread) {
   parentPort?.on("message", ({ id, view, column, row }) => {
-    const png = encodePng(renderTile(view, column * TILE, row * TILE), TILE, TILE);
-    parentPort?.postMessage({ id, png: png.toString("base64") });
+    const png = encodePng(renderTile(view, column * TILE, row * TILE), TILE, TILE).toString(
+      "base64",
+    );
+    parentPort?.postMessage({ id, png });
   });
 }
 
