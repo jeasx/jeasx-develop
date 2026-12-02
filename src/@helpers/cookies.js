@@ -79,6 +79,24 @@ export function readObjectCookie(request, name) {
 }
 
 /**
+ * Stores a value as JSON in a signed cookie. Returns false and stores nothing if it is
+ * too large: the browser would drop the cookie anyway.
+ *
+ * @param {import("fastify").FastifyReply} reply
+ * @param {string} name
+ * @param {unknown} value
+ * @param {string} path Path of the example, so the cookie isn't sent to other examples.
+ */
+export function writeJsonCookie(reply, name, value, path) {
+  const json = JSON.stringify(value);
+  if (!fitsCookie(reply, json)) {
+    return false;
+  }
+  reply.setCookie(name, json, { path, signed: true });
+  return true;
+}
+
+/**
  * Stores a list as JSON in a signed cookie, dropping items from the end until it fits.
  * The first item is always kept, so callers must make sure it fits on its own.
  * Returns the stored items.
@@ -94,6 +112,6 @@ export function writeListCookie(reply, name, list, path) {
   while (kept.length > 1 && !fitsCookie(reply, JSON.stringify(kept))) {
     kept.pop();
   }
-  reply.setCookie(name, JSON.stringify(kept), { path, signed: true });
+  writeJsonCookie(reply, name, kept, path);
   return kept;
 }

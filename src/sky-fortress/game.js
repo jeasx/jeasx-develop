@@ -1,3 +1,5 @@
+import { randomStep } from "../@helpers/random";
+
 /**
  * Game rules for an isometric shooter in the style of the early eighties: a
  * ship flies forward over a floating fortress, dodges walls and flak, and shoots
@@ -34,10 +36,9 @@ const POINTS = { turret: 200, fuel: 300, radar: 500, plane: 400 };
 
 /** A tiny seeded random generator; its seed lives in the state, so runs are reproducible. */
 function rand(s) {
-  let t = (s.seed = (s.seed + 0x6d2b79f5) | 0);
-  t = Math.imul(t ^ (t >>> 15), 1 | t);
-  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  const { value, seed } = randomStep(s.seed);
+  s.seed = seed;
+  return value;
 }
 
 /** 0 at the start, 1 deep inside the fortress. */

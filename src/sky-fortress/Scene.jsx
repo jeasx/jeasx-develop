@@ -1,3 +1,4 @@
+import { hashInts } from "../@helpers/random";
 import { BLAST_TIME, DECK, PLAYER_Z, VIEW } from "./game";
 
 export const WIDTH = 640;
@@ -29,11 +30,7 @@ const strokes = (pairs) =>
   pairs.map(([a, b]) => `M${project(...a).join(",")}L${project(...b).join(",")}`).join("");
 
 /** A stable pseudo random number in [0, 1) for two integers, e.g. a deck tile. */
-function hash(a, b) {
-  let h = Math.imul(a, 374761393) + Math.imul(b, 668265263);
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-}
+const hash = (a, b) => hashInts(a, b);
 
 /** Gradients shared by all frames, rendered once outside the animated screen. */
 export function Defs() {

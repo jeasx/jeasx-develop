@@ -1,4 +1,5 @@
 import { html } from "jsx-async-runtime";
+import toInt from "../@helpers/toInt";
 import Layout from "../Layout";
 import elements, { FAMILIES, family } from "./elements";
 
@@ -28,7 +29,7 @@ const colorOf = (/** @type {number} */ number) => COLORS[FAMILIES.indexOf(family
 export default function ({ request }) {
   const pages = Math.ceil(elements.length / PAGE_SIZE);
   // Missing, invalid or out-of-range values end up on the nearest valid page.
-  const page = Math.min(Math.max(Math.trunc(Number(request.query["page"])) || 1, 1), pages);
+  const page = toInt(request.query["page"], { min: 1, max: pages });
   const items = elements.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   return (

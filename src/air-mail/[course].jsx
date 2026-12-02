@@ -1,3 +1,4 @@
+import toInt from "../@helpers/toInt";
 import Chunk from "./Chunk";
 import { validSeed } from "./course";
 
@@ -15,7 +16,7 @@ const LAST = 100000;
 export default function ({ request, reply }) {
   const query = /** @type {Record<string, string>} */ (request.query);
   const seed = validSeed(query.seed);
-  const from = Math.max(0, Math.min(LAST, Number.parseInt(query.from, 10) || 0));
+  const from = toInt(query.from, { min: 0, max: LAST });
   reply.header("cache-control", "no-store");
   return <Course seed={seed} from={from} />;
 }

@@ -1,3 +1,4 @@
+import toInt from "../../@helpers/toInt";
 import { LIMITS } from "./catalog";
 import type { Form } from "./types";
 
@@ -14,11 +15,9 @@ export type Traveler = {
  * The counts come from a form, so they are clamped instead of trusted.
  */
 export function travelers(trip: Form = {}): Traveler[] {
-  const clamp = (value: unknown, min: number, max: number) =>
-    Math.min(Math.max(Math.trunc(Number(value)) || 0, min), max);
-  const adults = clamp(trip.adults ?? 1, 1, LIMITS.adults);
-  const children = clamp(trip.children, 0, LIMITS.children);
-  const infants = clamp(trip.infants, 0, Math.min(LIMITS.infants, adults));
+  const adults = toInt(trip.adults ?? 1, { min: 1, max: LIMITS.adults });
+  const children = toInt(trip.children, { min: 0, max: LIMITS.children });
+  const infants = toInt(trip.infants, { min: 0, max: Math.min(LIMITS.infants, adults) });
   const list: Traveler[] = [];
   const counts = [
     ["adult", adults],

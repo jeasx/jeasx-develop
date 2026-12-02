@@ -1,3 +1,4 @@
+import toInt from "../@helpers/toInt";
 import Layout from "../Layout";
 import { Product } from "./Product";
 
@@ -19,7 +20,7 @@ export default function ({ request }) {
   this.fragment = match.pathname.groups.fragment;
 
   // Keep the product id between 1 and 10, even for tampered query parameters.
-  const id = Math.min(Math.max(Math.trunc(Number(request.query["id"])) || 1, 1), 10);
+  const id = toInt(request.query["id"], { min: 1, max: 10 });
 
   return (
     <Fragments

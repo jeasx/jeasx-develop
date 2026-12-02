@@ -1,3 +1,5 @@
+import { seededRandom } from "../@helpers/random";
+
 /**
  * Game rules for a pseudo-3D racer: the track is a loop of short road
  * segments, each with a curve and a height. The state is a plain object and
@@ -34,16 +36,6 @@ const CENTRIFUGAL = 0.3;
 const START_TIME = 50;
 const LAP_BONUS = 40;
 const COUNTDOWN = 3;
-
-/** A tiny seeded random generator, so server and browser build the same track. */
-function random(seed) {
-  return () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 const easeIn = (a, b, p) => a + (b - a) * p * p;
 const easeInOut = (a, b, p) => a + (b - a) * (-Math.cos(p * Math.PI) / 2 + 0.5);
@@ -95,7 +87,7 @@ function buildTrack() {
   road(30, 30, 30, 2, 10);
   road(60, 60, 60, 0, -height() / SEGMENT);
 
-  const rnd = random(7);
+  const rnd = seededRandom(7);
   const place = (index, type, offset) =>
     segments[index]?.sprites.push({ type, offset, ...SPRITES[type] });
   place(4, "gantry", 0);
@@ -147,7 +139,7 @@ const wrap = (z) => ((z % TRACK_LENGTH) + TRACK_LENGTH) % TRACK_LENGTH;
 const COLORS = ["blue", "yellow", "green", "purple", "orange", "white"];
 
 function traffic() {
-  const rnd = random(42);
+  const rnd = seededRandom(42);
   return Array.from({ length: 22 }, (_, id) => ({
     id,
     z: wrap(SEGMENT * 40 + rnd() * (TRACK_LENGTH - SEGMENT * 60)),

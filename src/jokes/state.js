@@ -1,4 +1,5 @@
 // The state and its changes, shared by the server ("./[index].jsx") and the browser ("./index.jsx").
+import toInt from "../@helpers/toInt";
 
 /** @typedef {{ setup: string, punchline: string }} Joke */
 /** @typedef {{ counter: number, category?: string, jokes: Joke[] }} State */
@@ -33,5 +34,5 @@ export async function reduce(state, input, pick) {
 
 /** Keeps the number of jokes between 1 and 5, even for tampered form fields. */
 export function clamp(value) {
-  return Math.min(Math.max(Math.trunc(Number(value)) || 3, 1), 5);
+  return toInt(value, { min: 1, max: 5, fallback: 3 });
 }

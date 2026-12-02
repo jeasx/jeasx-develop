@@ -1,8 +1,8 @@
 // Answers and the finished booking live in signed cookies, only sent to the wizard
 // (see "../@helpers/cookies.js"). Nothing is stored on the server.
-import { randomBytes } from "node:crypto";
 import type { FastifyReply, FastifyRequest } from "fastify";
-import { fitsCookie, readObjectCookie } from "../@helpers/cookies";
+import { randomBytes } from "node:crypto";
+import { readObjectCookie, writeJsonCookie } from "../@helpers/cookies";
 import type { Data } from "./domain/types";
 
 export type Booking = { ref: string; bookedAt: string; data: Data };
@@ -18,12 +18,7 @@ export function loadAnswers(request: FastifyRequest): Data {
  * Returns false if the answers are too large for a cookie: the browser would drop it.
  */
 export function saveAnswers(reply: FastifyReply, data: Data) {
-  const value = JSON.stringify(data);
-  if (!fitsCookie(reply, value)) {
-    return false;
-  }
-  reply.setCookie("data", value, COOKIE);
-  return true;
+  return writeJsonCookie(reply, "data", data, COOKIE.path);
 }
 
 /**
@@ -36,7 +31,7 @@ export function book(reply: FastifyReply, data: Data) {
     bookedAt: new Date().toISOString(),
     data,
   };
-  reply.setCookie("booking", JSON.stringify(booking), COOKIE);
+  writeJsonCookie(reply, "booking", booking, COOKIE.path);
   reply.clearCookie("data", COOKIE);
 }
 

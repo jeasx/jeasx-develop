@@ -1,4 +1,5 @@
-import { readObjectCookie } from "../../@helpers/cookies";
+import { readObjectCookie, writeJsonCookie } from "../../@helpers/cookies";
+import textField from "../../@helpers/textField";
 import {
   MAX_SEATS,
   ROWS,
@@ -27,11 +28,7 @@ export function createServerStore(request, reply) {
   const current = () => SCREENINGS.find(({ id }) => id === state.screening);
   const selected = () => (state.selected[state.screening] ??= []);
   const booked = () => (state.booked[state.screening] ??= []);
-  const save = () =>
-    reply.setCookie("cinema", JSON.stringify(state), {
-      path: PATH,
-      signed: true,
-    });
+  const save = () => writeJsonCookie(reply, "cinema", state, PATH);
 
   /** @param {string} id */
   const statusOf = (id) => {
@@ -189,6 +186,6 @@ function readState(request) {
     screening: SCREENINGS.some(({ id }) => id === raw.screening) ? raw.screening : SCREENINGS[0].id,
     selected: seatLists(raw.selected),
     booked: seatLists(raw.booked),
-    message: typeof raw.message === "string" ? raw.message.slice(0, 200) : "",
+    message: textField(raw.message, 200),
   };
 }

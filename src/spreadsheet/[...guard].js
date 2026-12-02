@@ -1,4 +1,4 @@
-import { readObjectCookie } from "../@helpers/cookies";
+import { readObjectCookie, writeJsonCookie } from "../@helpers/cookies";
 import formBody from "../@helpers/formBody";
 import { DEFAULT_CELLS, toCells } from "./grid";
 
@@ -19,7 +19,7 @@ export default function ({ request, reply }) {
   if (request.method === "POST") {
     // The cells are stored as one object, e.g. { "A1": "Trip budget" }.
     const cells = toCells(formBody(request));
-    reply.setCookie("spreadsheet", JSON.stringify(cells), { path: PATH, signed: true });
+    writeJsonCookie(reply, "spreadsheet", cells, PATH);
     // The background save with fetch only needs to know it worked.
     if (request.headers.accept?.includes("application/json")) {
       return reply.status(204).send();

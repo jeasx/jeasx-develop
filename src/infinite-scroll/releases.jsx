@@ -1,4 +1,5 @@
 import sleep from "../@helpers/sleep";
+import toInt from "../@helpers/toInt";
 
 export const PAGE_SIZE = 10;
 export const PAGES = 10;
@@ -10,7 +11,7 @@ const PAGE_DELAY = 400;
  * @param {unknown} value
  */
 export function toPage(value) {
-  return Math.min(Math.max(Math.trunc(Number(value)) || 1, 1), PAGES);
+  return toInt(value, { min: 1, max: PAGES });
 }
 
 /**

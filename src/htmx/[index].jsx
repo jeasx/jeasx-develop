@@ -1,3 +1,4 @@
+import textField from "../@helpers/textField";
 import Layout from "../Layout";
 import { Activity, ContactForm, ContactView } from "./Contact";
 
@@ -19,7 +20,7 @@ export default function ({ request, reply, contacts, contact, values, errors, sa
     editing = contact.id;
   } else {
     const query = /** @type {Record<string, unknown>} */ (request.query ?? {});
-    editing = typeof query.edit === "string" ? query.edit : "";
+    editing = textField(query.edit);
   }
 
   return (

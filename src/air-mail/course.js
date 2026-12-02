@@ -6,6 +6,7 @@
  * airstrip). The ground height is a smooth noise curve whose roughness and
  * flatness blend from one chunk to the next, so chunks join without seams.
  */
+import { hashInts } from "../@helpers/random";
 import { CHUNK, SAMPLE, STRIP_Y } from "./shared";
 
 /** The seed of today's course, e.g. 20261114, so everyone flies the same course all day. */
@@ -21,12 +22,7 @@ export function validSeed(value) {
 
 /** A stable pseudo random number in [0, 1) for a seed and two integers. */
 export function hash(seed, a, b = 0) {
-  let h =
-    Math.imul(seed ^ 0x9e3779b9, 374761393) +
-    Math.imul(a + 7, 668265263) +
-    Math.imul(b + 3, 2246822519);
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  return hashInts(seed ^ 0x9e3779b9, a + 7, b + 3);
 }
 
 const smooth = (t) => t * t * (3 - 2 * t);

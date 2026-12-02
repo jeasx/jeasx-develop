@@ -1,6 +1,7 @@
 // The team directory: what can be edited, how it's validated and where it's stored.
 // Contacts live in a signed cookie, so every visitor edits their own copy.
 import { readListCookie, writeListCookie } from "../@helpers/cookies";
+import textField from "../@helpers/textField";
 
 /**
  * @typedef {{ id: string, name: string, role: string, email: string, phone: string,
@@ -100,7 +101,7 @@ export function pick(body) {
   const source = body && typeof body === "object" ? body : {};
   for (const { name } of FIELDS) {
     const value = source[name];
-    values[name] = typeof value === "string" ? value.trim().slice(0, MAX_LENGTH) : "";
+    values[name] = textField(value).trim().slice(0, MAX_LENGTH);
   }
   return values;
 }
