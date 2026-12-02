@@ -1,26 +1,24 @@
 import { availableParallelism } from "node:os";
-import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
-import { encodePng } from "./png";
-import { TILE, renderTile } from "./tracer";
+import { Worker } from "node:worker_threads";
 
 /**
- * A pool of worker threads, one per CPU core, shared by all requests. Tracing blocks a
- * thread for a while; in the pool, all cores trace in parallel and the main thread stays free
- * to answer other requests.
+ * A pool of worker threads shared by all requests. Tracing blocks a thread for a while; in the
+ * pool, several cores trace in parallel and the main thread stays free to answer other requests.
  *
- * Jeasx bundles this file into the route, so a worker thread simply starts the bundled route
- * again. Then this module sees it is not on the main thread and answers tile requests.
+ * The threads run "[tile-worker].js", which Jeasx bundles next to this route in dist/raytracer,
+ * so it is found relative to import.meta.url of the bundled route.
  */
+const WORKER_URL = new URL("./[tile-worker].js", import.meta.url);
 
-if (!isMainThread && workerData?.role === "raytracer") {
-  parentPort?.on("message", ({ id, view, column, row }) => {
-    const png = encodePng(renderTile(view, column * TILE, row * TILE), TILE, TILE);
-    parentPort?.postMessage({ id, png: png.toString("base64") });
-  });
-}
+/**
+ * Number of threads, and how many tiles one request may have in the pool at once. Capped,
+ * because every thread is a V8 instance with its own heap, and in a container the core
+ * count may be the host's rather than the container's CPU limit.
+ */
+export const THREADS = Math.min(availableParallelism(), 4);
 
-/** Number of threads, and how many tiles one request may have in the pool at once. */
-export const THREADS = availableParallelism();
+/** Threads are stopped after this long without work, so an idle server gives back their memory. */
+const IDLE_TIMEOUT = 60_000;
 
 // Kept on globalThis: in development, Jeasx reloads changed routes as new modules. A pool
 // started by an older version of this file is shut down instead of leaking its threads.
@@ -28,30 +26,32 @@ export const THREADS = availableParallelism();
  * @typedef {{ angle: number, samples: number }} View
  * @typedef {{ id: number, view: View, column: number, row: number,
  *   resolve: (png: string) => void, reject: (error: unknown) => void }} Task
- * @type {{ url: string, idle: Worker[], queue: Task[], pending: Map<number, Task> }}
+ * @type {{ url: string, workers: Worker[], idle: Worker[], queue: Task[],
+ *   pending: Map<number, Task>, timer?: NodeJS.Timeout }}
  */
 let pool = globalThis.raytracerPool;
 if (pool?.url !== import.meta.url) {
-  pool?.idle.forEach((worker) => worker.terminate());
+  clearTimeout(pool?.timer);
+  (pool?.workers ?? pool?.idle)?.forEach((worker) => worker.terminate());
   pool = globalThis.raytracerPool = {
     url: import.meta.url,
+    workers: [],
     idle: [],
     queue: [],
     pending: new Map(),
   };
 }
 
-let started = false;
 let nextId = 0;
 
 /** Starts the threads on first use, so the server boots without them. */
 function start() {
-  if (started) {
+  clearTimeout(pool.timer);
+  if (pool.workers.length) {
     return;
   }
-  started = true;
   for (let i = 0; i < THREADS; i++) {
-    const worker = new Worker(new URL(import.meta.url), { workerData: { role: "raytracer" } });
+    const worker = new Worker(WORKER_URL);
     // Idle threads must not keep the process alive on shutdown.
     worker.unref();
     worker.on("message", ({ id, png }) => {
@@ -59,15 +59,37 @@ function start() {
       pool.pending.delete(id);
       pool.idle.push(worker);
       dispatch();
+      scheduleStop();
     });
+    // A crashed thread fails the tiles in progress; the next request starts a fresh pool.
     worker.on("error", (error) => {
-      for (const task of pool.pending.values()) {
+      for (const task of [...pool.pending.values(), ...pool.queue]) {
         task.reject(error);
       }
-      pool.pending.clear();
+      stop();
     });
+    pool.workers.push(worker);
     pool.idle.push(worker);
   }
+}
+
+/** Stops all threads once every one of them is idle for IDLE_TIMEOUT. */
+function scheduleStop() {
+  if (pool.queue.length || pool.idle.length < pool.workers.length) {
+    return;
+  }
+  clearTimeout(pool.timer);
+  pool.timer = setTimeout(stop, IDLE_TIMEOUT);
+  pool.timer.unref();
+}
+
+function stop() {
+  clearTimeout(pool.timer);
+  pool.workers.forEach((worker) => worker.terminate());
+  pool.workers = [];
+  pool.idle = [];
+  pool.queue = [];
+  pool.pending.clear();
 }
 
 /** Hands queued tiles to idle threads, first come, first served. */
