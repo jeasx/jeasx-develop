@@ -35,7 +35,7 @@
     "react-dom": "19.3.1",
     "rehype-prism-plus": "2.0.2",
     "sharp": "0.35.6",
-    "svelte": "5.59.2",
+    "svelte": "5.60.0",
     "unplugin-vue": "8.0.1",
     "vue": "3.5.46"
   },
