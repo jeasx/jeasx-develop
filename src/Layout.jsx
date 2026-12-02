@@ -45,9 +45,7 @@ export default function Layout({
           />
           {/* The nonce is only set by pages with a Content Security Policy (see "/csp"). */}
           <script type="module" src={hashedPath("/index.js")} nonce={this.nonce}></script>
-          {script && (
-            <script type="module" src={hashedPath(script)} nonce={this.nonce}></script>
-          )}
+          {script && <script type="module" src={hashedPath(script)} nonce={this.nonce}></script>}
           <title>{title ? `${title} » Jeasx - JSX with Ease` : "Jeasx - JSX with Ease"}</title>
         </head>
         <body>
@@ -90,7 +88,9 @@ export default function Layout({
             </p>
             <p>
               &copy; {new Date().getFullYear()} · powered by Jeasx on{" "}
-              {process.versions.bun ? `Bun@${process.versions.bun}` : `Node@${process.versions.node}`}
+              {process.versions.bun
+                ? `Bun@${process.versions.bun}`
+                : `Node@${process.versions.node}`}
             </p>
           </footer>
         </body>

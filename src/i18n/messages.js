@@ -6,7 +6,7 @@ export const LOCALES = {
   pl: "Polski",
 };
 
-export const DEFAULT_LOCALE = "en";
+const DEFAULT_LOCALE = "en";
 
 /**
  * A message is a string or an object with plural forms (see Intl.PluralRules).

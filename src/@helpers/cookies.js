@@ -5,7 +5,7 @@
 // still check the type of what they parse.
 
 /** Browsers silently drop cookies larger than about 4 KB (name, value and attributes). */
-export const MAX_COOKIE_SIZE = 3800;
+const MAX_COOKIE_SIZE = 3800;
 
 // Each example stores its cookies under its own path. With path "/", the browser would send
 // the cookies of all examples with every request, and a few full ones exceed the 16 KB

@@ -9,7 +9,7 @@
 export const SEGMENT = 200;
 /** Half the width of the road in world units; sprite offsets count in these. */
 export const ROAD = 2000;
-export const LANES = 3;
+const LANES = 3;
 export const CAMERA_HEIGHT = 1000;
 /** Distance from the camera to the screen for a field of view of 100°. */
 export const DEPTH = 1 / Math.tan((50 * Math.PI) / 180);

@@ -10,7 +10,7 @@ export const FIELDS = {
   body: 1000,
 };
 /** Fields which must not be empty. Without a slug, it is created from the title. */
-export const REQUIRED_FIELDS = ["title", "author", "description", "body"];
+const REQUIRED_FIELDS = ["title", "author", "description", "body"];
 // Slugs end up in links, so only allow safe characters (no "javascript:" etc.).
 /** The cookie with the posts is only sent to the blog. */
 export const PATH = "/blog";

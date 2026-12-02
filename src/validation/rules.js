@@ -12,7 +12,7 @@
  *
  * @type {Record<string, (value: string, values: Values) => string | undefined>}
  */
-export const RULES = {
+const RULES = {
   name(value) {
     if (value.trim().length < 2) {
       return "Please enter at least 2 characters.";

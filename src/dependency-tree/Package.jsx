@@ -41,7 +41,7 @@ export default async function Package({ name, depth, registry, ancestors = [] })
  *   ancestors: string[],
  * }} props
  */
-export function PackageRow({ manifest, dependencies, depth, registry, ancestors }) {
+function PackageRow({ manifest, dependencies, depth, registry, ancestors }) {
   const info = (
     <>
       <span class="name">{manifest.name}</span>
@@ -141,7 +141,7 @@ function Leaf({ name, badge, kind }) {
  * A placeholder row with the size of a package row. Opening a collapsed package
  * replaces them one by one with the streamed packages, so nothing jumps.
  */
-export function Ghost() {
+function Ghost() {
   return (
     <li class="package ghost" aria-hidden="true">
       <div class="summary">

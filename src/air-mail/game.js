@@ -8,9 +8,9 @@
 import { CHUNK, STRIP_Y } from "./shared";
 
 export const PARCELS = 5;
-export const LIVES = 3;
+const LIVES = 3;
 /** The wheels are this far below the plane's center. */
-export const WHEELS = 6;
+const WHEELS = 6;
 export const CRASH_TIME = 2.2;
 
 const SPEED_MIN = 45;

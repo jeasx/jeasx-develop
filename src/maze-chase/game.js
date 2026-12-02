@@ -38,7 +38,7 @@ export const ROWS = MAZE.length;
 const EXIT = { x: 9, y: 7 };
 const HOME = { x: 9, y: 9 };
 
-export const DIRECTIONS = {
+const DIRECTIONS = {
   up: { x: 0, y: -1 },
   down: { x: 0, y: 1 },
   left: { x: -1, y: 0 },

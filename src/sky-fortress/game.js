@@ -13,11 +13,11 @@ export const VIEW = 420;
 export const PLAYER_Z = 50;
 /** Half the width of the fortress deck; the ship stays inside. */
 export const DECK = 70;
-export const X_MAX = 58;
+const X_MAX = 58;
 export const H_MIN = 4;
 export const H_MAX = 70;
 /** Walls are this high: fly above them or through their gate. */
-export const WALL_HEIGHT = 56;
+const WALL_HEIGHT = 56;
 
 const SPEED = 70;
 const STRAFE = 75;

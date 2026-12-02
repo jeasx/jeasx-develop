@@ -3,7 +3,7 @@ export const COLS = ["A", "B", "C", "D"];
 export const ROWS = [1, 2, 3, 4, 5, 6, 7, 8];
 
 /** All references of the sheet, row by row: A1, B1, … D8. */
-export const REFS = ROWS.flatMap((row) => COLS.map((col) => col + row));
+const REFS = ROWS.flatMap((row) => COLS.map((col) => col + row));
 
 /** The sheet every visitor starts with: a small trip budget. */
 export const DEFAULT_CELLS = {

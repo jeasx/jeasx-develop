@@ -38,7 +38,7 @@ export function planeWidth(view) {
 }
 
 /** Maps a pixel of the image to a point of the complex plane. */
-export function toPlane(view, px, py, width = WIDTH, height = HEIGHT) {
+function toPlane(view, px, py, width = WIDTH, height = HEIGHT) {
   const scale = SPAN / view.zoom / width;
   return {
     x: view.x + (px - width / 2) * scale,

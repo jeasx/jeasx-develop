@@ -1,7 +1,7 @@
 import type { Data, StepId } from "./types";
 import validate from "./validate";
 
-export const BASE = "/wizard";
+const BASE = "/wizard";
 
 /** The steps in order. The confirmation ("done") isn't a step: it has nothing to fill in. */
 export const STEPS: { id: StepId; label: string; title: string }[] = [

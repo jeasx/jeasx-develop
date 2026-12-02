@@ -10,7 +10,7 @@ const scryptAsync =
   );
 
 /** Sessions end after this time without requests. */
-export const SESSION_TTL = 30 * 60 * 1000;
+const SESSION_TTL = 30 * 60 * 1000;
 
 // Limits keep a public demo from filling up the memory.
 const MAX_USERS = 1000;

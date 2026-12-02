@@ -56,7 +56,7 @@ const BIOMES = {
 };
 
 /** The biome of a chunk: an airstrip at the start and every seventh chunk, otherwise random. */
-export function biomeAt(seed, index) {
+function biomeAt(seed, index) {
   if (index % 7 === 0) {
     return "airstrip";
   }
@@ -92,7 +92,7 @@ function paramsAt(seed, x) {
 }
 
 /** Height of the ground at x; larger numbers are lower on the screen. */
-export function groundAt(seed, x) {
+function groundAt(seed, x) {
   const p = paramsAt(seed, x);
   const hills = 154 - p.amp * roughness(seed, x);
   return Math.min(174, lerp(hills, p.level, p.flat));

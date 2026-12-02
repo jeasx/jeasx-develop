@@ -16,7 +16,7 @@ export const FIELDS = [
 ];
 
 /** @type {Contact[]} */
-export const DEFAULTS = [
+const DEFAULTS = [
   {
     id: "ada",
     name: "Ada Lovelace",

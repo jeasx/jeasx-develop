@@ -45,7 +45,7 @@ export function formatMoney(cents) {
 }
 
 /** @param {string} id */
-export function findProduct(id) {
+function findProduct(id) {
   return PRODUCTS.find((product) => product.id === id);
 }
 

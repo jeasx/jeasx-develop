@@ -18,7 +18,7 @@ export const STRINGS = [
 export const IN_TUNE = 5;
 
 /** @param {number} midi */
-export function frequencyOf(midi) {
+function frequencyOf(midi) {
   return A4 * 2 ** ((midi - 69) / 12);
 }
 
