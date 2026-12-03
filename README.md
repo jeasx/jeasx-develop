@@ -11,10 +11,6 @@ npm install
 npm run dev
 ```
 
-The server lives in `serverless.ts`, but Node runs the compiled `serverless.js` (and `serverless.js.map`), which are committed to the repository. After changing `serverless.ts`, recompile both and commit them together:
-
-```bash
-npm run compile
-```
+The server lives in `serverless.js`, plain JavaScript with JSDoc type annotations that Node runs directly, so no compile step is needed. Its public types (the Fastify request/reply extensions `path`, `route` and `file`, and the default export) are declared in `serverless.d.ts`; keep both files in sync when changing the server.
 
 In production, set `COOKIE_SECRET` to a long random value (e.g. `openssl rand -hex 32`) and use the same value for all instances. Several examples store their state in signed cookies, which would otherwise become invalid with every restart or deploy.
