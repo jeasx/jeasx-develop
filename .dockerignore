@@ -5,13 +5,10 @@
 !build-manifest.js
 !bundle-bun.js
 !bundle-esbuild.js
-!bunfig.toml
 !cli.js
 !env.js
 !jeasx.config.js
 !jeasx.plugins.js
 !package.json
 !serverless.js
-!serverless.js.map
 !start.js
-!tsconfig.json

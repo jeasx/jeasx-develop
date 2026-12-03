@@ -5,8 +5,7 @@
     "start": "node cli.js start",
     "build": "node cli.js build",
     "dev": "node cli.js dev",
-    "clean": "node cli.js clean",
-    "compile": "esbuild --platform=node --format=esm --sourcemap=linked --outdir=. serverless.ts"
+    "clean": "node cli.js clean"
   },
   "dependencies": {
     "@fastify/cookie": "11.1.5",

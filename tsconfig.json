@@ -5,7 +5,7 @@
     "target": "esnext",
     "strict": false,
     "types": ["node"],
-    "rootDirs": [".", "./src"],
+    "rootDir": "./src",
     "outDir": "./dist",
     "allowJs": true,
     "checkJs": true,
