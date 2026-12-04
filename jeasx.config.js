@@ -32,6 +32,7 @@ export default {
 
   /** @type {() => Promise<import("bun").BuildConfig>} */
   BUN_SERVER_OPTIONS: async () => ({
+    jsx: { importSource: "jsx-async-runtime" },
     define: {
       "process.env.FILE_MAP_PATH": JSON.stringify(FILE_MAP_PATH),
     },
@@ -71,6 +72,7 @@ export default {
 
   /** @type {() => Promise<import("bun").BuildConfig>} */
   BUN_BROWSER_OPTIONS: async () => ({
+    jsx: { importSource: "jsx-async-runtime" },
     ...(!NODE_ENV_IS_DEVELOPMENT && {
       naming: { entry: "[dir]/[name]-[hash].[ext]", asset: "[dir]/[name]-[hash].[ext]" },
     }),
