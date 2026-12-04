@@ -18,7 +18,7 @@
     "@types/react-dom": "19.3.0",
     "alpinejs": "3.17.6",
     "cap-widget": "0.1.65",
-    "capjs-core": "0.1.22",
+    "capjs-core": "0.1.23",
     "cheerio": "1.2.0",
     "esbuild": "0.28.2",
     "esbuild-svelte": "0.9.5",
@@ -34,7 +34,7 @@
     "react-dom": "19.3.1",
     "rehype-prism-plus": "2.0.2",
     "sharp": "0.35.6",
-    "svelte": "5.60.0",
+    "svelte": "5.60.2",
     "unplugin-vue": "8.0.1",
     "vue": "3.5.47"
   },

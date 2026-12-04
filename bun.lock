@@ -15,7 +15,7 @@
         "@types/react-dom": "19.3.0",
         "alpinejs": "3.17.6",
         "cap-widget": "0.1.65",
-        "capjs-core": "0.1.22",
+        "capjs-core": "0.1.23",
         "cheerio": "1.2.0",
         "esbuild": "0.28.2",
         "esbuild-svelte": "0.9.5",
@@ -31,7 +31,7 @@
         "react-dom": "19.3.1",
         "rehype-prism-plus": "2.0.2",
         "sharp": "0.35.6",
-        "svelte": "5.60.0",
+        "svelte": "5.60.2",
         "unplugin-vue": "8.0.1",
         "vue": "3.5.47",
       },
@@ -352,7 +352,7 @@
 
     "cap-widget": ["cap-widget@0.1.65", "", {}, "sha512-YrRdq+dOSt3h1a/DIl11WxlDlaLD39k2YzB1Qznb/lDTtyzjuwW52kfBPXYGe2Ukjh/2/V4bns/NtU3ZdSmcuA=="],
 
-    "capjs-core": ["capjs-core@0.1.22", "", { "dependencies": { "esbuild": "^0.28.0" }, "optionalDependencies": { "javascript-obfuscator": "^4.2.2" } }, "sha512-xfKBQTy/5GjNDV30/Ev//1auUa9coowR9pixbXIVYD0XKM3Jf/WqRwFoUaUcCSJRKGI+6JxZ1DVYEjA1muzNyA=="],
+    "capjs-core": ["capjs-core@0.1.23", "", { "dependencies": { "esbuild": "^0.28.0" }, "optionalDependencies": { "javascript-obfuscator": "^4.2.2" } }, "sha512-bYsvOaxTfD8U1G3Wv4mL4uC+3A7Khyce76HyG9KwZX1lPEVXe3mCtz5GXnMrjqEvl59qkOIl0fL8KPgUiQhAZA=="],
 
     "ccount": ["ccount@2.0.1", "", {}, "sha512-eyrF0jiFpY+3drT6383f1qhkbGsLSifNAjA61IUjZjmLCWjItY6LB9ft9YhoDgwfmclB2zhu51Lc7+95b8NRAg=="],
 
@@ -896,7 +896,7 @@
 
     "supports-color": ["supports-color@7.2.0", "", { "dependencies": { "has-flag": "^4.0.0" } }, "sha512-qpCAvRl9stuOHveKsn7HncJRvv501qIacKzQlO/+Lwxc9+0q2wLyv4Dfvt80/DPn2pqOBsJdDiogXGR9+OvwRw=="],
 
-    "svelte": ["svelte@5.60.0", "", { "dependencies": { "@jridgewell/remapping": "^2.3.5", "@jridgewell/sourcemap-codec": "^1.6.0", "@sveltejs/acorn-typescript": "^1.0.13", "@types/estree": "^1.0.9", "acorn": "^8.18.0", "aria-query": "5.3.1", "axobject-query": "^4.1.0", "clsx": "^2.1.1", "devalue": "^6.0.4", "esm-env": "^1.2.1", "esrap": "^2.4.2", "is-reference": "^3.0.3", "locate-character": "^3.0.0", "magic-string": "^0.30.11", "zimmerframe": "^1.1.2" } }, "sha512-bDTfmx+ShVS/q+spRLZ5DEHGzdOivIMlWzapnDO/SonFmL5QhRPhs6E/RsnkIyjLYwFCctXlre0uFLFUQGoKmQ=="],
+    "svelte": ["svelte@5.60.2", "", { "dependencies": { "@jridgewell/remapping": "^2.3.5", "@jridgewell/sourcemap-codec": "^1.6.0", "@sveltejs/acorn-typescript": "^1.0.13", "@types/estree": "^1.0.9", "acorn": "^8.18.0", "aria-query": "5.3.1", "axobject-query": "^4.1.0", "clsx": "^2.1.1", "devalue": "^6.0.4", "esm-env": "^1.2.1", "esrap": "^2.4.2", "is-reference": "^3.0.3", "locate-character": "^3.0.0", "magic-string": "^0.30.11", "zimmerframe": "^1.1.2" } }, "sha512-AlsscDbX17QNh1MV4ZO/7a8XpjDrWTDX8Wv3QjHzFATvC7NL+z/PRvu0poBAkVZe8dvpvieGBqcJio7aopkh0A=="],
 
     "tagged-tag": ["tagged-tag@1.0.0", "", {}, "sha512-yEFYrVhod+hdNyx7g5Bnkkb0G6si8HJurOoOEgC8B/O0uXLHlaey/65KRv6cuWBNhBgHKAROVpc7QyYqE5gFng=="],
 
