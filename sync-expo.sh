@@ -26,9 +26,8 @@ KEEP=(
   LICENSE.txt
   package.json
   README.md
+  serverless.d.ts
   serverless.js
-  serverless.js.map
-  serverless.ts
   start.js
   sync-expo.sh
   tsconfig.json
