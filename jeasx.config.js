@@ -16,7 +16,7 @@ export default {
     sourcemap: NODE_ENV_IS_DEVELOPMENT && "inline",
     loader: { ".svg": "file" },
     plugins: [
-      (await import("unplugin-vue/esbuild")).default({ ssr: true, sourceMap: false }),
+      (await import("unplugin-vue")).default.esbuild({ ssr: true, sourceMap: false }),
       (await import("esbuild-svelte")).default({
         compilerOptions: { generate: "server", css: "external" },
       }),
