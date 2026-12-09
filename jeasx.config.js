@@ -63,7 +63,7 @@ export default {
     loader: { ".svg": "file" },
     plugins: [
       (await import("./jeasx.plugins.js")).buildFileMap(FILE_MAP_PATH),
-      (await import("unplugin-vue/esbuild")).default({ sourceMap: false }),
+      (await import("unplugin-vue")).default.esbuild({ sourceMap: false }),
       (await import("esbuild-svelte")).default({
         compilerOptions: { generate: "client", css: "external" },
       }),
