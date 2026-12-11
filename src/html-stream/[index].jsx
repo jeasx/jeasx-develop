@@ -1,13 +1,26 @@
+import { Readable } from "node:stream";
 import Layout from "../Layout";
 import Demo from "./Demo";
 
 const FRAGMENT_PATH = "/html-stream/fragment";
-const FRAGMENT_URL = `http://localhost:${process.env.PORT || 3000}${FRAGMENT_PATH}`;
 
 /**
  * @param {import("../types").RouteProps} props
  */
 export default function ({ request }) {
+  /**
+   * Loads the fragment in-process instead of over the network, as serverless platforms
+   * like Vercel don't listen on a port. The body is still streamed on as it arrives.
+   *
+   * @param {string} path
+   */
+  async function inject(path) {
+    const response = await request.server.inject({ url: path, payloadAsStream: true });
+    return new Response(/** @type {ReadableStream} */ (Readable.toWeb(response.stream())), {
+      status: response.statusCode,
+    });
+  }
+
   const browser = request.query["run"] === "browser";
 
   return (
@@ -53,7 +66,7 @@ export default function ({ request }) {
       {browser ? (
         <div id="hs-target" data-path={FRAGMENT_PATH} aria-live="polite"></div>
       ) : (
-        <Demo url={FRAGMENT_URL} now={Date.now} />
+        <Demo url={FRAGMENT_PATH} fetch={inject} now={Date.now} />
       )}
     </Layout>
   );
