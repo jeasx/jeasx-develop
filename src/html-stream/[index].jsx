@@ -1,26 +1,20 @@
-import { Readable } from "node:stream";
 import Layout from "../Layout";
 import Demo from "./Demo";
 
 const FRAGMENT_PATH = "/html-stream/fragment";
 
+// The server fetches the fragment from a fixed origin, never from a host taken from the
+// request: the fetched markup is rendered without escaping. Vercel runs the app as a function
+// which listens on no port, so there it is fetched from the production deployment
+// (the variable is set by Vercel), everywhere else from the server itself.
+const FRAGMENT_URL = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}${FRAGMENT_PATH}`
+  : `http://localhost:${process.env.PORT || 3000}${FRAGMENT_PATH}`;
+
 /**
  * @param {import("../types").RouteProps} props
  */
 export default function ({ request }) {
-  /**
-   * Loads the fragment in-process instead of over the network, as serverless platforms
-   * like Vercel don't listen on a port. The body is still streamed on as it arrives.
-   *
-   * @param {string} path
-   */
-  async function inject(path) {
-    const response = await request.server.inject({ url: path, payloadAsStream: true });
-    return new Response(/** @type {ReadableStream} */ (Readable.toWeb(response.stream())), {
-      status: response.statusCode,
-    });
-  }
-
   const browser = request.query["run"] === "browser";
 
   return (
@@ -66,7 +60,7 @@ export default function ({ request }) {
       {browser ? (
         <div id="hs-target" data-path={FRAGMENT_PATH} aria-live="polite"></div>
       ) : (
-        <Demo url={FRAGMENT_PATH} fetch={inject} now={Date.now} />
+        <Demo url={FRAGMENT_URL} now={Date.now} />
       )}
     </Layout>
   );

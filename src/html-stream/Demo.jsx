@@ -4,9 +4,9 @@ import { html } from "jsx-async-runtime";
  * Fetches the fragment twice and renders it as markup and as escaped text.
  * The same component runs on the server and in the browser.
  *
- * @param {{ url: string, fetch?: (url: string) => Promise<Response>, now: () => number }} props
+ * @param {{ url: string, now: () => number }} props
  */
-export default function Demo({ url, fetch = globalThis.fetch, now }) {
+export default function Demo({ url, now }) {
   const start = now();
   return (
     <>
@@ -17,7 +17,7 @@ export default function Demo({ url, fetch = globalThis.fetch, now }) {
           </h2>
           <p>Rendered as markup while it arrives.</p>
           <div class="sx-card">
-            <Trusted url={url} fetch={fetch} />
+            <Trusted url={url} />
           </div>
         </section>
         <section>
@@ -27,7 +27,7 @@ export default function Demo({ url, fetch = globalThis.fetch, now }) {
           <p>Escaped like any text: the source.</p>
           <div class="sx-card hs-source">
             <pre>
-              <Escaped url={url} fetch={fetch} />
+              <Escaped url={url} />
             </pre>
           </div>
         </section>
@@ -41,19 +41,19 @@ export default function Demo({ url, fetch = globalThis.fetch, now }) {
  * Fetches the fragment once the markup above is sent.
  * fetch() resolves with the headers, so the body is streamed on as it arrives.
  */
-async function Trusted({ url, fetch }) {
-  const response = await fetchFragment(url, fetch);
+async function Trusted({ url }) {
+  const response = await fetchFragment(url);
   return html(response.body);
 }
 
 /** Fetches the fragment again, as a response body can be read only once. Bytes render as text. */
-async function Escaped({ url, fetch }) {
-  const response = await fetchFragment(url, fetch);
+async function Escaped({ url }) {
+  const response = await fetchFragment(url);
   return response.body;
 }
 
 /** Fails for an error page, e.g. a 404: its markup must not be embedded. */
-async function fetchFragment(url, fetch) {
+async function fetchFragment(url) {
   const response = await fetch(url);
   if (!response.ok) {
     await response.body?.cancel();
