@@ -1,0 +1,183 @@
+@import "../@styles/stream.css";
+
+/* Mode switch, hint and replay in one row, so the chart starts high on the page. */
+.hs-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin: 1.5rem 0;
+
+  & .sx-toggle {
+    margin: 0;
+  }
+
+  & small {
+    flex: 1;
+    min-width: 12rem;
+    color: var(--sx-muted);
+  }
+}
+
+/* Two fixed columns: the second one streams in after the first, so auto-fit would let the
+   first span the full width until then, and the page would jump. */
+.hs-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 1.5rem;
+
+  /* Heading, text and card share the rows of both columns, so the cards line up
+     even if one text wraps to more lines. */
+  & > section {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 3;
+    align-content: start;
+
+    /* Compact labels above the cards, so the demo itself stands out. */
+    & > h2 {
+      margin: 0 0 0.25rem;
+      font-size: 1.125rem;
+    }
+
+    & > p {
+      margin: 0 0 0.75rem;
+      color: var(--sx-muted);
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    /* Cards stretch to the taller one in their row, so both end at the same line. */
+    & > .sx-card {
+      margin: 0;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.hs-report {
+  margin: 0;
+
+  & figcaption {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 0.5rem;
+
+    & small {
+      color: var(--sx-muted);
+    }
+  }
+}
+
+.hs-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+
+  & text {
+    fill: currentColor;
+    font-size: 8px;
+    text-anchor: middle;
+  }
+
+  & .hs-month {
+    opacity: 0.6;
+  }
+}
+
+.hs-axis {
+  stroke: var(--sx-line);
+}
+
+/* Each bar grows up from the baseline when its chunk arrives. */
+.hs-bar {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: hs-grow 0.4s cubic-bezier(0.2, 0.8, 0.2, 1.2) both;
+}
+
+@keyframes hs-grow {
+  from {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+}
+
+.hs-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  animation: sx-fade 0.3s ease-out both;
+  margin: 1rem 0 0;
+  text-align: center;
+
+  & div {
+    border-radius: 0.5rem;
+    background: var(--sx-soft);
+    padding: 0.5rem;
+  }
+
+  & dt {
+    color: var(--sx-muted);
+    font-size: 0.75rem;
+  }
+
+  & dd {
+    margin: 0;
+    background: var(--sx-gradient);
+    background-clip: text;
+    color: transparent;
+    font-weight: 700;
+    font-size: 1.25rem;
+  }
+}
+
+/* Source view: as tall as the chart card next to it. The text sits directly on the card
+   and scrolls inside its padding, with an always visible scrollbar (macOS hides overlay
+   scrollbars until scrolling, unless they are styled). */
+.hs-source {
+  position: relative;
+  min-height: 16rem;
+
+  & pre {
+    position: absolute;
+    inset: 1.25rem 0.75rem 1.25rem 1.5rem;
+    margin: 0;
+    border-radius: 0;
+    background: none;
+    padding: 0 0.75rem 0 0;
+    overflow-y: scroll;
+    font-size: 0.75rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+
+    &::-webkit-scrollbar {
+      width: 0.4rem;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      border-radius: 999px;
+      background: var(--sx-gradient);
+    }
+
+    &::-webkit-scrollbar-track {
+      border-radius: 999px;
+      background: var(--sx-soft);
+    }
+
+    /* Firefox has no ::-webkit-scrollbar, but scrollbar-color shows a classic scrollbar. */
+    @supports not selector(::-webkit-scrollbar) {
+      scrollbar-color: var(--sx-accent) var(--sx-soft);
+    }
+  }
+}
+
+/* In the browser, every chunk replaces the markup, which would restart the animations. */
+#hs-target :is(.hs-bar, .hs-summary) {
+  animation: none;
+}
