@@ -33,6 +33,7 @@
           { "path": "/lazy-load", "title": "Lazy loading" },
           { "path": "/async-iterable", "title": "Async iterables" },
           { "path": "/html-stream", "title": "Stream markup" },
+          { "path": "/micro-frontends", "title": "Micro frontends" },
           { "path": "/mandelbrot", "title": "Mandelbrot explorer" },
           { "path": "/raytracer", "title": "Live ray tracer" }
         ]

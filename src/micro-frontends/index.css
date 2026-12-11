@@ -1,0 +1,537 @@
+@import "../@styles/stream.css";
+
+/* One stylesheet for the whole demo. In a real setup, each team ships its own styles,
+   prefixed or scoped, so fragments don't clash. */
+
+/* Failure switches as chips: a checked one lights up in the warning color. */
+.mf-switches {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 2rem 0;
+
+  & label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition:
+      border-color 0.2s,
+      background 0.2s;
+    cursor: pointer;
+    margin: 0;
+    border: 1px solid var(--sx-line);
+    border-radius: 999px;
+    background: var(--sx-soft);
+    padding: 0.35rem 0.9rem 0.35rem 0.6rem;
+    font-size: 0.9rem;
+
+    &:has(:checked) {
+      border-color: var(--sx-warn);
+      background: color-mix(in srgb, var(--sx-warn) 12%, transparent);
+    }
+  }
+
+  & input {
+    accent-color: var(--sx-warn);
+    margin: 0;
+  }
+
+  & small {
+    color: var(--sx-muted);
+  }
+
+  & button {
+    cursor: pointer;
+    font: inherit;
+  }
+}
+
+/* The composed page, shown in a browser window. */
+.mf-browser {
+  margin: 1.5rem 0;
+  border: 1px solid var(--border, var(--sx-line));
+  border-radius: 0.9rem;
+  background: color-mix(in srgb, var(--bg, #13171f) 92%, #fff);
+  overflow: hidden;
+  box-shadow:
+    0 1.5rem 3rem -1.5rem rgb(0 0 0 / 0.6),
+    0 0 0 1px rgb(255 255 255 / 0.02);
+}
+
+.mf-browser-bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  border-bottom: 1px solid var(--border, var(--sx-line));
+  background: var(--sx-soft);
+  padding: 0.6rem 1rem;
+}
+
+.mf-dots {
+  flex: none;
+  border-radius: 50%;
+  background: #ff5f57;
+  width: 0.7rem;
+  height: 0.7rem;
+  box-shadow:
+    1.1rem 0 #febc2e,
+    2.2rem 0 #28c840;
+  margin-right: 2.2rem;
+}
+
+.mf-url {
+  flex: 1;
+  margin: 0 auto;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.25);
+  padding: 0.2rem 1rem;
+  max-width: 26rem;
+  overflow: hidden;
+  color: var(--sx-muted);
+  font-size: 0.8rem;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &::before {
+    content: "🔒 ";
+  }
+}
+
+.mf-shop {
+  display: grid;
+  gap: 2rem;
+  padding: 1.5rem 1.25rem 1.75rem;
+}
+
+/* Every part of the page is outlined in the color of its team. The label chips sit on the
+   outline; more chips wrap into the box on small screens. */
+.mf-fragment {
+  --team: var(--sx-accent);
+  position: relative;
+  border: 1.5px dashed color-mix(in srgb, var(--team) 65%, transparent);
+  border-radius: 0.9rem;
+  background: color-mix(in srgb, var(--team) 3%, transparent);
+  padding: 0 1.25rem 1.25rem;
+
+  &[data-team="checkout"] {
+    --team: var(--sx-warn);
+  }
+
+  &[data-team="trust"] {
+    --team: var(--sx-ok);
+  }
+
+  &[data-team="inspire"] {
+    --team: var(--sx-accent-2);
+  }
+
+  & h2 {
+    margin: 0 0 0.75rem;
+    color: var(--heading, inherit);
+    font-size: 1.3rem;
+    text-align: left;
+
+    & small {
+      margin-left: 0.25rem;
+      color: var(--sx-muted);
+      font-weight: normal;
+      font-size: 0.9rem;
+    }
+  }
+
+  /* Waiting for the service: a pulsing placeholder, until its status arrives. */
+  &.mf-remote:not(:has(.mf-status))::after {
+    display: block;
+    animation: sx-pulse 1.2s ease-in-out infinite;
+    border-radius: 0.5rem;
+    background: var(--sx-soft);
+    padding: 0.75rem;
+    color: var(--sx-muted);
+    font-size: 0.85rem;
+    content: "Loading…";
+  }
+
+  /* The service answered without content, e.g. 204 No Content. */
+  &.mf-remote:has(.mf-status):not(:has(> :nth-child(2)))::after {
+    display: block;
+    color: var(--sx-muted);
+    font-style: italic;
+    font-size: 0.85rem;
+    content: "Nothing to show";
+  }
+}
+
+.mf-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: -0.75rem 0 1rem;
+  font-size: 0.72rem;
+  line-height: 1.4;
+
+  & > * {
+    border: 1px solid color-mix(in srgb, var(--team) 40%, transparent);
+    border-radius: 999px;
+    background: var(--code-bg, #232937);
+    padding: 0.1rem 0.6rem;
+    white-space: nowrap;
+  }
+
+  & strong {
+    border-color: var(--team);
+    background: var(--team);
+    color: #0b0d12;
+  }
+
+  & a,
+  & span {
+    color: var(--sx-muted);
+    text-decoration: none;
+  }
+
+  & a:hover {
+    color: var(--team);
+  }
+}
+
+.mf-status {
+  animation: sx-fade 0.3s ease-out both;
+  margin-left: auto;
+  color: var(--sx-ok);
+  font-variant-numeric: tabular-nums;
+
+  &::before {
+    content: "● ";
+  }
+
+  &[data-ok="false"] {
+    border-color: color-mix(in srgb, var(--sx-error) 50%, transparent);
+    color: var(--sx-error);
+  }
+}
+
+.mf-fallback {
+  margin: 0;
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--sx-error) 6%, transparent);
+  padding: 0.75rem 1rem;
+  color: var(--sx-muted);
+
+  &::before {
+    content: "⚠️ ";
+  }
+}
+
+/* Shop header: brand, navigation and the basket of team Checkout. */
+.mf-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 2rem;
+
+  & .mf-fragment {
+    flex: 0 1 36rem;
+    margin-left: auto;
+    padding-bottom: 0.75rem;
+  }
+
+  & .mf-label {
+    margin-bottom: 0.6rem;
+  }
+}
+
+.mf-brand {
+  color: var(--heading, inherit);
+  font-weight: 800;
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+}
+
+.mf-basket {
+  position: relative;
+  animation: sx-fade 0.3s ease-out both;
+
+  & summary {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    cursor: pointer;
+    font-weight: 600;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::after {
+      margin-left: auto;
+      color: var(--sx-muted);
+      font-size: 0.75rem;
+      content: "▾";
+    }
+  }
+
+  &[open] summary::after {
+    content: "▴";
+  }
+}
+
+/* Item count as a bubble on the cart. */
+.mf-cart {
+  position: relative;
+  font-size: 1.4rem;
+
+  & b {
+    position: absolute;
+    top: -0.3rem;
+    right: -0.55rem;
+    border-radius: 999px;
+    background: var(--sx-warn);
+    padding: 0 0.35rem;
+    color: #0b0d12;
+    font-size: 0.65rem;
+    line-height: 1.4;
+  }
+}
+
+.mf-basket-panel {
+  margin-top: 0.75rem;
+  border-top: 1px solid var(--sx-line);
+  padding-top: 0.6rem;
+  font-size: 0.9rem;
+
+  & ul {
+    margin: 0 0 0.6rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  & li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 0;
+    padding: 0.15rem 0;
+  }
+
+  & a {
+    color: var(--sx-warn);
+    font-weight: 600;
+    text-decoration: none;
+  }
+}
+
+.mf-basket-link {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* The product, owned by the page itself. */
+.mf-product-body {
+  display: grid;
+  grid-template-columns: minmax(10rem, 16rem) 1fr;
+  align-items: center;
+  gap: 2rem;
+
+  & p {
+    margin: 0 0 1rem;
+  }
+
+  @media (max-width: 36rem) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.mf-image {
+  display: grid;
+  place-items: center;
+  border-radius: 1rem;
+  background:
+    radial-gradient(
+      circle at 30% 25%,
+      color-mix(in srgb, var(--sx-accent) 35%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      circle at 75% 80%,
+      color-mix(in srgb, var(--sx-accent-2) 35%, transparent),
+      transparent 60%
+    ),
+    var(--sx-soft);
+  aspect-ratio: 1;
+
+  & span {
+    transform: rotate(-12deg);
+    filter: drop-shadow(0 1rem 1rem rgb(0 0 0 / 0.45));
+    font-size: 6rem;
+  }
+}
+
+.mf-badge {
+  display: inline-block;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--sx-accent) 15%, transparent);
+  padding: 0.1rem 0.7rem;
+  color: var(--sx-accent);
+  font-weight: 600;
+  font-size: 0.75rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.mf-sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 1.25rem;
+
+  & button {
+    cursor: pointer;
+    margin: 0;
+    border: 1px solid var(--sx-line);
+    border-radius: 0.5rem;
+    background: transparent;
+    padding: 0.35rem 0;
+    width: 2.75rem;
+    color: inherit;
+    font: inherit;
+    font-size: 0.85rem;
+
+    &[aria-pressed="true"] {
+      border-color: var(--sx-accent);
+      background: color-mix(in srgb, var(--sx-accent) 15%, transparent);
+      color: var(--sx-accent);
+      font-weight: 600;
+    }
+  }
+}
+
+.mf-buy-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+
+  & .mf-price {
+    margin: 0;
+  }
+}
+
+.mf-price {
+  color: var(--heading, inherit);
+  font-weight: 800;
+  font-size: 1.75rem;
+}
+
+.mf-buy {
+  cursor: pointer;
+  margin: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--sx-gradient);
+  padding: 0.6rem 1.5rem;
+  width: auto;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  box-shadow: 0 0.5rem 1.5rem -0.5rem color-mix(in srgb, var(--sx-accent-2) 70%, transparent);
+
+  &:hover {
+    filter: brightness(1.1);
+  }
+}
+
+/* Reviews of team Trust. */
+.mf-reviews {
+  animation: sx-fade 0.3s ease-out both;
+}
+
+.mf-review-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.75rem;
+
+  & blockquote {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin: 0;
+    border: 1px solid var(--sx-line);
+    border-radius: 0.75rem;
+    background: var(--sx-soft);
+    padding: 0.9rem 1rem;
+  }
+
+  & p {
+    flex: 1;
+    margin: 0;
+    font-size: 0.95rem;
+  }
+
+  & cite {
+    color: var(--sx-muted);
+    font-size: 0.8rem;
+
+    &::before {
+      content: "— ";
+    }
+  }
+}
+
+.mf-stars {
+  color: var(--sx-warn);
+  letter-spacing: 0.1em;
+}
+
+/* Recommendations of team Inspire: each card pops in when its chunk arrives. */
+.mf-recommendations ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  & li {
+    display: grid;
+    justify-items: center;
+    gap: 0.35rem;
+    transition: transform 0.2s;
+    animation: sx-fade 0.4s ease-out both;
+    margin: 0;
+    border: 1px solid var(--sx-line);
+    border-radius: 0.75rem;
+    background: var(--sx-soft);
+    padding: 1rem 0.75rem;
+    font-size: 0.9rem;
+    text-align: center;
+
+    &:hover {
+      transform: translateY(-2px);
+      border-color: var(--team);
+    }
+  }
+
+  & strong {
+    background: var(--sx-gradient);
+    background-clip: text;
+    color: transparent;
+    font-size: 1.05rem;
+  }
+}
+
+.mf-icon {
+  display: grid;
+  place-items: center;
+  margin-bottom: 0.25rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--team) 14%, transparent);
+  width: 3.5rem;
+  height: 3.5rem;
+  font-size: 1.9rem;
+}
