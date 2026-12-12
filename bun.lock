@@ -21,7 +21,7 @@
         "esbuild-svelte": "0.9.5",
         "fastify": "5.12.9",
         "htmx.org": "4.0.2",
-        "jsx-async-runtime": "3.1.0",
+        "jsx-async-runtime": "3.2.0",
         "lit": "3.3.3",
         "preact": "11.3.0",
         "preact-render-to-string": "6.8.4",
@@ -606,7 +606,7 @@
 
     "json-schema-typed": ["json-schema-typed@8.0.2", "", {}, "sha512-fQhoXdcvc3V28x7C7BMs4P5+kNlgUURe2jmUT1T//oBRMDrqy1QPelJimwZGo7Hg9VPV3EQV5Bnq4hbFy2vetA=="],
 
-    "jsx-async-runtime": ["jsx-async-runtime@3.1.0", "", {}, "sha512-R7RyfAwq9ZbmpqmwC6502jGrR0D8kWRh/z9PuoX7osxQw9WkxyzGCVh2GJesdL+Kgi1ZkYpRYaBVowWfGUIYzw=="],
+    "jsx-async-runtime": ["jsx-async-runtime@3.2.0", "", {}, "sha512-8egLVMOwPsZgx5h4Hsr82NygFiHS0WKMAfGwP00LAcxgJ90MYrSq7JwqLotQo6qduDqPkffEJMtBNCVciZsl6w=="],
 
     "levn": ["levn@0.3.0", "", { "dependencies": { "prelude-ls": "~1.1.2", "type-check": "~0.3.2" } }, "sha512-0OO4y2iOHix2W6ujICbKIaEQXvFQHue65vUG3pb5EUomzPI90z9hsA1VsO/dbIIpC53J8gxM9Q4Oho0jrCM/yA=="],
 
