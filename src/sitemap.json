@@ -36,7 +36,8 @@
           { "path": "/html-stream", "title": "Stream markup" },
           { "path": "/micro-frontends", "title": "Micro frontends" },
           { "path": "/mandelbrot", "title": "Mandelbrot explorer" },
-          { "path": "/raytracer", "title": "Live ray tracer" }
+          { "path": "/raytracer", "title": "Live ray tracer" },
+          { "path": "/story", "title": "Streamed story" }
         ]
       },
       {
