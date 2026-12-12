@@ -53,7 +53,7 @@ export function Email({ title, preview, brand, footer, children }) {
       <html lang="en">
         <head>
           <meta charset="utf-8" />
-          <meta name="viewport" content="width=device-width, initial-scale=1" />
+          <meta name="viewport" content="width=device-width" />
           <meta name="color-scheme" content="light" />
           <title>{title}</title>
         </head>

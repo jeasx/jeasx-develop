@@ -32,7 +32,7 @@ export default function Layout({
           <base href={url.endsWith("/") ? url : `${url}/`} />
           <meta charset="utf-8" />
           {description && <meta name="description" content={description} />}
-          <meta name="viewport" content="width=device-width, initial-scale=1" />
+          <meta name="viewport" content="width=device-width" />
           {/* Paints a dark canvas before the stylesheet is loaded, avoiding a white flash. */}
           <meta name="color-scheme" content="dark" />
           {robots && <meta name="robots" content={robots} />}
