@@ -17,6 +17,7 @@
           { "path": "/slots", "title": "Component slots" },
           { "path": "/toc", "title": "Collect on render" },
           { "path": "/interceptor", "title": "Intercept JSX" },
+          { "path": "/xml-mode", "title": "XML mode" },
           { "path": "/component-cache", "title": "Component caching" },
           { "path": "/loader", "title": "Data loaders" },
           { "path": "/shadow-dom", "title": "Web components" },
