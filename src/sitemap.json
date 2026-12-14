@@ -115,6 +115,7 @@
           { "path": "/login", "title": "Login and sessions" },
           { "path": "/basic-auth", "title": "Basic auth" },
           { "path": "/signed-cookies", "title": "Signed cookies" },
+          { "path": "/escaping", "title": "Escaping and XSS" },
           { "path": "/csp", "title": "CSP nonces" },
           { "path": "/cap", "title": "Bot protection" },
           { "path": "/rate-limit", "title": "Rate limiting" },
