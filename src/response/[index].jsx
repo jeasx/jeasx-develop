@@ -1,9 +1,10 @@
 import Layout from "../Layout";
+import exportCsv from "./[export.csv]";
 import { OFFERS } from "./cities";
 
 const PRESETS = [...OFFERS, "image/png"];
 
-export default function () {
+export default async function () {
   return (
     <Layout
       title="Return web-standard responses"
@@ -36,7 +37,22 @@ export default function () {
           <Code>{`fetch(url)`}</Code>
           <p>Passes a remote response through, cached for five minutes.</p>
         </Card>
+        <Card href="./image.png" title="Binary image" status="200" type="image/png">
+          <Code>{`return png(...) // Uint8Array`}</Code>
+          <p>
+            Raw bytes need no <code>Response</code>: a PNG built in memory is sent as is.
+          </p>
+        </Card>
       </div>
+
+      <h2 id="bytes-in-jsx">Bytes in JSX</h2>
+      <p>
+        A <code>Uint8Array</code> (or a <code>Buffer</code>, e.g. from <code>readFile()</code>) also
+        works as a JSX child: it is decoded as UTF-8 text and escaped like any other string. Here
+        are the bytes of the CSV download above, rendered as they are:
+      </p>
+      <Code>{`<pre>{exportCsv().bytes()}</pre>`}</Code>
+      <pre>{exportCsv().bytes()}</pre>
 
       <h2 id="content-negotiation">Content negotiation: one URL, many formats</h2>
       <p>
