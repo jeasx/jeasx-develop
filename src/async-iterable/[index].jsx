@@ -58,9 +58,10 @@ export default function () {
             A component written as <code>async function*</code> yields markup. It starts once the
             stream is done, as JSX renders in order. This is a natural fit for paginated APIs or
             database cursors: the next page is only loaded when the renderer needs it. If the
-            browser stops loading the page, the generator is stopped like a <code>for await</code>{" "}
-            loop on <code>break</code>, so its <code>finally</code> block runs and can release
-            resources.
+            browser stops loading the page, the generator is stopped once the page it waits for has
+            loaded, like a <code>for await</code> loop on <code>break</code>, so its{" "}
+            <code>finally</code> block runs and can release resources. Give slow loads a timeout, so
+            a stalled one doesn't keep the render waiting.
           </p>
           <section class="sx-card">
             <header>

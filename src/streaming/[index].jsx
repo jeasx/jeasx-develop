@@ -83,6 +83,20 @@ export default async function ({ request }) {
           </div>
         </dl>
       </section>
+      <h2>When chunks are sent</h2>
+      <p>
+        Markup is sent whenever rendering waits, e.g. for an async component, a promise or the next
+        item of an async iterable. A page without async work is sent as one chunk, as soon as it is
+        rendered.
+      </p>
+      <p>
+        There is no backpressure: rendering doesn't slow down for a slow client, and markup the
+        client hasn't read yet is held in memory, up to the whole page. That's fine for most pages,
+        but for very large responses, e.g. a huge export, split the output into several requests
+        like the <a href="/air-mail">Air mail</a> course does, or return a <code>Response</code>{" "}
+        with a <code>ReadableStream</code> whose <code>pull</code> method only produces data when
+        the client reads on.
+      </p>
     </Layout>
   );
 }

@@ -82,3 +82,7 @@
 .step h3 {
   margin-top: 1.5rem;
 }
+/* A sample which fails the render on purpose. */
+.sample-error {
+  color: var(--error);
+}

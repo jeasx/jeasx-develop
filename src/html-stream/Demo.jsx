@@ -61,9 +61,12 @@ function decode(body) {
   return body.pipeThrough(new TextDecoderStream());
 }
 
-/** Fails for an error page, e.g. a 404: its markup must not be embedded. */
+/**
+ * Fails for an error page, e.g. a 404: its markup must not be embedded.
+ * The timeout also covers the body, so a stalled fragment can't keep the render waiting forever.
+ */
 async function fetchFragment(url) {
-  const response = await fetch(url);
+  const response = await fetch(url, { signal: AbortSignal.timeout(10000) });
   if (!response.ok) {
     await response.body?.cancel();
     throw new Error(`Fetching ${url} failed: ${response.status}`);

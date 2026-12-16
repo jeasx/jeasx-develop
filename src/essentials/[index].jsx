@@ -95,15 +95,11 @@ export default function () {
 
         <Sample
           title="Bytes"
-          render={() => (
-            <pre>
-              {Buffer.from("Decoded bytes are escaped text: ✓ <b>escaped</b>").toString("utf8")}
-            </pre>
-          )}
+          render={() => <pre>{new TextEncoder().encode("✓ <b>bytes</b>")}</pre>}
         >
-          A <code>Uint8Array</code> or <code>Buffer</code> fails the render: decode it first, e.g.
-          with <code>buffer.toString("utf8")</code>, <code>readFile(path, "utf8")</code> or{" "}
-          <code>await response.text()</code>.
+          A <code>Uint8Array</code> or <code>Buffer</code> fails the render, as the runtime can't
+          know its encoding. Decode it first, e.g. with <code>buffer.toString("utf8")</code>,{" "}
+          <code>readFile(path, "utf8")</code> or <code>await response.text()</code>.
         </Sample>
 
         <Sample
@@ -131,12 +127,14 @@ export default function () {
         <Sample
           title="Objects and arrays as JSON"
           render={() => (
-            <div data-config={{ theme: "dark", columns: 3 }} data-ids={[1, 2, 3]}>
+            <div data-config={{ theme: "dark", since: new Date(0) }} data-ids={[1, 2, 3]}>
               Inspect me
             </div>
           )}
         >
           Plain objects and arrays are encoded as JSON, e.g. to pass data to client-side scripts.
+          Nested values follow <code>JSON.stringify</code>: a <code>Date</code> becomes an ISO
+          string, and a nested <code>BigInt</code> fails the render.
         </Sample>
 
         <Sample
@@ -152,6 +150,18 @@ export default function () {
           )}
         >
           Values with their own <code>toString</code> use their string form.
+        </Sample>
+
+        <Sample
+          title="Promises"
+          render={() => (
+            // @ts-expect-error On purpose: a promise as attribute value fails the render.
+            <img src={Promise.resolve("/github.svg")} alt="GitHub" width="24" height="24" />
+          )}
+        >
+          Unlike children, attribute values are never awaited. Await in the component instead, with{" "}
+          <code>Promise.all()</code> to keep several loads parallel:{" "}
+          <code>const [src, alt] = await Promise.all([loadSrc(id), loadAlt(id)]);</code>
         </Sample>
 
         <Sample
@@ -404,8 +414,8 @@ function Box({ title, children }) {
         Unlike React, attributes keep their HTML names: <code>class</code>, <code>for</code> and{" "}
         <code>onclick</code> instead of <code>className</code>, <code>htmlFor</code> and{" "}
         <code>onClick</code>. Styles are plain strings, and <code>true</code> renders a boolean
-        attribute, while <code>false</code>, <code>null</code> and <code>undefined</code> leave it
-        out.
+        attribute with an empty value (<code>required=""</code>), while <code>false</code>,{" "}
+        <code>null</code> and <code>undefined</code> leave it out.
       </>
     ),
     code: `
@@ -633,11 +643,16 @@ async function loadWeather(city) {
 }
 
 /**
- * Renders the sample and shows the generated markup.
+ * Renders the sample and shows the generated markup, or the error if the render fails.
  * `render` is called twice, as iterables like generators can be rendered only once.
  */
 async function Sample({ title, render, children }) {
-  const markup = await jsxToString(render());
+  let markup, error;
+  try {
+    markup = await jsxToString(render());
+  } catch (e) {
+    error = e;
+  }
   return (
     <article class="sample">
       <header>
@@ -647,12 +662,14 @@ async function Sample({ title, render, children }) {
       <div class="step-output">
         <div>
           <span class="step-label">Result</span>
-          <div class="step-result">{render()}</div>
+          <div class="step-result">
+            {error ? <p class="sample-error">The render fails.</p> : render()}
+          </div>
         </div>
         <div>
-          <span class="step-label">HTML</span>
+          <span class="step-label">{error ? "Error" : "HTML"}</span>
           <pre>
-            <code>{markup}</code>
+            <code>{error ? `${error.name}: ${error.message}` : markup}</code>
           </pre>
         </div>
       </div>
