@@ -8,7 +8,7 @@
     "clean": "node cli.js clean"
   },
   "dependencies": {
-    "@fastify/cookie": "11.1.5",
+    "@fastify/cookie": "11.1.6",
     "@fastify/send": "4.2.1",
     "@lit-labs/motion": "1.1.0",
     "@mdx-js/esbuild": "3.1.1",
