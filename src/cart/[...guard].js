@@ -1,5 +1,6 @@
 import formBody from "../@helpers/formBody";
 import { readListCookie, readSignedCookie, writeListCookie } from "../@helpers/cookies";
+import wantsJson from "../@helpers/wantsJson";
 import { checkout, findDiscount } from "./checkout";
 import { DEFAULT_ITEMS, isServerAction, toItems } from "./state";
 
@@ -36,7 +37,7 @@ export default function ({ request, reply }) {
     const next = checkout(state, body);
     writeListCookie(reply, "cart", next.items, PATH);
     reply.setCookie("cart-code", next.discount?.code ?? "", { path: PATH, signed: true });
-    if (request.headers.accept?.includes("application/json")) {
+    if (wantsJson(request)) {
       // Codes and orders are decided here, so the browser shows what the server answers.
       // Other changes were rendered by the browser already, it only needs the cookies.
       return isServerAction(body) ? reply.send(next) : reply.status(204).send();

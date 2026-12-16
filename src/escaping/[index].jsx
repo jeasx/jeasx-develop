@@ -1,6 +1,5 @@
 import { escapeEntities, html, jsxToString } from "jsx-async-runtime";
-import Prism from "prismjs";
-import "prismjs/components/prism-jsx.js";
+import CodeBlock from "../@helpers/CodeBlock";
 import Layout from "../Layout";
 
 const PAYLOAD = `<img src=x onerror="alert('xss')">`;
@@ -22,13 +21,13 @@ export default function () {
     >
       <h1>Escaping and XSS</h1>
       <p class="lead">
-        Cross-site scripting (XSS) happens when user input ends up in your page as code: a
-        comment like <code>{PAYLOAD}</code> then runs a script in every visitor's browser.
+        Cross-site scripting (XSS) happens when user input ends up in your page as code: a comment
+        like <code>{PAYLOAD}</code> then runs a script in every visitor's browser.
       </p>
       <p>
         jsx-async-runtime escapes all text and attribute values by default, so{" "}
-        <code>&lt;p&gt;&#123;comment&#125;&lt;/p&gt;</code> is always safe. Escaping stops input from
-        becoming markup, but it doesn't check what a value <em>means</em>. These are the places
+        <code>&lt;p&gt;&#123;comment&#125;&lt;/p&gt;</code> is always safe. Escaping stops input
+        from becoming markup, but it doesn't check what a value <em>means</em>. These are the places
         where you still have to take care:
       </p>
       <nav aria-label="Cases">
@@ -49,9 +48,9 @@ export default function () {
 
       <h2>How to read this page</h2>
       <p>
-        Each case shows a mistake on the left and the fix on the right. Under each snippet you
-        see the HTML it renders, as text: this page never runs the examples. In the unsafe
-        column, look for tags or attributes that came from the injected code, e.g. an{" "}
+        Each case shows a mistake on the left and the fix on the right. Under each snippet you see
+        the HTML it renders, as text: this page never runs the examples. In the unsafe column, look
+        for tags or attributes that came from the injected code, e.g. an{" "}
         <code>&lt;img onerror&gt;</code> or a <code>javascript:</code> link.
       </p>
 
@@ -62,13 +61,10 @@ export default function () {
         <div>
           <strong>Code injection used as input</strong>
           <p>
-            Cases 1, 2 and 3 use this string as untrusted input, e.g. a comment submitted by a
-            user. If it ends up in the page as markup, the browser runs the{" "}
-            <code>onerror</code> handler:
+            Cases 1, 2 and 3 use this string as untrusted input, e.g. a comment submitted by a user.
+            If it ends up in the page as markup, the browser runs the <code>onerror</code> handler:
           </p>
-          <pre class="language-markup">
-            <code>{highlight(PAYLOAD, "markup")}</code>
-          </pre>
+          <CodeBlock language="markup">{PAYLOAD}</CodeBlock>
         </div>
       </aside>
 
@@ -108,19 +104,17 @@ function Variant({ label, kind, code, markup }) {
     <article class={`es-variant card-${kind}`}>
       <header>{label}</header>
       <span class="es-caption">Code</span>
-      <pre class="language-jsx">
-        <code>{highlight(code.trim(), "jsx")}</code>
-      </pre>
+      <CodeBlock language="jsx">{code}</CodeBlock>
       <span class="es-caption">Renders</span>
-      <pre class="language-markup">
-        <code>{markup ? highlight(markup, "markup") : "(nothing)"}</code>
-      </pre>
+      {markup ? (
+        <CodeBlock language="markup">{markup}</CodeBlock>
+      ) : (
+        <pre>
+          <code>(nothing)</code>
+        </pre>
+      )}
     </article>
   );
-}
-
-function highlight(code, language) {
-  return html(Prism.highlight(code, Prism.languages[language], language));
 }
 
 /** Allows only http(s) URLs; everything else becomes a harmless "#". */
@@ -162,8 +156,7 @@ function cases(input) {
     {
       id: "strings",
       title: "Markup built as a string",
-      problem:
-        "A template string inside html() is rendered as is, including any user input in it.",
+      problem: "A template string inside html() is rendered as is, including any user input in it.",
       rule: "escape every untrusted value in a markup string with escapeEntities().",
       unsafeCode: `html(\`<b>\${input}</b>\`)`,
       safeCode: `import { escapeEntities, html } from "jsx-async-runtime";
@@ -256,7 +249,8 @@ function safeUrl(value) {
     {
       id: "tags",
       title: "Tag names from user input",
-      problem: 'If a user can choose the tag, they can choose "script" and run its content as code.',
+      problem:
+        'If a user can choose the tag, they can choose "script" and run its content as code.',
       rule: "allow only a fixed list of tags.",
       unsafeCode: `const level = "script";
 const text = "alert(1)";

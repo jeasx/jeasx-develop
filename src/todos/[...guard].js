@@ -1,5 +1,6 @@
 import formBody from "../@helpers/formBody";
 import { readListCookie, writeListCookie } from "../@helpers/cookies";
+import wantsJson from "../@helpers/wantsJson";
 import { DEFAULT_TODOS, reduce, toStatus, toTodo } from "./state";
 
 const PATH = "/todos";
@@ -26,7 +27,7 @@ export default function ({ request, reply }) {
     // Drop the oldest todos until the cookie fits.
     writeListCookie(reply, "todos", todos, PATH);
     // The browser already rendered the change itself, it only needs the cookie.
-    if (request.headers.accept?.includes("application/json")) {
+    if (wantsJson(request)) {
       return reply.status(204).send();
     }
     // 303 makes the browser load the list with GET, so a reload doesn't send the form again:

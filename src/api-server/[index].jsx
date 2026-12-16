@@ -1,6 +1,4 @@
-import { html } from "jsx-async-runtime";
-import Prism from "prismjs";
-import "prismjs/components/prism-bash.js";
+import CodeBlock from "../@helpers/CodeBlock";
 import Layout from "../Layout";
 
 const BOOK = '{"title": "Eloquent JSX", "author": "Ada"}';
@@ -77,11 +75,7 @@ function Command({ method, body, children }) {
           ▶ Run
         </button>
       </div>
-      <pre class="language-bash">
-        <code class="language-bash">
-          {html(Prism.highlight(children, Prism.languages.bash, "bash"))}
-        </code>
-      </pre>
+      <CodeBlock language="bash">{children}</CodeBlock>
       <div class="command-output" data-output hidden>
         <div class="command-status">
           <strong data-response-status></strong>

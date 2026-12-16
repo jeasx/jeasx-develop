@@ -1,6 +1,4 @@
-import { html } from "jsx-async-runtime";
-import Prism from "prismjs";
-import "prismjs/components/prism-jsx.js";
+import CodeBlock from "../@helpers/CodeBlock";
 import Layout from "../Layout";
 import { MAX_ITEMS, SAMPLE } from "./invoice";
 
@@ -205,9 +203,9 @@ export default function () {
               <code>InvoicePdf.jsx</code>
               <small>JSX</small>
             </figcaption>
-            <pre class="pdf-code language-jsx">
-              <code>{html(Prism.highlight(SNIPPET, Prism.languages.jsx, "jsx"))}</code>
-            </pre>
+            <CodeBlock language="jsx" class="pdf-code">
+              {SNIPPET}
+            </CodeBlock>
           </figure>
 
           <dl class="pdf-primitives">

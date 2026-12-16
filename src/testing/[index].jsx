@@ -1,6 +1,4 @@
-import { html } from "jsx-async-runtime";
-import Prism from "prismjs";
-import "prismjs/components/prism-jsx.js";
+import CodeBlock from "../@helpers/CodeBlock";
 import Layout from "../Layout";
 import { Greeting, Price, UserCard } from "./components";
 // The build bundles the test file as a string, so the page always shows the current tests.
@@ -85,11 +83,7 @@ export default function () {
       </pre>
       <details open>
         <summary>components.test.jsx</summary>
-        <pre class="language-jsx">
-          <code class="language-jsx">
-            {html(Prism.highlight(testSource, Prism.languages.jsx, "jsx"))}
-          </code>
-        </pre>
+        <CodeBlock language="jsx">{testSource}</CodeBlock>
       </details>
     </Layout>
   );

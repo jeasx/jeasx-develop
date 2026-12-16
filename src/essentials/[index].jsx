@@ -1,7 +1,6 @@
 import { html, jsxToString } from "jsx-async-runtime";
 import * as prettier from "prettier";
-import Prism from "prismjs";
-import "prismjs/components/prism-jsx.js";
+import CodeBlock from "../@helpers/CodeBlock";
 import sleep from "../@helpers/sleep";
 import Layout from "../Layout";
 
@@ -213,11 +212,7 @@ async function Step({ number, id, title, intro, code, render, note = null }) {
       <p>{intro}</p>
       <article>
         <span class="step-label">Code</span>
-        <pre class="language-jsx">
-          <code class="language-jsx">
-            {html(Prism.highlight(code.trim(), Prism.languages.jsx, "jsx"))}
-          </code>
-        </pre>
+        <CodeBlock language="jsx">{code}</CodeBlock>
         <div class="step-output">
           <div>
             <span class="step-label">Result</span>
@@ -225,11 +220,7 @@ async function Step({ number, id, title, intro, code, render, note = null }) {
           </div>
           <div>
             <span class="step-label">HTML</span>
-            <pre class="language-markup">
-              <code class="language-markup">
-                {html(Prism.highlight(markup.trim(), Prism.languages.markup, "markup"))}
-              </code>
-            </pre>
+            <CodeBlock language="markup">{markup}</CodeBlock>
           </div>
         </div>
       </article>

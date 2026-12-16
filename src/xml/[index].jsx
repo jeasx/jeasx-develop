@@ -1,12 +1,9 @@
 import { html, jsxToString } from "jsx-async-runtime";
-import Prism from "prismjs";
-import "prismjs/components/prism-jsx.js";
+import CodeBlock from "../@helpers/CodeBlock";
 import Layout from "../Layout";
 
 /**
  * Shows that JSX renders markup which is valid HTML and well-formed XML at the same time.
- *
- * @param {import("../types").RouteProps} props
  */
 export default function () {
   return (
@@ -33,9 +30,7 @@ export default function () {
       ))}
 
       <h2>Usage</h2>
-      <pre class="language-jsx">
-        <code>{html(Prism.highlight(USAGE.trim(), Prism.languages.jsx, "jsx"))}</code>
-      </pre>
+      <CodeBlock language="jsx">{USAGE}</CodeBlock>
     </Layout>
   );
 }
@@ -49,15 +44,11 @@ async function Case({ title, note, code, render }) {
       <div class="xm-columns">
         <div>
           <span class="xm-label">JSX</span>
-          <pre class="language-jsx">
-            <code>{html(Prism.highlight(code.trim(), Prism.languages.jsx, "jsx"))}</code>
-          </pre>
+          <CodeBlock language="jsx">{code}</CodeBlock>
         </div>
         <div>
           <span class="xm-label">Output</span>
-          <pre class="language-markup">
-            <code>{html(Prism.highlight(markup, Prism.languages.markup, "markup"))}</code>
-          </pre>
+          <CodeBlock language="markup">{markup}</CodeBlock>
         </div>
       </div>
     </section>

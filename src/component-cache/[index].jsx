@@ -1,6 +1,4 @@
-import { html } from "jsx-async-runtime";
-import Prism from "prismjs";
-import "prismjs/components/prism-jsx.js";
+import CodeBlock from "../@helpers/CodeBlock";
 import sleep from "../@helpers/sleep";
 import Layout from "../Layout";
 import Cached from "./Cached";
@@ -63,11 +61,7 @@ export default function ({ request }) {
       </article>
 
       <h2>How it works</h2>
-      <pre class="language-jsx">
-        <code class="language-jsx">
-          {html(Prism.highlight(SNIPPET, Prism.languages.jsx, "jsx"))}
-        </code>
-      </pre>
+      <CodeBlock language="jsx">{SNIPPET}</CodeBlock>
       <ul>
         <li>
           <strong>The key decides what is shared.</strong> Each region gets its own entry, because

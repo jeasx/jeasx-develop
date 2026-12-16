@@ -1,4 +1,5 @@
 import formBody from "../@helpers/formBody";
+import wantsJson from "../@helpers/wantsJson";
 import ServerList from "./ServerList";
 import { reduceForm } from "./shopping";
 import { loadItems, saveItems, FRAMEWORKS } from "./store";
@@ -23,7 +24,7 @@ export default function ({ request, reply }) {
   saveItems(reply, framework, items);
 
   // The browser already rendered the change itself, it only needs the cookie.
-  if (request.headers.accept?.includes("application/json")) {
+  if (wantsJson(request)) {
     return reply.status(204).send();
   }
   if (request.headers["hx-request"]) {

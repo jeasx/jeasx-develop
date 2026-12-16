@@ -1,4 +1,4 @@
-import { html } from "jsx-async-runtime";
+import jsonScript from "../@helpers/jsonScript";
 import Layout from "../Layout";
 import { fetchInitialPosts, ME, PEOPLE } from "./feed";
 import Post, { Avatar } from "./Post";
@@ -59,9 +59,9 @@ export default async function () {
           </div>
         </aside>
       </div>
-      {/* The browser continues with the posts the server rendered. "<" is escaped, so no text can end the script. */}
+      {/* The browser continues with the posts the server rendered. */}
       <script type="application/json" id="initial-posts">
-        {html(JSON.stringify(posts).replace(/</g, "\\u003c"))}
+        {jsonScript(posts)}
       </script>
     </Layout>
   );

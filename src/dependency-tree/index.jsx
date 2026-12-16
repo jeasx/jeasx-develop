@@ -1,4 +1,4 @@
-import streamInto from "./streamInto";
+import streamInto from "../@helpers/streamInto";
 import livePanel from "./livePanel";
 import { Dependencies } from "./Package";
 import { createRegistry } from "./registry";

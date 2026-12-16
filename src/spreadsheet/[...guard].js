@@ -1,5 +1,6 @@
 import { readObjectCookie, writeJsonCookie } from "../@helpers/cookies";
 import formBody from "../@helpers/formBody";
+import wantsJson from "../@helpers/wantsJson";
 import { DEFAULT_CELLS, toCells } from "./grid";
 
 const PATH = "/spreadsheet";
@@ -21,7 +22,7 @@ export default function ({ request, reply }) {
     const cells = toCells(formBody(request));
     writeJsonCookie(reply, "spreadsheet", cells, PATH);
     // The background save with fetch only needs to know it worked.
-    if (request.headers.accept?.includes("application/json")) {
+    if (wantsJson(request)) {
       return reply.status(204).send();
     }
     // A form sent without JavaScript is answered with 303, which makes the browser load

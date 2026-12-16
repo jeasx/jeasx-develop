@@ -1,4 +1,5 @@
 import formBody from "../@helpers/formBody";
+import wantsJson from "../@helpers/wantsJson";
 /**
  * GET returns one part of the page as JSON for the browser store.
  * POST applies a form: plain form submissions (without JavaScript) are redirected
@@ -10,7 +11,7 @@ import formBody from "../@helpers/formBody";
 export default async function ({ request, reply }) {
   if (request.method === "POST") {
     const changed = this.store.apply(formBody(request));
-    if (request.headers.accept?.includes("application/json")) {
+    if (wantsJson(request)) {
       return { changed };
     }
     // 303 makes the browser load the page with GET, so a reload doesn't send the form again.

@@ -1,3 +1,4 @@
+import requestSignal from "../@helpers/requestSignal";
 import Layout from "../Layout";
 import { Figure, SERVICES } from "./services";
 
@@ -14,7 +15,7 @@ export default function ({ request }) {
   const start = Date.now();
 
   // One signal for all requests: it fires when the budget is spent or the client disconnects.
-  const signal = AbortSignal.any([AbortSignal.timeout(budget), abortOnClose(request)]);
+  const signal = requestSignal(request, budget);
 
   // Start every request right away, before any card is rendered. Each promise always resolves
   // (never rejects), so a failing service becomes a result of its own, like Promise.allSettled.
@@ -147,11 +148,4 @@ async function settle(service, signal, start, arrivals) {
     const now = Date.now();
     return { status, value, time: now - start, duration: now - begin, rank: ++arrivals.count };
   }
-}
-
-/** Returns a signal that aborts when the client closes the connection. */
-function abortOnClose(request) {
-  const controller = new AbortController();
-  request.raw.once("close", () => controller.abort(new Error("Client disconnected")));
-  return controller.signal;
 }

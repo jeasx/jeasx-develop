@@ -1,6 +1,4 @@
-import { html } from "jsx-async-runtime";
-import Prism from "prismjs";
-import "prismjs/components/prism-jsx.js";
+import CodeBlock from "../@helpers/CodeBlock";
 import sleep from "../@helpers/sleep";
 import { pick } from "../jokes/jokes";
 import Layout from "../Layout";
@@ -112,9 +110,7 @@ export default function () {
 function Example({ code, children }) {
   return (
     <div class="example">
-      <pre class="language-jsx">
-        <code class="language-jsx">{html(Prism.highlight(code, Prism.languages.jsx, "jsx"))}</code>
-      </pre>
+      <CodeBlock language="jsx">{code}</CodeBlock>
       <div class="example-result">{children}</div>
     </div>
   );
