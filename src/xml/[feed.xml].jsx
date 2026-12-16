@@ -4,13 +4,12 @@ import { POSTS } from "./data";
 const SITE = "https://expo.jeasx.dev";
 
 /**
- * A real RSS feed, rendered with XML mode.
- * Without this.jsxXML, <link> would be a void HTML tag and lose its URL.
+ * A real RSS feed, rendered with the same JSX as HTML pages.
+ * <link> is a void HTML tag, but keeps its URL as it has children.
  *
  * @param {import("../types").RouteProps} props
  */
 export default function ({ reply }) {
-  this.jsxXML = true;
   reply.type("application/rss+xml; charset=utf-8");
   return (
     <>
@@ -18,13 +17,13 @@ export default function ({ reply }) {
       <rss version="2.0">
         <channel>
           <title>Jeasx Expo</title>
-          <link>{SITE}/xml-mode</link>
-          <description>Demo feed rendered with this.jsxXML = true</description>
+          <link>{SITE}/xml</link>
+          <description>Demo feed rendered with JSX</description>
           {POSTS.map(({ slug, title, date, summary }) => (
             <item>
               <title>{title}</title>
-              <link>{`${SITE}/xml-mode#${slug}`}</link>
-              <guid isPermaLink="true">{`${SITE}/xml-mode#${slug}`}</guid>
+              <link>{`${SITE}/xml#${slug}`}</link>
+              <guid isPermaLink="true">{`${SITE}/xml#${slug}`}</guid>
               <pubDate>{new Date(date).toUTCString()}</pubDate>
               <description>
                 {html(`<![CDATA[${summary.replaceAll("]]>", "]]]]><![CDATA[>")}]]>`)}

@@ -18,13 +18,14 @@ export default function ({ request }) {
   return (
     <Layout
       title="Micro frontends"
-      description="Compose a page from HTML fragments of several services, streamed in with html(response.body)."
+      description="Compose a page from HTML fragments of several services, streamed in chunk by chunk with html()."
       css="/micro-frontends/index.css"
     >
       <h1>Micro frontends</h1>
       <p class="lead">
         One page, four teams: the product page embeds the basket, reviews and recommendations of
-        other services, streamed in with <code>html(response.body)</code> as they arrive.
+        other services, streamed in as they arrive: every decoded chunk of a <code>fetch</code> body
+        is wrapped in <code>html()</code>.
       </p>
       <p>
         All fragments are requested in parallel as soon as the request comes in. Each one is

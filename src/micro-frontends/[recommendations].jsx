@@ -10,7 +10,7 @@ const PRODUCTS = [
 /**
  * Team Inspire: recommendations, computed one by one.
  * Each card is flushed as soon as it is ready, so the page embedding the fragment
- * with html(response.body) shows the cards while they stream in.
+ * with streamHtml(response.body) shows the cards while they stream in.
  * Served at /micro-frontends/recommendations for the demo.
  *
  * @param {import("../types").RouteProps} props

@@ -12,7 +12,7 @@ const MAX_HEIGHT = 120;
 /**
  * A slow HTML fragment, e.g. a report from another service: an SVG chart drawn bar by bar.
  * Each bar is flushed as soon as it is "computed", so a page embedding the fragment with
- * html(response.body) draws the chart while it streams in.
+ * streamHtml(response.body) draws the chart while it streams in.
  * Served at /html-stream/fragment for the demo.
  */
 export default function () {

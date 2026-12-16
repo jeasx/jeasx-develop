@@ -5,7 +5,6 @@ import sitemap from "./sitemap.json";
  * @param {import("./types").RouteProps} props
  */
 export default function ({ reply }) {
-  this.jsxXML = true;
   reply.type("text/xml; charset=utf-8");
   return (
     <>

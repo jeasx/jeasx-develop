@@ -1,4 +1,5 @@
-import { html, isJsxNode } from "jsx-async-runtime";
+import { isJsxNode } from "jsx-async-runtime";
+import streamHtml from "../@helpers/streamHtml";
 
 // The server fetches fragments from a fixed origin, never from a host taken from the request:
 // the fetched markup is rendered without escaping. Vercel runs the app as a function which
@@ -148,11 +149,12 @@ async function Status({ load }) {
 }
 
 /**
- * A 204 response has no body: html(null) renders nothing, so it needs no check.
+ * Streams the fragment's markup into the page chunk by chunk.
+ * A 204 response has no body: streamHtml(null) renders nothing, so it needs no check.
  *
  * @param {{ load: Promise<FragmentResult>, fallback?: JSX.Element }} props
  */
 async function Body({ load, fallback }) {
   const { response } = await load;
-  return response ? html(response.body) : fallback;
+  return response ? streamHtml(response.body) : fallback;
 }

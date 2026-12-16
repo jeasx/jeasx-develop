@@ -73,7 +73,9 @@ export default function () {
             </ol>
           )}
         >
-          A generator function can be used as a component and yields its items one by one.
+          A generator function can be used as a component and yields its items. It is read in full
+          before its first item renders: to stream a long list, e.g. from a database cursor, use an{" "}
+          <code>async function*</code>.
         </Sample>
 
         <Sample
@@ -94,11 +96,14 @@ export default function () {
         <Sample
           title="Bytes"
           render={() => (
-            <pre>{Buffer.from("Bytes are decoded as UTF-8 text: ✓ <b>escaped</b>")}</pre>
+            <pre>
+              {Buffer.from("Decoded bytes are escaped text: ✓ <b>escaped</b>").toString("utf8")}
+            </pre>
           )}
         >
-          A <code>Uint8Array</code> or <code>Buffer</code> renders as UTF-8 text, e.g. a file read
-          with <code>fs.readFile()</code> or the bytes of a <code>fetch()</code> response.
+          A <code>Uint8Array</code> or <code>Buffer</code> fails the render: decode it first, e.g.
+          with <code>buffer.toString("utf8")</code>, <code>readFile(path, "utf8")</code> or{" "}
+          <code>await response.text()</code>.
         </Sample>
 
         <Sample
@@ -516,9 +521,9 @@ async function Weather({ city }) {
     render: () => <Weather city="Berlin" />,
     note: (
       <>
-        Promises work anywhere, as children and as attribute values, e.g.{" "}
-        <code>&lt;img src=&#123;loadAvatarUrl()&#125; /&gt;</code>. If a component throws, the whole
-        render fails; wrap risky parts in an error boundary to show a fallback instead (see{" "}
+        Promises work as children, but not as attribute values: await them in the component, e.g.{" "}
+        <code>const src = await loadAvatarUrl();</code>. If a component throws, the whole render
+        fails; wrap risky parts in an error boundary to show a fallback instead (see{" "}
         <a href="/error-handler">Error boundaries</a>).
       </>
     ),

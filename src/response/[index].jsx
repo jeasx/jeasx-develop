@@ -47,12 +47,14 @@ export default async function () {
 
       <h2 id="bytes-in-jsx">Bytes in JSX</h2>
       <p>
-        A <code>Uint8Array</code> (or a <code>Buffer</code>, e.g. from <code>readFile()</code>) also
-        works as a JSX child: it is decoded as UTF-8 text and escaped like any other string. Here
-        are the bytes of the CSV download above, rendered as they are:
+        A route can return bytes, but JSX can't render them: a <code>Uint8Array</code> (or a{" "}
+        <code>Buffer</code>, e.g. from <code>readFile()</code>) as a child fails the render. Decode
+        it first, e.g. with <code>response.text()</code>, <code>readFile(path, "utf8")</code> or{" "}
+        <code>buffer.toString("utf8")</code>, and the text is escaped like any other string. Here is
+        the CSV download above, decoded:
       </p>
-      <Code>{`<pre>{exportCsv().bytes()}</pre>`}</Code>
-      <pre>{exportCsv().bytes()}</pre>
+      <Code>{`<pre>{exportCsv().text()}</pre>`}</Code>
+      <pre>{exportCsv().text()}</pre>
 
       <h2 id="content-negotiation">Content negotiation: one URL, many formats</h2>
       <p>

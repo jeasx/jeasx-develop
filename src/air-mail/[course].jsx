@@ -8,8 +8,9 @@ const COUNT = 200;
 const LAST = 100000;
 
 /**
- * Streams the course from the requested chunk on, one chunk per line. Thanks
- * to backpressure, the next chunk is only rendered when the browser reads on.
+ * Streams the course from the requested chunk on, one chunk per line. The
+ * runtime has no backpressure, so a response is limited to COUNT chunks: markup
+ * a slow client hasn't read yet stays small, and the browser asks for more.
  *
  * @param {import("../types").RouteProps} props
  */

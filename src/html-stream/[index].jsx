@@ -20,14 +20,14 @@ export default function ({ request }) {
   return (
     <Layout
       title="Stream trusted markup"
-      description="Embed a streamed HTML fragment with html(response.body), on the server or in the browser."
+      description="Embed a streamed HTML fragment chunk by chunk with html(), on the server or in the browser."
       css="/html-stream/index.css"
       script={browser ? "/html-stream/index.js" : undefined}
     >
       <h1>Stream trusted markup</h1>
       <p class="lead">
-        <code>html()</code> accepts a <code>ReadableStream</code>, e.g. a <code>fetch</code> body,
-        and renders its chunks without escaping as they arrive.
+        Decode a <code>ReadableStream</code>, e.g. a <code>fetch</code> body, and wrap every chunk
+        in <code>html()</code>: the markup is rendered without escaping as it arrives.
       </p>
 
       <p>

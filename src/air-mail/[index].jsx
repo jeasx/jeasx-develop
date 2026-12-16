@@ -32,10 +32,10 @@ export default function () {
       <p>
         The server renders mountains, forests, lakes, villages and airstrips as JSX with{" "}
         <a href="https://github.com/jeasx/jsx-async-runtime">jsx-async-runtime</a> and streams them
-        over a single response. Thanks to backpressure, it only renders the next chunk when your
-        browser reads on. Meanwhile the browser renders the sky, the plane, the parcels and the
-        instruments for every animation frame. The course changes every day and is the same for
-        everyone.
+        in batches of a few hundred chunks per response, each one flushed as soon as it is rendered.
+        Your browser asks for the next batch when it has read the last one. Meanwhile the browser
+        renders the sky, the plane, the parcels and the instruments for every animation frame. The
+        course changes every day and is the same for everyone.
       </p>
       <TerrainDefs />
       <div class="track">
