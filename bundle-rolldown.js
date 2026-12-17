@@ -1,6 +1,6 @@
 import { bundleAsync } from "lightningcss";
 import { watch } from "node:fs";
-import { glob, readFile } from "node:fs/promises";
+import { glob, readFile, rm } from "node:fs/promises";
 import { basename, dirname, extname, isAbsolute, join, normalize, relative, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { styleText } from "node:util";
@@ -75,6 +75,9 @@ async function browserOptions() {
 
 /** Files each entry point depends on, so only affected entry points are rebuilt while watching. */
 const DEPENDENCIES = new Map();
+
+/** Output files of each entry point, so those not written anymore are deleted while watching. */
+const OUTPUTS = new Map();
 
 /**
  * Handles what Rolldown doesn't: CSS, files with module type "asset", and the dependencies of the
@@ -330,6 +333,17 @@ async function bundle(builds) {
   }
   const start = performance.now();
   const results = await Promise.allSettled(builds.map(({ options }) => build(options)));
+  if (NODE_ENV_IS_DEVELOPMENT) {
+    const outputs = new Map();
+    results.forEach((result, i) => {
+      if (result.status === "fulfilled") {
+        const { entry, options } = builds[i];
+        const files = result.value.output.map((file) => join(options.output.dir, file.fileName));
+        outputs.set(entry, new Set(files));
+      }
+    });
+    await updateOutputs(outputs);
+  }
   const errors = results.filter((result) => result.status === "rejected");
   errors.forEach((error) => console.error(error.reason.message ?? error.reason));
   const failed = errors.length > 0;
@@ -344,6 +358,26 @@ async function bundle(builds) {
   );
   if (failed && !NODE_ENV_IS_DEVELOPMENT) {
     process.exit(1);
+  }
+}
+
+/**
+ * Records the output files of entry points, and deletes those they wrote before, but not anymore,
+ * e.g. after a route was renamed. Files which another entry point writes, e.g. shared assets, are
+ * kept. All entry points are recorded first, as a file may move from one to another.
+ * @param {Map<string, Set<string>>} outputs Output files by entry point, none if it was removed.
+ */
+async function updateOutputs(outputs) {
+  const stale = [];
+  for (const [entry, files] of outputs) {
+    stale.push(...[...(OUTPUTS.get(entry) ?? [])].filter((file) => !files.has(file)));
+    OUTPUTS.set(entry, files);
+  }
+  if (stale.length > 0) {
+    const current = new Set([...OUTPUTS.values()].flatMap((outputs) => [...outputs]));
+    await Promise.all(
+      stale.filter((file) => !current.has(file)).map((file) => rm(file, { force: true })),
+    );
   }
 }
 
@@ -391,6 +425,10 @@ function watchAndRebuild(targets) {
     if (renamed) {
       renamed = false;
       targets = await readTargets();
+      // Entry points which were removed, e.g. by renaming a route, leave no output files behind.
+      const entries = new Set(targets.flat().map(({ entry }) => entry));
+      const removed = [...OUTPUTS.keys()].filter((entry) => !entries.has(entry));
+      await updateOutputs(new Map(removed.map((entry) => [entry, new Set()])));
     }
     const affected = ({ entry }) => {
       const dependencies = DEPENDENCIES.get(entry);

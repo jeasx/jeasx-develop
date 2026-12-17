@@ -1,4 +1,5 @@
 import { watch } from "node:fs";
+import { rm } from "node:fs/promises";
 import { dirname, join, normalize, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 import { styleText } from "node:util";
@@ -44,6 +45,9 @@ const BROWSER_OPTIONS = {
 /** Input files of each target's last successful build, so only affected targets are rebuilt. */
 const INPUTS = new Map();
 
+/** Output files of each target, so those not written anymore are deleted while watching. */
+const OUTPUTS = new Map();
+
 /**
  * Builds the server and the browser target.
  * @param {string[]} [changed] Changed files: only targets which read one of them, or whose inputs
@@ -77,9 +81,10 @@ async function build(changed) {
       // Lists the input files, also CSS files imported by "@import" and files referenced by url().
       metafile: NODE_ENV_IS_DEVELOPMENT,
     });
-    // Normalized like the changed files, e.g. "\\" as separator on Windows.
-    if (result.success && result.metafile) {
+    if (result.success && NODE_ENV_IS_DEVELOPMENT) {
+      // Normalized like the changed files, e.g. "\\" as separator on Windows.
       INPUTS.set(options, new Set(Object.keys(result.metafile.inputs).map(normalize)));
+      await updateOutputs(options, new Set(result.outputs.map((output) => output.path)));
     } else {
       INPUTS.delete(options);
     }
@@ -108,6 +113,23 @@ async function build(changed) {
     if (!result.success && !NODE_ENV_IS_DEVELOPMENT) {
       process.exit(1);
     }
+  }
+}
+
+/**
+ * Records the output files of a target, and deletes those it wrote before, but not anymore, e.g.
+ * after a route was renamed. Files which the other target writes, e.g. shared assets, are kept.
+ * @param {import("bun").BuildConfig} options
+ * @param {Set<string>} files
+ */
+async function updateOutputs(options, files) {
+  const stale = [...(OUTPUTS.get(options) ?? [])].filter((file) => !files.has(file));
+  OUTPUTS.set(options, files);
+  if (stale.length > 0) {
+    const current = new Set([...OUTPUTS.values()].flatMap((outputs) => [...outputs]));
+    await Promise.all(
+      stale.filter((file) => !current.has(file)).map((file) => rm(file, { force: true })),
+    );
   }
 }
 
