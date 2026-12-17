@@ -3,7 +3,11 @@ import { mkdir, rm } from "node:fs/promises";
 
 const SCRIPTS = {
   START: "./start.js",
-  BUNDLE: process.isBun ? "./bundle-bun.js" : "./bundle-esbuild.js",
+  BUNDLE: process.isBun
+    ? "./bundle-bun.js"
+    : process.env.JEASX_BUNDLER === "rolldown"
+      ? "./bundle-rolldown.js"
+      : "./bundle-esbuild.js",
   BUILD_MANIFEST: "./build-manifest.js",
 };
 
