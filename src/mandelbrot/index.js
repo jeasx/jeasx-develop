@@ -7,6 +7,12 @@ const canvas = document.getElementById("canvas");
 /** Drags shorter than this many pixels count as a click. */
 const CLICK = 6;
 
+/**
+ * The preview is rendered at 1/PREVIEW of the final resolution, as on the server.
+ * Declared before the code below runs, which starts rendering in Web Workers.
+ */
+const PREVIEW = 8;
+
 /** Remembers the scroll position, the page restores it inline while it is streamed. */
 function saveScroll() {
   try {
@@ -97,9 +103,6 @@ if (canvas) {
     });
   }
 }
-
-/** The preview is rendered at 1/PREVIEW of the final resolution, as on the server. */
-const PREVIEW = 8;
 
 /**
  * Fills the empty slots of the page with a pool of Web Workers, one per CPU core.
