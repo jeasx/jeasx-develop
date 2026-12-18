@@ -29,7 +29,7 @@ const BROWSER_CONFIG = await CONFIG.BUN_BROWSER_OPTIONS?.();
 
 // Bun.build always replaces "process.env.NODE_ENV" with "production", also in development. Like
 // esbuild, keep it on the server, so it's read at runtime, and replace it with the actual mode in
-// the browser. "development" would also switch to the development JSX runtime, unlike esbuild.
+// the browser. Unlike esbuild, "development" would also switch to the development JSX runtime.
 
 /** @type {import("bun").BuildConfig} */
 const SERVER_OPTIONS = {
@@ -56,87 +56,79 @@ const BROWSER_OPTIONS = {
   jsx: { development: false, ...BROWSER_CONFIG?.jsx },
 };
 
-/** Input files of each target's last successful build, so only affected targets are rebuilt. */
-const INPUTS = new Map();
+/**
+ * @typedef {object} Target
+ * @property {import("bun").BuildConfig} options
+ * @property {Set<string>} [inputs] Files read by the last build, unknown if it failed.
+ * @property {Set<string>} outputs Files written by the last successful build.
+ */
 
-/** Output files of each target, so those not written anymore are deleted while watching. */
-const OUTPUTS = new Map();
+// "inputs" and "outputs" are only recorded in development.
+/** @type {Target[]} */
+const TARGETS = [
+  { options: SERVER_OPTIONS, outputs: new Set() },
+  { options: BROWSER_OPTIONS, outputs: new Set() },
+];
 
 /**
- * Builds the server and the browser target, except for targets which read none of the changed files.
- * Targets whose inputs are unknown, e.g. at first or after a failed build, are always built.
- * @param {Set<string>} [changed]
+ * Builds a target and logs the result. A failed production build exits the process.
+ * @param {Target} target
  */
-async function build(changed = new Set()) {
-  for (const options of [SERVER_OPTIONS, BROWSER_OPTIONS]) {
-    if (INPUTS.get(options)?.isDisjointFrom(changed)) {
-      continue;
-    }
-    const start = performance.now();
-    // Bun.build doesn't expand all globs, so expand them on every build to pick up new files while
-    // watching. Like esbuild, also match folders starting with a dot, e.g. "src/.well-known", and only
-    // treat paths with "*" as globs, so "src/[index].jsx" is a file, and missing files are reported.
-    const entrypoints = options.entrypoints.flatMap((path) =>
-      path.includes("*") ? [...new Bun.Glob(path).scanSync({ dot: true })] : path,
-    );
-    // Unlike esbuild, Bun.build fails without entry points (e.g. a project without "src/**/index.*").
-    // Skip instead; while watching, entry points added later are picked up by the next build.
-    if (entrypoints.length === 0) {
-      continue;
-    }
-    // Like esbuild without "outbase", use the lowest common ancestor of the entry points as root,
-    // so both bundlers write the same paths to "dist". Bun's own default differs and may nest
-    // the output in "dist/src". A root set in jeasx.config.js takes precedence.
-    // Bun.build rejects despite "throw: false" if a plugin fails in "onEnd". Handle it like any other
-    // build error, so the server still starts in development.
-    const { success, logs, outputs, metafile } = await Bun.build({
-      root: lowestCommonAncestor(entrypoints.map(dirname)),
-      ...options,
-      entrypoints,
-      // Lists the input files, also CSS files imported by "@import" and files referenced by url().
-      metafile: NODE_ENV_IS_DEVELOPMENT,
-    }).catch((error) => ({ success: false, logs: [error], outputs: [] }));
-    logs.forEach((log) => console.warn(log));
+async function build(target) {
+  const start = performance.now();
+  // Unknown until the build succeeds, so the target is rebuilt on every change until then.
+  target.inputs = undefined;
+  const entrypoints = expandGlobs(target.options.entrypoints);
+  // Unlike esbuild, Bun.build fails without entry points (e.g. a project without "src/**/index.*").
+  // Skip instead, but delete the outputs of entry points which were removed while watching.
+  if (entrypoints.length === 0) {
+    await updateOutputs(target, []);
+    return;
+  }
+  const result = await Bun.build({
+    // Like esbuild without "outbase", so both bundlers write the same paths to "dist". Bun's own
+    // default differs and may nest the output in "dist/src". jeasx.config.js takes precedence.
+    root: lowestCommonAncestor(entrypoints.map(dirname)),
+    ...target.options,
+    entrypoints,
+    // Lists the input files, also CSS files imported by "@import" and files referenced by url().
+    metafile: NODE_ENV_IS_DEVELOPMENT,
+  }).catch((error) => {
+    // Rejects despite "throw: false" if a plugin fails in "onEnd". Handle it like any other build
+    // error, so the server still starts in development.
+    return { success: false, logs: [error], outputs: [] };
+  });
+  result.logs.forEach((log) => console.warn(log));
 
-    if (!success) {
-      INPUTS.delete(options);
-    } else if (NODE_ENV_IS_DEVELOPMENT) {
-      // Normalized like the changed files, e.g. "\\" as separator on Windows.
-      INPUTS.set(options, new Set(Object.keys(metafile.inputs).map(normalize)));
-      // Delete files written before, but not anymore, e.g. after a route was renamed. Files which
-      // the other target writes, e.g. shared assets, are kept.
-      const files = new Set(outputs.map((output) => output.path));
-      const stale = OUTPUTS.get(options)?.difference(files) ?? [];
-      OUTPUTS.set(options, files);
-      for (const file of stale) {
-        if (!OUTPUTS.values().some((files) => files.has(file))) {
-          await rm(file, { force: true });
-        }
-      }
-    } else {
-      outputs.sort((a, b) => b.size - a.size);
-      console.info();
-      for (const { path, size } of outputs.slice(0, MAX_LISTED_OUTPUTS)) {
-        console.info(
-          `  ${relative(CWD, path).padEnd(48)} ${styleText("cyan", `${(size / 1024).toFixed(1).padStart(10)}kb`)}`,
-        );
-      }
-      if (outputs.length > MAX_LISTED_OUTPUTS) {
-        console.info(`  ... and ${outputs.length - MAX_LISTED_OUTPUTS} more output files`);
-      }
-      console.info();
-    }
-    const duration = Math.round(performance.now() - start);
-    console.info(
-      success
-        ? styleText("green", `⚡ Done in ${duration}ms`)
-        : styleText("red", `✘ Failed in ${duration}ms`),
-    );
-    // Fail the production build only after the summary, so the failure is reported.
-    if (!success && !NODE_ENV_IS_DEVELOPMENT) {
+  if (result.success && NODE_ENV_IS_DEVELOPMENT) {
+    // Normalized like the changed files, e.g. "\\" as separator on Windows.
+    target.inputs = new Set(Object.keys(result.metafile.inputs).map(normalize));
+    await updateOutputs(target, result.outputs);
+  } else if (result.success) {
+    listOutputs(result.outputs);
+  }
+
+  const duration = Math.round(performance.now() - start);
+  if (result.success) {
+    console.info(styleText("green", `⚡ Done in ${duration}ms`));
+  } else {
+    console.info(styleText("red", `✘ Failed in ${duration}ms`));
+    if (!NODE_ENV_IS_DEVELOPMENT) {
       process.exit(1);
     }
   }
+}
+
+/**
+ * Bun.build doesn't expand all globs itself. Like esbuild, also match folders starting with a dot,
+ * e.g. "src/.well-known", and only treat paths with "*" as globs, so "src/[index].jsx" is a file,
+ * and missing files are reported.
+ * @param {string[]} paths
+ */
+function expandGlobs(paths) {
+  return paths.flatMap((path) =>
+    path.includes("*") ? [...new Bun.Glob(path).scanSync({ dot: true })] : path,
+  );
 }
 
 /**
@@ -154,29 +146,66 @@ function lowestCommonAncestor(dirs) {
     });
 }
 
-console.info(styleText("cyan", `Bundling with Bun v${Bun.version}`));
+/**
+ * Records the output files of a target, and deletes those written before, but not anymore, e.g.
+ * after a route was renamed. Files which the other target writes, e.g. shared assets, are kept.
+ * @param {Target} target
+ * @param {import("bun").BuildArtifact[]} artifacts
+ */
+async function updateOutputs(target, artifacts) {
+  const files = new Set(artifacts.map(({ path }) => path));
+  const stale = target.outputs.difference(files);
+  target.outputs = files;
+  for (const file of stale) {
+    if (!TARGETS.some(({ outputs }) => outputs.has(file))) {
+      await rm(file, { force: true });
+    }
+  }
+}
 
-await build();
+/**
+ * Lists the largest outputs, like esbuild.
+ * @param {import("bun").BuildArtifact[]} outputs
+ */
+function listOutputs(outputs) {
+  console.info();
+  for (const { path, size } of outputs
+    .toSorted((a, b) => b.size - a.size)
+    .slice(0, MAX_LISTED_OUTPUTS)) {
+    const kilobytes = `${(size / 1024).toFixed(1).padStart(10)}kb`;
+    console.info(`  ${relative(CWD, path).padEnd(48)} ${styleText("cyan", kilobytes)}`);
+  }
+  if (outputs.length > MAX_LISTED_OUTPUTS) {
+    console.info(`  ... and ${outputs.length - MAX_LISTED_OUTPUTS} more output files`);
+  }
+  console.info();
+}
 
-if (NODE_ENV_IS_DEVELOPMENT) {
-  // Bun.build has no watch mode, so rebuild on changes. Build errors are logged, so don't stop on them.
-  // A single save often fires several events, so debounce them, and never rebuild concurrently.
-  // Files were added or deleted on "rename", e.g. new entry points, so all targets are built then.
-  // Besides "src", the folders of input files outside of it are watched, e.g. of shared modules.
+/**
+ * Bun.build has no watch mode, so rebuild the targets which read a changed file, and those with
+ * unknown inputs. Files were added or deleted on "rename", e.g. new entry points, so all targets are
+ * built then. A single save often fires several events, so they are debounced, and rebuilds never
+ * run concurrently.
+ */
+function watchAndRebuild() {
   let changed = new Set();
   let renamed = false;
   let timer;
   let queue = Promise.resolve();
+
   const rebuild = async () => {
     const files = changed;
+    const buildAll = renamed;
     changed = new Set();
-    if (renamed) {
-      renamed = false;
-      INPUTS.clear();
+    renamed = false;
+    for (const target of TARGETS) {
+      if (buildAll || !target.inputs?.isDisjointFrom(files)) {
+        await build(target);
+      }
     }
-    await build(files);
     watchOutsideFolders();
   };
+
   const onChange = (event, file) => {
     console.info(`Changed: ${file}`);
     changed.add(file);
@@ -184,40 +213,49 @@ if (NODE_ENV_IS_DEVELOPMENT) {
     clearTimeout(timer);
     timer = setTimeout(() => (queue = queue.then(rebuild).catch(console.error)), 50);
   };
-  // Also includes the inputs of earlier builds, as they are unknown after a failed build,
-  // e.g. to notice when a broken file outside of "src" is fixed.
-  const watchFiles = new Set();
-  const folders = new Set();
+
+  // Input files outside of "src", e.g. shared modules. Also includes those of earlier builds, as
+  // they are unknown after a failed build, e.g. to notice when a broken file is fixed.
+  const outsideFiles = new Set();
+  const watchedFolders = new Set();
+  const isOutside = (file) =>
+    !file.startsWith(`src${sep}`) && !file.split(sep).includes("node_modules");
+
   // Folders are watched instead of files, as many editors replace files when saving them.
   const watchOutsideFolders = () => {
-    for (const file of [...INPUTS.values()].flatMap((inputs) => [...inputs])) {
-      watchFiles.add(file);
+    for (const file of TARGETS.flatMap(({ inputs = [] }) => [...inputs]).filter(isOutside)) {
+      outsideFiles.add(file);
       const folder = dirname(file);
-      if (
-        folders.has(folder) ||
-        file.startsWith(`src${sep}`) ||
-        file.split(sep).includes("node_modules") ||
-        !existsSync(folder)
-      ) {
+      if (watchedFolders.has(folder) || !existsSync(folder)) {
         continue;
       }
-      folders.add(folder);
+      watchedFolders.add(folder);
       const watcher = watch(folder, (event, filename) => {
         const changedFile = join(folder, filename ?? "");
         // Ignore unrelated files, e.g. "dist" in the project folder.
-        if (watchFiles.has(changedFile)) {
+        if (outsideFiles.has(changedFile)) {
           onChange(event, changedFile);
         }
       });
       // E.g. the folder was deleted. It's watched again after the next build which reads its files.
       watcher.on("error", () => {
         watcher.close();
-        folders.delete(folder);
+        watchedFolders.delete(folder);
       });
     }
   };
+
   watch("src", { recursive: true }, (event, filename) =>
     onChange(event, join("src", filename ?? "")),
   );
   watchOutsideFolders();
+}
+
+console.info(styleText("cyan", `Bundling with Bun v${Bun.version}`));
+
+for (const target of TARGETS) {
+  await build(target);
+}
+if (NODE_ENV_IS_DEVELOPMENT) {
+  watchAndRebuild();
 }
