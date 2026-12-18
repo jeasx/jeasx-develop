@@ -1,4 +1,4 @@
-import { existsSync, watch } from "node:fs";
+import { existsSync, readFileSync, watch } from "node:fs";
 import { rm } from "node:fs/promises";
 import { dirname, join, normalize, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -40,6 +40,7 @@ const SERVER_OPTIONS = {
   ...SERVER_CONFIG,
   define: { "process.env.NODE_ENV": "process.env.NODE_ENV", ...SERVER_CONFIG?.define },
   jsx: { development: false, ...SERVER_CONFIG?.jsx },
+  naming: { ...COMMON_OPTIONS.naming, ...SERVER_CONFIG?.naming },
 };
 
 /** @type {import("bun").BuildConfig} */
@@ -54,43 +55,43 @@ const BROWSER_OPTIONS = {
     ...BROWSER_CONFIG?.define,
   },
   jsx: { development: false, ...BROWSER_CONFIG?.jsx },
+  naming: { ...COMMON_OPTIONS.naming, ...BROWSER_CONFIG?.naming },
 };
 
 /**
- * @typedef {object} Target
- * @property {import("bun").BuildConfig} options
- * @property {Set<string>} [inputs] Files read by the last build, unknown if it failed.
- * @property {Set<string>} outputs Files written by the last successful build.
- * @property {boolean} [stale] Whether a file changed since the last build which affects the target.
+ * Runs the server and the browser build and logs the result.
  */
-
-// "inputs" and "outputs" are only recorded in development.
-/** @type {Target[]} */
-const TARGETS = [
-  { options: SERVER_OPTIONS, outputs: new Set() },
-  { options: BROWSER_OPTIONS, outputs: new Set() },
-];
+async function buildAll() {
+  const start = performance.now();
+  const results = [await build(SERVER_OPTIONS), await build(BROWSER_OPTIONS)];
+  const success = results.every((result) => result.success);
+  if (success && !NODE_ENV_IS_DEVELOPMENT) {
+    listOutputs(results.flatMap(({ outputs }) => outputs));
+  }
+  const duration = Math.round(performance.now() - start);
+  console.info(
+    success
+      ? styleText("green", `⚡ Done in ${duration}ms`)
+      : styleText("red", `✘ Failed in ${duration}ms`),
+  );
+  return { success, results };
+}
 
 /**
- * Builds a target and logs the result. A failed production build exits the process.
- * @param {Target} target
+ * Runs a build and logs its errors and warnings.
+ * @param {import("bun").BuildConfig} options
  */
-async function build(target) {
-  const start = performance.now();
-  // Unknown until the build succeeds, so the target is rebuilt on every change until then.
-  target.inputs = undefined;
-  const entrypoints = expandGlobs(target.options.entrypoints);
+async function build(options) {
+  const entrypoints = expandGlobs(options.entrypoints);
   // Unlike esbuild, Bun.build fails without entry points (e.g. a project without "src/**/index.*").
-  // Skip instead, but delete the outputs of entry points which were removed while watching.
   if (entrypoints.length === 0) {
-    await updateOutputs(target, []);
-    return;
+    return { success: true, logs: [], outputs: [], metafile: { inputs: {} } };
   }
   const result = await Bun.build({
     // Like esbuild without "outbase", so both bundlers write the same paths to "dist". Bun's own
     // default differs and may nest the output in "dist/src". jeasx.config.js takes precedence.
     root: lowestCommonAncestor(entrypoints.map(dirname)),
-    ...target.options,
+    ...options,
     entrypoints,
     // Lists the input files, also CSS files imported by "@import" and files referenced by url().
     metafile: NODE_ENV_IS_DEVELOPMENT,
@@ -100,24 +101,7 @@ async function build(target) {
     return { success: false, logs: [error], outputs: [] };
   });
   result.logs.forEach((log) => console.warn(log));
-
-  if (result.success && NODE_ENV_IS_DEVELOPMENT) {
-    // Normalized like the changed files, e.g. "\\" as separator on Windows.
-    target.inputs = new Set(Object.keys(result.metafile.inputs).map(normalize));
-    await updateOutputs(target, result.outputs);
-  } else if (result.success) {
-    listOutputs(result.outputs);
-  }
-
-  const duration = Math.round(performance.now() - start);
-  if (result.success) {
-    console.info(styleText("green", `⚡ Done in ${duration}ms`));
-  } else {
-    console.info(styleText("red", `✘ Failed in ${duration}ms`));
-    if (!NODE_ENV_IS_DEVELOPMENT) {
-      process.exit(1);
-    }
-  }
+  return result;
 }
 
 /**
@@ -148,27 +132,12 @@ function lowestCommonAncestor(dirs) {
 }
 
 /**
- * Records the output files of a target, and deletes those written before, but not anymore, e.g.
- * after a route was renamed. Files which the other target writes, e.g. shared assets, are kept.
- * @param {Target} target
+ * Lists the largest outputs, like esbuild.
  * @param {import("bun").BuildArtifact[]} artifacts
  */
-async function updateOutputs(target, artifacts) {
-  const files = new Set(artifacts.map(({ path }) => path));
-  const stale = target.outputs.difference(files);
-  target.outputs = files;
-  for (const file of stale) {
-    if (!TARGETS.some(({ outputs }) => outputs.has(file))) {
-      await rm(file, { force: true });
-    }
-  }
-}
-
-/**
- * Lists the largest outputs, like esbuild.
- * @param {import("bun").BuildArtifact[]} outputs
- */
-function listOutputs(outputs) {
+function listOutputs(artifacts) {
+  // Both builds may write the same file, e.g. a shared asset.
+  const outputs = [...new Map(artifacts.map((artifact) => [artifact.path, artifact])).values()];
   console.info();
   for (const { path, size } of outputs
     .toSorted((a, b) => b.size - a.size)
@@ -183,74 +152,105 @@ function listOutputs(outputs) {
 }
 
 /**
- * Bun.build has no watch mode, so rebuild the targets which read a changed file, and those with
- * unknown inputs. Files were added or deleted on "rename", e.g. new entry points, so all targets are
- * built then, and also if the changed file is unknown. A single save often fires several events, so
- * they are debounced, and rebuilds never run concurrently.
+ * Bun.build has no watch mode, so run both builds again if a file in "src" or an input file outside
+ * of it changed. A single save often fires several events, so they are debounced, and builds never
+ * run concurrently.
  */
-function watchAndRebuild() {
+async function buildAndWatch() {
+  let outputs = new Set();
   let timer;
   let queue = Promise.resolve();
+  const hashes = new Map();
+  const outsideFiles = new Set();
+  const watchedFolders = new Set();
 
   const rebuild = async () => {
-    for (const target of TARGETS.filter(({ stale }) => stale)) {
-      target.stale = false;
-      await build(target);
+    const { success, results } = await buildAll();
+    results.flatMap(getInputFiles).filter(isOutside).forEach(watchOutsideFile);
+
+    // Delete files written before, but not anymore, e.g. after a route was renamed. The outputs of
+    // a failed build are unknown, so keep all files then.
+    const written = new Set(results.flatMap((result) => result.outputs.map(({ path }) => path)));
+    if (success) {
+      for (const file of outputs.difference(written)) {
+        await rm(file, { force: true });
+      }
+      outputs = written;
+    } else {
+      outputs = outputs.union(written);
     }
-    watchOutsideFolders();
   };
 
   // The filename is null if the platform can't tell which file in the folder changed.
-  const onChange = (event, folder, filename) => {
+  const onChange = (folder, filename) => {
     const file = join(folder, filename ?? "");
-    console.info(`Changed: ${file}`);
-    const affectsAll = event === "rename" || filename == null;
-    for (const target of TARGETS) {
-      target.stale ||= affectsAll || !target.inputs || target.inputs.has(file);
+    // Like esbuild, ignore files which were written with the same content. Otherwise, a plugin
+    // which generates files in "src" triggers endless rebuilds. Folders and deleted files have no
+    // hash.
+    const hash = hashFile(file);
+    if (hash !== undefined && hash === hashes.get(file)) {
+      return;
     }
+    hashes.set(file, hash);
+    console.info(`Changed: ${file}`);
     clearTimeout(timer);
     timer = setTimeout(() => (queue = queue.then(rebuild).catch(console.error)), 50);
   };
 
-  // Input files outside of "src", e.g. shared modules. Also includes those of earlier builds, as
-  // they are unknown after a failed build, e.g. to notice when a broken file is fixed.
-  const outsideFiles = new Set();
-  const watchedFolders = new Set();
-  const isOutside = (file) =>
-    !file.startsWith(`src${sep}`) && !file.split(sep).includes("node_modules");
-
-  // Folders are watched instead of files, as many editors replace files when saving them.
-  const watchOutsideFolders = () => {
-    for (const file of TARGETS.flatMap(({ inputs = [] }) => [...inputs]).filter(isOutside)) {
-      outsideFiles.add(file);
-      const folder = dirname(file);
-      if (watchedFolders.has(folder) || !existsSync(folder)) {
-        continue;
-      }
-      watchedFolders.add(folder);
-      const watcher = watch(folder, (event, filename) => {
-        // Ignore unrelated files, e.g. "dist" in the project folder.
-        if (filename == null || outsideFiles.has(join(folder, filename))) {
-          onChange(event, folder, filename);
-        }
-      });
-      // E.g. the folder was deleted. It's watched again after the next build which reads its files.
-      watcher.on("error", () => {
-        watcher.close();
-        watchedFolders.delete(folder);
-      });
+  // Watches the folder instead of the file, as many editors replace files when saving them.
+  const watchOutsideFile = (file) => {
+    outsideFiles.add(file);
+    const folder = dirname(file);
+    if (watchedFolders.has(folder) || !existsSync(folder)) {
+      return;
     }
+    watchedFolders.add(folder);
+    const watcher = watch(folder, (_event, filename) => {
+      // Ignore unrelated files, e.g. "dist" in the project folder.
+      if (filename == null || outsideFiles.has(join(folder, filename))) {
+        onChange(folder, filename);
+      }
+    });
+    // E.g. the folder was deleted. It's watched again after the next build which reads its files.
+    watcher.on("error", () => {
+      watcher.close();
+      watchedFolders.delete(folder);
+    });
   };
 
-  watch("src", { recursive: true }, (event, filename) => onChange(event, "src", filename));
-  watchOutsideFolders();
+  await rebuild();
+  watch("src", { recursive: true }, (_event, filename) => onChange("src", filename));
+}
+
+/**
+ * Returns the files read by a build, or those named in its errors, e.g. to notice when a broken
+ * file is fixed. Normalized like the changed files, e.g. "\\" as separator on Windows.
+ * @param {import("bun").BuildOutput} result
+ */
+function getInputFiles({ success, metafile, logs }) {
+  return success
+    ? Object.keys(metafile.inputs).map(normalize)
+    : logs.flatMap(({ position }) => (position?.file ? relative(CWD, position.file) : []));
+}
+
+/** @param {string} file */
+function isOutside(file) {
+  return !file.startsWith(`src${sep}`) && !file.split(sep).includes("node_modules");
+}
+
+/** @param {string} file */
+function hashFile(file) {
+  try {
+    return Bun.hash(readFileSync(file));
+  } catch {
+    return undefined;
+  }
 }
 
 console.info(styleText("cyan", `Bundling with Bun v${Bun.version}`));
 
-for (const target of TARGETS) {
-  await build(target);
-}
 if (NODE_ENV_IS_DEVELOPMENT) {
-  watchAndRebuild();
+  await buildAndWatch();
+} else if (!(await buildAll()).success) {
+  process.exit(1);
 }
