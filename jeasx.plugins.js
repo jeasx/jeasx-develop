@@ -22,24 +22,6 @@ export function buildFileMap(file) {
   };
 }
 
-/**
- * Like buildFileMap, as Rolldown plugin.
- * @param {string} file Path of the JSON file to write, e.g. "dist/.file-map.json".
- */
-export function rolldownFileMap(file) {
-  let queue = Promise.resolve();
-  return {
-    name: "jeasx-file-map",
-    // Jeasx runs a Rolldown build per entry point concurrently, so queue the writes:
-    // the last one sees the outputs of all builds.
-    writeBundle() {
-      if (!NODE_ENV_IS_DEVELOPMENT) {
-        return (queue = queue.then(() => writeFileMap(file)));
-      }
-    },
-  };
-}
-
 /** @param {string} file */
 async function writeFileMap(file) {
   const root = dirname(file);

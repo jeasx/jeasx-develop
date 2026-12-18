@@ -51,33 +51,6 @@ export default {
     ],
   }),
 
-  /** @type {() => Promise<import("rolldown").BuildOptions>} */
-  ROLLDOWN_SERVER_OPTIONS: async () => ({
-    transform: {
-      define: {
-        "process.env.FILE_MAP_PATH": JSON.stringify(FILE_MAP_PATH),
-      },
-    },
-    moduleTypes: { ".svg": "asset" },
-    output: { sourcemap: NODE_ENV_IS_DEVELOPMENT && "inline" },
-    plugins: [
-      (await import("unplugin-vue")).default.rolldown({ ssr: true, sourceMap: false }),
-      // Only resolve the CSS of components: for every other import, the plugin searches for
-      // a "svelte" field in package.json files, which slows down the build a lot.
-      (await import("rolldown/filter")).withFilter(
-        (await import("rollup-plugin-svelte")).default({ compilerOptions: { generate: "server" } }),
-        { resolveId: { id: /\.css$/ } },
-      ),
-      (await import("@mdx-js/rollup")).default({
-        development: NODE_ENV_IS_DEVELOPMENT,
-        jsxImportSource: "jsx-async-runtime",
-        elementAttributeNameCase: "html",
-        stylePropertyNameCase: "css",
-        rehypePlugins: [(await import("rehype-prism-plus")).default],
-      }),
-    ],
-  }),
-
   /** @type {() => Promise<import("esbuild").BuildOptions>} */
   ESBUILD_BROWSER_OPTIONS: async () => ({
     ...(!NODE_ENV_IS_DEVELOPMENT && { entryNames: "[dir]/[name]-[hash]" }),
@@ -112,29 +85,6 @@ export default {
       (await import("esbuild-svelte")).default({
         compilerOptions: { generate: "client", css: "external" },
       }),
-    ],
-  }),
-
-  /** @type {() => Promise<import("rolldown").BuildOptions>} */
-  ROLLDOWN_BROWSER_OPTIONS: async () => ({
-    transform: {
-      define: {
-        __VUE_OPTIONS_API__: "false",
-        __VUE_PROD_DEVTOOLS__: "false",
-        __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: "false",
-      },
-    },
-    moduleTypes: { ".svg": "asset" },
-    ...(!NODE_ENV_IS_DEVELOPMENT && { output: { entryFileNames: "[name]-[hash].js" } }),
-    plugins: [
-      (await import("./jeasx.plugins.js")).rolldownFileMap(FILE_MAP_PATH),
-      (await import("unplugin-vue")).default.rolldown({ sourceMap: false }),
-      // Only resolve the CSS of components: for every other import, the plugin searches for
-      // a "svelte" field in package.json files, which slows down the build a lot.
-      (await import("rolldown/filter")).withFilter(
-        (await import("rollup-plugin-svelte")).default({ compilerOptions: { generate: "client" } }),
-        { resolveId: { id: /\.css$/ } },
-      ),
     ],
   }),
 
