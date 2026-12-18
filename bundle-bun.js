@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, watch } from "node:fs";
+import { existsSync, readFileSync, watch, watchFile } from "node:fs";
 import { rm } from "node:fs/promises";
 import { dirname, join, normalize, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -162,7 +162,6 @@ async function buildAndWatch() {
   let queue = Promise.resolve();
   const hashes = new Map();
   const outsideFiles = new Set();
-  const watchedFolders = new Set();
 
   const rebuild = async () => {
     const { success, results } = await buildAll();
@@ -181,9 +180,7 @@ async function buildAndWatch() {
     }
   };
 
-  // The filename is null if the platform can't tell which file in the folder changed.
-  const onChange = (folder, filename) => {
-    const file = join(folder, filename ?? "");
+  const onChange = (file) => {
     // Like esbuild, ignore files which were written with the same content. Otherwise, a plugin
     // which generates files in "src" triggers endless rebuilds. Folders and deleted files have no
     // hash.
@@ -197,29 +194,18 @@ async function buildAndWatch() {
     timer = setTimeout(() => (queue = queue.then(rebuild).catch(console.error)), 50);
   };
 
-  // Watches the folder instead of the file, as many editors replace files when saving them.
+  // Polls the file like esbuild, so it's still watched after it was replaced or deleted, as many
+  // editors do when saving. Plugins may report inputs which aren't files.
   const watchOutsideFile = (file) => {
-    outsideFiles.add(file);
-    const folder = dirname(file);
-    if (watchedFolders.has(folder) || !existsSync(folder)) {
-      return;
+    if (!outsideFiles.has(file) && existsSync(file)) {
+      outsideFiles.add(file);
+      watchFile(file, { interval: 200 }, () => onChange(file));
     }
-    watchedFolders.add(folder);
-    const watcher = watch(folder, (_event, filename) => {
-      // Ignore unrelated files, e.g. "dist" in the project folder.
-      if (filename == null || outsideFiles.has(join(folder, filename))) {
-        onChange(folder, filename);
-      }
-    });
-    // E.g. the folder was deleted. It's watched again after the next build which reads its files.
-    watcher.on("error", () => {
-      watcher.close();
-      watchedFolders.delete(folder);
-    });
   };
 
   await rebuild();
-  watch("src", { recursive: true }, (_event, filename) => onChange("src", filename));
+  // The filename is null if the platform can't tell which file changed.
+  watch("src", { recursive: true }, (_event, filename) => onChange(join("src", filename ?? "")));
 }
 
 /**
