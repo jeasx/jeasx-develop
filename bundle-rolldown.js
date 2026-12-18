@@ -53,11 +53,13 @@ const EXTERNAL_PACKAGES_PLUGIN = {
   },
 };
 
+// Unlike esbuild, "**" doesn't match folders starting with a dot, e.g. "src/.well-known", so they
+// need a pattern of their own.
 /** @returns {Promise<import("rolldown").BuildOptions>} */
 async function serverOptions() {
   const config = await CONFIG.ROLLDOWN_SERVER_OPTIONS?.();
   return {
-    input: ["src/**/[[]*[]].*"],
+    input: ["src/**/[[]*[]].*", "src/**/.*/**/[[]*[]].*"],
     platform: "node",
     ...config,
     plugins: [EXTERNAL_PACKAGES_PLUGIN, ...(config?.plugins ?? [])],
@@ -67,7 +69,7 @@ async function serverOptions() {
 /** @returns {Promise<import("rolldown").BuildOptions>} */
 async function browserOptions() {
   return {
-    input: ["src/**/index.*"],
+    input: ["src/**/index.*", "src/**/.*/**/index.*"],
     platform: "browser",
     ...(await CONFIG.ROLLDOWN_BROWSER_OPTIONS?.()),
   };
