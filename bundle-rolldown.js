@@ -1,7 +1,17 @@
 import { bundleAsync } from "lightningcss";
 import { existsSync, watch } from "node:fs";
 import { glob, readFile, rm } from "node:fs/promises";
-import { basename, dirname, extname, isAbsolute, join, normalize, relative, sep } from "node:path";
+import {
+  basename,
+  dirname,
+  extname,
+  isAbsolute,
+  join,
+  normalize,
+  relative,
+  resolve,
+  sep,
+} from "node:path";
 import { pathToFileURL } from "node:url";
 import { styleText } from "node:util";
 import { rolldown, VERSION } from "rolldown";
@@ -263,7 +273,12 @@ async function emitAsset(context, file) {
  */
 async function entryBuilds(getOptions) {
   const { input, plugins = [], output, ...options } = await getOptions();
-  const entries = await Array.fromAsync(glob(input));
+  // Like esbuild, only treat paths with "*" as globs, so "src/[index].jsx" is a file, and missing
+  // files are reported.
+  const paths = [input].flat();
+  const files = paths.filter((path) => !path.includes("*")).map(normalize);
+  const globs = paths.filter((path) => path.includes("*"));
+  const entries = [...new Set([...files, ...(await Array.fromAsync(glob(globs)))])];
   if (entries.length === 0) {
     return [];
   }
@@ -297,14 +312,18 @@ async function entryBuilds(getOptions) {
 }
 
 /**
- * Returns the lowest common ancestor of the directories, e.g. "src" for ["src/a", "src/b/c"].
+ * Returns the absolute path of the lowest common ancestor of the directories,
+ * e.g. "/project/src" for ["src/a", "src/b/c"].
  * @param {string[]} dirs
  */
 function lowestCommonAncestor(dirs) {
-  return dirs.reduce((ancestor, dir) => {
-    while (relative(ancestor, dir).startsWith("..")) ancestor = dirname(ancestor);
-    return ancestor;
-  });
+  // Resolved, as the "dirname" of a relative path never gets above ".", e.g. for "../shared".
+  return dirs
+    .map((dir) => resolve(dir))
+    .reduce((ancestor, dir) => {
+      while (relative(ancestor, dir).startsWith("..")) ancestor = dirname(ancestor);
+      return ancestor;
+    });
 }
 
 /** Returns the builds of the server and of the browser, in this order. */
