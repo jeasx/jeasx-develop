@@ -61,6 +61,7 @@ const BROWSER_OPTIONS = {
  * @property {import("bun").BuildConfig} options
  * @property {Set<string>} [inputs] Files read by the last build, unknown if it failed.
  * @property {Set<string>} outputs Files written by the last successful build.
+ * @property {boolean} [stale] Whether a file changed since the last build which affects the target.
  */
 
 // "inputs" and "outputs" are only recorded in development.
@@ -188,20 +189,13 @@ function listOutputs(outputs) {
  * they are debounced, and rebuilds never run concurrently.
  */
 function watchAndRebuild() {
-  let changed = new Set();
-  let changedAll = false;
   let timer;
   let queue = Promise.resolve();
 
   const rebuild = async () => {
-    const files = changed;
-    const buildAll = changedAll;
-    changed = new Set();
-    changedAll = false;
-    for (const target of TARGETS) {
-      if (buildAll || !target.inputs?.isDisjointFrom(files)) {
-        await build(target);
-      }
+    for (const target of TARGETS.filter(({ stale }) => stale)) {
+      target.stale = false;
+      await build(target);
     }
     watchOutsideFolders();
   };
@@ -210,8 +204,10 @@ function watchAndRebuild() {
   const onChange = (event, folder, filename) => {
     const file = join(folder, filename ?? "");
     console.info(`Changed: ${file}`);
-    changed.add(file);
-    changedAll ||= event === "rename" || filename == null;
+    const affectsAll = event === "rename" || filename == null;
+    for (const target of TARGETS) {
+      target.stale ||= affectsAll || !target.inputs || target.inputs.has(file);
+    }
     clearTimeout(timer);
     timer = setTimeout(() => (queue = queue.then(rebuild).catch(console.error)), 50);
   };
