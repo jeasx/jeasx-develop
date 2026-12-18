@@ -1,4 +1,4 @@
-FROM oven/bun:alpine
+FROM oven/bun:canary-alpine
 
 # Alpine has no fonts, so sharp would draw SVG text as empty boxes (see "src/og").
 RUN apk add --no-cache fontconfig font-liberation
