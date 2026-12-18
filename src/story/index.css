@@ -5,7 +5,9 @@
   display: grid;
   position: relative;
   margin: 2rem auto 1rem;
-  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  box-shadow:
+    0 30px 80px -30px rgba(0, 0, 0, 0.9),
+    0 0 0 1px rgba(255, 255, 255, 0.06);
   border-radius: 1rem;
   background: #05070f;
   aspect-ratio: 16 / 9;
@@ -108,8 +110,13 @@
   stroke-width: 1.2;
   animation: st-waves 9s linear infinite;
 }
-.st-sea path:nth-child(2) { animation-duration: 13s; animation-direction: reverse; }
-.st-sea path:nth-child(3) { animation-duration: 17s; }
+.st-sea path:nth-child(2) {
+  animation-duration: 13s;
+  animation-direction: reverse;
+}
+.st-sea path:nth-child(3) {
+  animation-duration: 17s;
+}
 .st-rough path {
   stroke: rgba(148, 197, 255, 0.55);
   animation-duration: 3s !important;
@@ -157,48 +164,90 @@
 }
 
 @keyframes st-fade-in {
-  from { opacity: 0; }
+  from {
+    opacity: 0;
+  }
 }
 @keyframes st-fade-out {
-  to { opacity: 0; }
+  to {
+    opacity: 0;
+  }
 }
 @keyframes st-line {
-  from { opacity: 0; transform: translateY(0.6rem); filter: blur(6px); }
+  from {
+    opacity: 0;
+    transform: translateY(0.6rem);
+    filter: blur(6px);
+  }
 }
 @keyframes st-drift {
-  from { transform: scale(1.08) translate(1%, 1%); }
+  from {
+    transform: scale(1.08) translate(1%, 1%);
+  }
 }
 @keyframes st-twinkle {
-  50% { opacity: 0.25; }
+  50% {
+    opacity: 0.25;
+  }
 }
 @keyframes st-shimmer {
-  50% { opacity: 0.2; transform: scaleX(0.4); }
+  50% {
+    opacity: 0.2;
+    transform: scaleX(0.4);
+  }
 }
 @keyframes st-waves {
-  to { transform: translateX(400px); }
+  to {
+    transform: translateX(400px);
+  }
 }
 @keyframes st-rain {
   /* Falls from above the view down to the sea, slanted like the drop itself. */
-  to { transform: translate(-48px, 175px); }
+  to {
+    transform: translate(-48px, 175px);
+  }
 }
 @keyframes st-flash {
-  0%, 90%, 94%, 100% { opacity: 0; }
-  91%, 95% { opacity: 0.55; }
+  0%,
+  90%,
+  94%,
+  100% {
+    opacity: 0;
+  }
+  91%,
+  95% {
+    opacity: 0.55;
+  }
 }
 @keyframes st-sweep {
-  from { transform: rotate(-14deg); }
-  to { transform: rotate(16deg); }
+  from {
+    transform: rotate(-14deg);
+  }
+  to {
+    transform: rotate(16deg);
+  }
 }
 @keyframes st-toss {
-  0%, 100% { transform: rotate(-7deg) translateY(0); }
-  50% { transform: rotate(6deg) translateY(4px); }
+  0%,
+  100% {
+    transform: rotate(-7deg) translateY(0);
+  }
+  50% {
+    transform: rotate(6deg) translateY(4px);
+  }
 }
 @keyframes st-arrive {
-  from { translate: 260px 158px; }
-  to { translate: 115px 142px; }
+  from {
+    translate: 260px 158px;
+  }
+  to {
+    translate: 115px 142px;
+  }
 }
 @keyframes st-rise {
-  from { transform: translateY(20px); }
+  from {
+    transform: translateY(20px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

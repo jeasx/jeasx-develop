@@ -301,13 +301,23 @@ function Picture({ number, sky, stars, moon, sun, storm, beam, ship, harbor, win
       )}
 
       {/* Rock and lighthouse */}
-      <path d="M 300 160 Q 320 132 345 136 Q 375 128 400 150 L 400 170 L 300 170 Z" fill="#0a0f1f" />
+      <path
+        d="M 300 160 Q 320 132 345 136 Q 375 128 400 150 L 400 170 L 300 170 Z"
+        fill="#0a0f1f"
+      />
       <g class="st-tower">
         <path d="M 338 136 L 344 70 L 360 70 L 366 136 Z" fill="#e5e7eb" />
         <path d="M 340.5 112 L 363.5 112 L 364.6 124 L 339.4 124 Z" fill="#b91c1c" />
         <path d="M 342.6 88 L 361.4 88 L 362.4 98 L 341.6 98 Z" fill="#b91c1c" />
         <rect x="341" y="64" width="22" height="6" fill="#111827" />
-        <rect x="345" y="54" width="14" height="10" fill={beam ? "#fde68a" : "#374151"} class={beam ? "st-lamp" : ""} />
+        <rect
+          x="345"
+          y="54"
+          width="14"
+          height="10"
+          fill={beam ? "#fde68a" : "#374151"}
+          class={beam ? "st-lamp" : ""}
+        />
         <path d="M 343 54 L 352 46 L 361 54 Z" fill="#111827" />
         {window && <rect class="st-window" x="349" y="100" width="6" height="8" fill="#fde68a" />}
       </g>
