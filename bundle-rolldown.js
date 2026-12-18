@@ -1,10 +1,10 @@
 import { bundleAsync } from "lightningcss";
-import { watch } from "node:fs";
+import { existsSync, watch } from "node:fs";
 import { glob, readFile, rm } from "node:fs/promises";
 import { basename, dirname, extname, isAbsolute, join, normalize, relative, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { styleText } from "node:util";
-import { build, VERSION } from "rolldown";
+import { rolldown, VERSION } from "rolldown";
 import env from "./env.js";
 
 env();
@@ -76,27 +76,26 @@ async function browserOptions() {
 /** Files each entry point depends on, so only affected entry points are rebuilt while watching. */
 const DEPENDENCIES = new Map();
 
+/** Files read by any build, also by failed ones, so those outside of "src" are watched, too. */
+const WATCH_FILES = new Set();
+
 /** Output files of each entry point, so those not written anymore are deleted while watching. */
 const OUTPUTS = new Map();
 
 /**
- * Handles what Rolldown doesn't: CSS, files with module type "asset", and the dependencies of the
- * entry point for watching. CSS is processed in two phases, as the URLs of emitted files are only
- * known while generating:
+ * Handles what Rolldown doesn't: CSS and files with module type "asset". CSS is processed in two
+ * phases, as the URLs of emitted files are only known while generating:
  *
  * 1. load: Files with module type "asset" are emitted and export their absolute URL
  *    (e.g. "/logo-1x2y3z.svg"), like esbuild's "file" loader with publicPath "/".
  * 2. transform: CSS files are bundled with Lightning CSS (see bundleCss), with placeholders for the
  *    URLs of emitted files. They become JS modules, which export the class names of CSS modules.
- * 3. buildEnd: The modules of the build and the files they read, e.g. CSS files imported by
- *    "@import", which aren't modules, are recorded as dependencies of the entry point.
- * 4. augmentChunkHash and generateBundle: The CSS of the modules of a chunk, with the final URLs,
+ * 3. augmentChunkHash and generateBundle: The CSS of the modules of a chunk, with the final URLs,
  *    is written next to it. CSS entry points don't leave an empty JS chunk behind.
- * @param {string} entry
  * @param {Record<string, import("rolldown").ModuleType>} moduleTypes
  * @returns {import("rolldown").Plugin}
  */
-function cssAndAssetsPlugin(entry, moduleTypes) {
+function cssAndAssetsPlugin(moduleTypes) {
   /** @type {Map<string, BundledCss>} */
   const cssByModule = new Map();
   // Returns the CSS of the modules of a chunk, with the final URLs of emitted files. The external
@@ -135,17 +134,6 @@ function cssAndAssetsPlugin(entry, moduleTypes) {
         };
       },
     },
-    buildEnd(error) {
-      // Unknown after an error, so the entry point is rebuilt on every change until it's fixed.
-      if (error) {
-        DEPENDENCIES.delete(entry);
-      } else {
-        // Normalized like the changed files reported by "fs.watch", e.g. "\\" as separator on Windows.
-        const ids = [...this.getModuleIds()];
-        const files = ids.flatMap((id) => [id, ...(cssByModule.get(id)?.watchedFiles ?? [])]);
-        DEPENDENCIES.set(entry, new Set(files.map(normalize)));
-      }
-    },
     // Changed CSS must change the hash of the chunk, as the CSS file takes its name.
     augmentChunkHash(chunk) {
       return chunkCss(this, chunk);
@@ -169,7 +157,6 @@ function cssAndAssetsPlugin(entry, moduleTypes) {
  * @property {Map<string, { ref: string, suffix: string }>} assetUrls Placeholder → reference
  *   of the emitted file and the rest of its URL, e.g. "?v=2#iefix".
  * @property {string[]} externalImports Rules like '@import "https://…";' for external URLs.
- * @property {string[]} watchedFiles Files read besides the module, e.g. by "@import".
  * @property {import("lightningcss").CSSModuleExports | void} exports Class names of CSS modules.
  */
 
@@ -185,7 +172,6 @@ const EXTERNAL_URL = /^([a-z][\w+.-]*:|\/|#)/i;
  * @returns {Promise<BundledCss>}
  */
 async function bundleCss(context, code, id) {
-  const watchedFiles = [];
   const result = await bundleAsync({
     filename: id,
     minify: !NODE_ENV_IS_DEVELOPMENT,
@@ -199,7 +185,8 @@ async function bundleCss(context, code, id) {
         if (file === id) {
           return code;
         }
-        watchedFiles.push(file);
+        // Not a module, so Rolldown doesn't know that the build depends on it.
+        context.addWatchFile(file);
         return readFile(file, "utf8");
       },
       // Rolldown also resolves packages, e.g. @import "prismjs/themes/prism.css".
@@ -224,11 +211,11 @@ async function bundleCss(context, code, id) {
       // Relative to the CSS file containing the url(), which may be imported by "@import".
       const [, path, suffix] = url.match(/^([^?#]*)(.*)$/);
       const file = join(dirname(loc.filePath), path);
-      watchedFiles.push(file);
+      context.addWatchFile(file);
       assetUrls.set(placeholder, { ref: await emitAsset(context, file), suffix });
     }
   }
-  return { css, assetUrls, externalImports, watchedFiles, exports: result.exports };
+  return { css, assetUrls, externalImports, exports: result.exports };
 }
 
 /**
@@ -295,7 +282,7 @@ async function entryBuilds(getOptions) {
       ...options,
       input: { [outputPath(entry).replace(/\.[^./]+$/, "")]: entry },
       // Last, so CSS is bundled after other plugins transformed it (e.g. Vue's scoped CSS).
-      plugins: [...plugins, cssAndAssetsPlugin(entry, options.moduleTypes ?? {})],
+      plugins: [...plugins, cssAndAssetsPlugin(options.moduleTypes ?? {})],
       output: {
         // Like esbuild's assetNames "[dir]/[name]-[hash]". Assets without a file go to the root.
         assetFileNames: ({ originalFileNames: [file] }) =>
@@ -324,6 +311,31 @@ function readTargets() {
 }
 
 /**
+ * Builds an entry point. In development, the files it depends on are recorded: its modules, and the
+ * files added by plugins with "addWatchFile", e.g. CSS files imported by "@import".
+ * @param {EntryBuild} build
+ */
+async function buildEntry({ entry, options: { output, ...options } }) {
+  // Unknown after an error, so the entry point is rebuilt on every change until it's fixed.
+  DEPENDENCIES.delete(entry);
+  const build = await rolldown(options);
+  try {
+    const result = await build.write(output);
+    if (NODE_ENV_IS_DEVELOPMENT) {
+      // Normalized like the changed files reported by "fs.watch", e.g. "\\" as separator on Windows.
+      DEPENDENCIES.set(entry, new Set((await build.watchFiles).map(normalize)));
+    }
+    return result;
+  } finally {
+    if (NODE_ENV_IS_DEVELOPMENT) {
+      // Also available after an error, e.g. to notice when a broken file outside of "src" is fixed.
+      (await build.watchFiles).forEach((file) => WATCH_FILES.add(normalize(file)));
+    }
+    await build.close();
+  }
+}
+
+/**
  * Runs the builds concurrently and logs the result. A failed production build exits the process.
  * @param {EntryBuild[]} builds
  */
@@ -332,7 +344,7 @@ async function bundle(builds) {
     return;
   }
   const start = performance.now();
-  const results = await Promise.allSettled(builds.map(({ options }) => build(options)));
+  const results = await Promise.allSettled(builds.map(buildEntry));
   if (NODE_ENV_IS_DEVELOPMENT) {
     const outputs = new Map();
     results.forEach((result, i) => {
@@ -411,7 +423,8 @@ function listOutputs(results) {
  * Rebuilds only the entry points depending on changed files, and those with unknown dependencies:
  * new ones and those which failed. Files were added or deleted on "rename", so the entry points
  * are read again then. A single save often fires several events, so they are debounced, and
- * rebuilds never run concurrently.
+ * rebuilds never run concurrently. Besides "src", the folders of files outside of it are watched,
+ * e.g. of shared modules or "tsconfig.json".
  * @param {EntryBuild[][]} targets
  */
 function watchAndRebuild(targets) {
@@ -437,13 +450,45 @@ function watchAndRebuild(targets) {
     for (const builds of targets) {
       await bundle(builds.filter(affected));
     }
+    watchOutsideFolders();
   };
-  watch("src", { recursive: true }, (event, filename) => {
-    changed.add(join(CWD, "src", filename ?? ""));
+  const onChange = (event, file) => {
+    changed.add(file);
     renamed ||= event === "rename";
     clearTimeout(timer);
     timer = setTimeout(() => (queue = queue.then(rebuild).catch(console.error)), 50);
-  });
+  };
+  const src = join(CWD, "src");
+  const folders = new Set();
+  // Folders are watched instead of files, as many editors replace files when saving them.
+  const watchOutsideFolders = () => {
+    for (const file of WATCH_FILES) {
+      const folder = dirname(file);
+      if (
+        folders.has(folder) ||
+        `${folder}${sep}`.startsWith(`${src}${sep}`) ||
+        folder.split(sep).includes("node_modules") ||
+        !existsSync(folder)
+      ) {
+        continue;
+      }
+      folders.add(folder);
+      const watcher = watch(folder, (event, filename) => {
+        const changedFile = join(folder, filename ?? "");
+        // Ignore unrelated files in the project folder, e.g. "dist" or files written by the app.
+        if (folder !== CWD || WATCH_FILES.has(changedFile)) {
+          onChange(event, changedFile);
+        }
+      });
+      // E.g. the folder was deleted. It's watched again after the next build which reads its files.
+      watcher.on("error", () => {
+        watcher.close();
+        folders.delete(folder);
+      });
+    }
+  };
+  watch(src, { recursive: true }, (event, filename) => onChange(event, join(src, filename ?? "")));
+  watchOutsideFolders();
 }
 
 console.info(styleText("cyan", `Bundling with Rolldown v${VERSION}`));
