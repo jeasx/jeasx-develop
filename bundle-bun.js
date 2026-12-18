@@ -184,20 +184,20 @@ function listOutputs(outputs) {
 /**
  * Bun.build has no watch mode, so rebuild the targets which read a changed file, and those with
  * unknown inputs. Files were added or deleted on "rename", e.g. new entry points, so all targets are
- * built then. A single save often fires several events, so they are debounced, and rebuilds never
- * run concurrently.
+ * built then, and also if the changed file is unknown. A single save often fires several events, so
+ * they are debounced, and rebuilds never run concurrently.
  */
 function watchAndRebuild() {
   let changed = new Set();
-  let renamed = false;
+  let changedAll = false;
   let timer;
   let queue = Promise.resolve();
 
   const rebuild = async () => {
     const files = changed;
-    const buildAll = renamed;
+    const buildAll = changedAll;
     changed = new Set();
-    renamed = false;
+    changedAll = false;
     for (const target of TARGETS) {
       if (buildAll || !target.inputs?.isDisjointFrom(files)) {
         await build(target);
@@ -206,10 +206,12 @@ function watchAndRebuild() {
     watchOutsideFolders();
   };
 
-  const onChange = (event, file) => {
+  // The filename is null if the platform can't tell which file in the folder changed.
+  const onChange = (event, folder, filename) => {
+    const file = join(folder, filename ?? "");
     console.info(`Changed: ${file}`);
     changed.add(file);
-    renamed ||= event === "rename";
+    changedAll ||= event === "rename" || filename == null;
     clearTimeout(timer);
     timer = setTimeout(() => (queue = queue.then(rebuild).catch(console.error)), 50);
   };
@@ -231,10 +233,9 @@ function watchAndRebuild() {
       }
       watchedFolders.add(folder);
       const watcher = watch(folder, (event, filename) => {
-        const changedFile = join(folder, filename ?? "");
         // Ignore unrelated files, e.g. "dist" in the project folder.
-        if (outsideFiles.has(changedFile)) {
-          onChange(event, changedFile);
+        if (filename == null || outsideFiles.has(join(folder, filename))) {
+          onChange(event, folder, filename);
         }
       });
       // E.g. the folder was deleted. It's watched again after the next build which reads its files.
@@ -245,9 +246,7 @@ function watchAndRebuild() {
     }
   };
 
-  watch("src", { recursive: true }, (event, filename) =>
-    onChange(event, join("src", filename ?? "")),
-  );
+  watch("src", { recursive: true }, (event, filename) => onChange(event, "src", filename));
   watchOutsideFolders();
 }
 
