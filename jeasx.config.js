@@ -33,8 +33,6 @@ export default {
   /** @type {() => Promise<import("bun").BuildConfig>} */
   BUN_SERVER_OPTIONS: async () => ({
     define: {
-      // Read at runtime, e.g. for "staging". Otherwise, Bun replaces it with "production" in builds.
-      "process.env.NODE_ENV": "process.env.NODE_ENV",
       "process.env.FILE_MAP_PATH": JSON.stringify(FILE_MAP_PATH),
     },
     sourcemap: NODE_ENV_IS_DEVELOPMENT ? "inline" : "none",
