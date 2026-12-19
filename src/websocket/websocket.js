@@ -151,7 +151,7 @@ export function accept({ request, reply }, { onMessage, onClose, maxPayload = 40
 
   socket.on("data", (/** @type {Buffer} */ chunk) => {
     buffer = buffer.length ? Buffer.concat([buffer, chunk]) : chunk;
-    while (open && readFrame()) {}
+    while (open && readFrame()) { /* empty */ }
   });
   const cleanUp = () => {
     if (open) {

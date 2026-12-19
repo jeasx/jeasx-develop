@@ -55,7 +55,7 @@ function revision(src) {
       try {
         const file = readFileSync(join(process.cwd(), "public", src));
         hash = createHash("sha256").update(file).digest("base64url").slice(0, 8);
-      } catch {}
+      } catch { /* empty */ }
     }
     revisions.set(src, hash);
   }

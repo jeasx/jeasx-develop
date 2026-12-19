@@ -14,7 +14,7 @@ let frames = 0;
 let since = 0;
 try {
   best = Number(localStorage.getItem("sky-fortress-best")) || 0;
-} catch {}
+} catch { /* empty */ }
 
 const game = document.getElementById("game");
 const screen = document.getElementById("screen");
@@ -56,7 +56,7 @@ async function frame(now) {
     best = Math.floor(state.score);
     try {
       localStorage.setItem("sky-fortress-best", String(best));
-    } catch {}
+    } catch { /* empty */ }
   }
   // Wait for each render, so slow devices drop frames instead of piling them up.
   await render();

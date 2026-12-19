@@ -16,7 +16,7 @@ let frames = 0;
 let since = 0;
 try {
   best = Number(localStorage.getItem("air-mail-best")) || 0;
-} catch {}
+} catch { /* empty */ }
 
 const game = document.getElementById("game");
 const sky = document.getElementById("sky");
@@ -232,7 +232,7 @@ async function frame(now) {
     best = state.score;
     try {
       localStorage.setItem("air-mail-best", String(best));
-    } catch {}
+    } catch { /* empty */ }
   }
   stream();
   // Wait for each render, so slow devices drop frames instead of piling them up.
