@@ -22,3 +22,7 @@ pnpm-debug.log*
 
 # Vercel-specific files
 .vercel
+
+# Exclude lock files
+bun.lock
+package-lock.json
