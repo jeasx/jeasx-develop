@@ -58,7 +58,7 @@
         stroke-dashoffset={segment.offset}
       />
     {/each}
-    <text x="90" y="86" class:over={left < 0}>{euro(shown.current)}</text>
+    <text x="90" y="86" class={{over: left < 0}}>{euro(shown.current)}</text>
     <text x="90" y="108" class="label">{left < 0 ? "over budget" : "left"}</text>
   </svg>
 

@@ -30,7 +30,7 @@
     {#each [1, 2, 3, 4, 5] as stars}
       <button
         type="button"
-        class:on={stars <= (hover || mine)}
+        class={{on: stars <= (hover || mine)}}
         aria-pressed={stars === mine}
         aria-label="{stars} stars"
         onpointerenter={() => (hover = stars)}

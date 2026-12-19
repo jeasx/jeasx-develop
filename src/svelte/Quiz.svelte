@@ -36,7 +36,7 @@
 <div class="quiz">
   <div class="progress" aria-hidden="true">
     {#each questions as _, i}
-      <span class:done={i < index} class:current={i === index}></span>
+      <span class={{done: i < index, current: i === index}}></span>
     {/each}
   </div>
 
@@ -62,8 +62,10 @@
               type="button"
               onclick={() => pick(option)}
               disabled={picked !== null}
-              class:right={picked !== null && option === question.answer}
-              class:wrong={picked === option && option !== question.answer}
+              class={{
+                wrong: picked === option && option !== question.answer, 
+                right: picked !== null && option === question.answer
+              }}
             >
               {option}
             </button>
