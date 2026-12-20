@@ -32,7 +32,9 @@ export default function ({ request, reply }) {
         if (Array.isArray(items)) {
           state.items = toItems(items.filter((item) => item && typeof item === "object"));
         }
-      } catch { /* empty */ }
+      } catch {
+        /* empty */
+      }
     }
     const next = checkout(state, body);
     writeListCookie(reply, "cart", next.items, PATH);

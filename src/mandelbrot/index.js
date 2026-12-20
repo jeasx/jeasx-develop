@@ -17,7 +17,9 @@ const PREVIEW = 8;
 function saveScroll() {
   try {
     sessionStorage.setItem("mandelbrot-scroll", String(scrollY));
-  } catch { /* empty */ }
+  } catch {
+    /* empty */
+  }
 }
 
 // The links to places and "Zoom out" keep the scroll position, too.

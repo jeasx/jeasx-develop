@@ -11,7 +11,9 @@ let due = 0;
 let best = 0;
 try {
   best = Number(localStorage.getItem("maze-chase-best")) || 0;
-} catch { /* empty */ }
+} catch {
+  /* empty */
+}
 
 const game = document.getElementById("game");
 const screen = document.getElementById("screen");
@@ -33,7 +35,9 @@ async function tick() {
     best = state.score;
     try {
       localStorage.setItem("maze-chase-best", String(best));
-    } catch { /* empty */ }
+    } catch {
+      /* empty */
+    }
   }
   await render(previous);
   // Schedule against the steady clock, so each step takes exactly as long as the
