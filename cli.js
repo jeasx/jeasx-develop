@@ -65,7 +65,10 @@ async function bundle() {
  */
 function spawnBunBundler() {
   const script = fileURLToPath(import.meta.resolve("./bundle-bun.js"));
-  const child = spawn(findBun(), [script], { stdio: ["inherit", "inherit", "inherit", "ipc"] });
+  // Only env.js loads .env files, as Bun would use other rules, e.g. ".env.development" for builds.
+  const child = spawn(findBun(), ["--no-env-file", script], {
+    stdio: ["inherit", "inherit", "inherit", "ipc"],
+  });
 
   return new Promise((resolve) => {
     let isWatching = false;
