@@ -17,7 +17,6 @@
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "alpinejs": "3.17.6",
-    "bun": "1.5.0",
     "cap-widget": "0.1.69",
     "capjs-core": "0.1.26",
     "cheerio": "1.2.0",
@@ -35,12 +34,11 @@
     "react-dom": "19.3.1",
     "rehype-prism-plus": "2.0.2",
     "sharp": "0.35.6",
-    "svelte": "5.62.0",
+    "svelte": "5.63.0",
     "unplugin-vue": "8.0.1",
     "vue": "3.5.48"
   },
   "allowScripts": {
-    "bun": true,
     "esbuild": true,
     "fsevents": true,
     "sharp": true
