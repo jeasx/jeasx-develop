@@ -50,7 +50,8 @@
           { "path": "/kanban", "title": "Kanban board" },
           { "path": "/cinema", "title": "Cinema seats" },
           { "path": "/cart", "title": "Shopping cart" },
-          { "path": "/spreadsheet", "title": "Spreadsheet" }
+          { "path": "/spreadsheet", "title": "Spreadsheet" },
+          { "path": "/pace", "title": "Pace calculator" }
         ]
       },
       {
