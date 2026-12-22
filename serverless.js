@@ -5,7 +5,6 @@ import { stat } from "node:fs/promises";
 import { join } from "node:path";
 import { Readable } from "node:stream";
 import { pathToFileURL } from "node:url";
-import { types } from "node:util";
 import env from "./env.js";
 
 env();
@@ -327,6 +326,8 @@ function* generateRoutes(path) {
   }
 }
 
+// Start of the query string or fragment.
+const QUERY_OR_FRAGMENT = /[?#]/;
 // Scheme and host of urls in absolute form ("http://host").
 const ABSOLUTE_FORM = /^[a-z][a-z\d+.-]*:\/\/[^/]*/i;
 // Repeated slashes or backslashes.
@@ -335,13 +336,15 @@ const SLASHES = /[\\/]{2,}|\\/;
 const DOT_SEGMENT = /(^|\/)\.\.?(\/|$)/;
 
 /**
- * Extracts the path from a request url (dropping the query string) and decodes it.
+ * Extracts the path from a request url (dropping the query string and a fragment,
+ * which browsers never send, but other clients may) and decodes it.
  * Backslashes become slashes (as in browsers) and repeated slashes are collapsed,
  * so a path like "//evil.com" can't be mistaken for another host, e.g. in a <base> tag.
  * Returns undefined for null bytes and "." or ".." segments, as browsers never send
  * them: ".." could escape the project directory, and "." would be resolved by the
  * file system in development, but not in production. Malformed encodings never get
- * here, as Fastify rejects them with status 400 before any hook runs.
+ * here, as Fastify rejects them with status 400 before any hook runs. Fastify only
+ * checks the path up to "?" or "#", so it must be cut at the same place.
  * Urls in absolute form ("http://host/path"), which servers must accept (RFC 9112),
  * are reduced to their path; all other paths must start with a slash (e.g. not "*").
  *
@@ -351,7 +354,7 @@ const DOT_SEGMENT = /(^|\/)\.\.?(\/|$)/;
 function decodePath(url) {
   // Each step only runs if needed, as most paths start with a slash,
   // contain no encoded characters and no repeated slashes.
-  const index = url.indexOf("?");
+  const index = url.search(QUERY_OR_FRAGMENT);
   let path = index === -1 ? url : url.slice(0, index);
   if (!path.startsWith("/")) {
     path = path.replace(ABSOLUTE_FORM, "") || "/";
@@ -374,26 +377,11 @@ function decodePath(url) {
  * @param {unknown} response
  */
 async function renderResponse(context, response) {
-  const payload = toLocalBytes(
-    isJsxNode(response) ? jsxToStream.call(context, response) : response,
-  );
+  const payload = isJsxNode(response) ? jsxToStream.call(context, response) : response;
   // Post-process the payload with an optional response handler
   const responseHandler = context["responseHandler"];
   return typeof responseHandler === "function"
-    ? toLocalBytes(await responseHandler.call(context, payload))
-    : payload;
-}
-
-/**
- * Bytes from another realm (e.g. a node:vm context) fail instanceof Uint8Array,
- * in Jeasx, in response handlers and in Fastify, which would send them as JSON.
- * A Buffer on the same memory makes them bytes of this realm, so they are sent
- * as bytes, like jsx-async-runtime renders them as text.
- * @param {unknown} payload
- */
-function toLocalBytes(payload) {
-  return types.isUint8Array(payload) && !(payload instanceof Uint8Array)
-    ? Buffer.from(payload.buffer, payload.byteOffset, payload.byteLength)
+    ? await responseHandler.call(context, payload)
     : payload;
 }
 
