@@ -42,51 +42,38 @@ const FASTIFY_SEND_OPTIONS = {
   root: CWD,
 };
 
-// Enhance Fastify server from userland
-/** @typedef {import("fastify").FastifyInstance} FastifyInstance */
-/** @type {(fastify: FastifyInstance) => FastifyInstance | Promise<FastifyInstance>} */
-const FASTIFY_SERVER = CONFIG.FASTIFY_SERVER ?? ((fastify) => fastify);
+/** @type {import("fastify").FastifyServerOptions | undefined} */
+const FASTIFY_SERVER_OPTIONS = await CONFIG.FASTIFY_SERVER_OPTIONS?.();
 
-// Create and export a Fastify instance.
-// A Fastify instance is thenable: awaiting it loads the plugins registered so far
-// and resolves to the instance itself, so further plugins and routes can still be added.
-export default await FASTIFY_SERVER(
-  fastify(
-    /** @type {import("fastify").FastifyServerOptions} */ (await CONFIG.FASTIFY_SERVER_OPTIONS?.()),
-  )
-    .decorateRequest("route", "")
-    .decorateRequest("path", "")
-    .decorateReply("file", undefined)
-    .addHook("onRequest", async (request, reply) => {
-      const path = decodePath(request.url);
-      if (path === undefined) {
-        reply.code(400).send();
-        return reply;
-      }
-      request.path = path;
-    })
-    .addHook("onSend", markSendCalled)
-    .addHook("onError", markSendCalled)
-    .all("*", async (request, reply) => {
-      // Close the file stream once the response is finished or aborted,
-      // otherwise its file handle leaks if nobody reads it. Waiting for the
-      // response also covers routes which send the stream via reply.send().
-      reply.raw.once("close", () => reply.file?.stream.destroy());
-
-      const payload = await handler(request, reply);
-      if (
-        reply.getHeader("content-type") === undefined &&
-        (typeof payload === "string" ||
-          payload instanceof ReadableStream ||
-          payload instanceof Uint8Array ||
-          // Static files bring their own content type (or none, e.g. for 304).
-          (payload instanceof Readable && payload !== reply.file?.stream))
-      ) {
-        reply.type("text/html; charset=utf-8");
-      }
-      return payload;
-    }),
-);
+// Create a Fastify instance. It's exported at the end of this file.
+const server = fastify(FASTIFY_SERVER_OPTIONS)
+  .decorateRequest("route", "")
+  .decorateRequest("path", "")
+  .decorateReply("file", undefined)
+  .addHook("onRequest", async (request, reply) => {
+    const path = decodePath(request.url);
+    if (path === undefined) {
+      reply.code(400).send();
+      return reply;
+    }
+    request.path = path;
+  })
+  .addHook("onSend", markSendCalled)
+  .addHook("onError", markSendCalled)
+  .all("*", async (request, reply) => {
+    const payload = await handler(request, reply);
+    if (
+      reply.getHeader("content-type") === undefined &&
+      (typeof payload === "string" ||
+        payload instanceof ReadableStream ||
+        payload instanceof Uint8Array ||
+        // Static files bring their own content type (or none, e.g. for 304).
+        (payload instanceof Readable && payload !== reply.file?.stream))
+    ) {
+      reply.type("text/html; charset=utf-8");
+    }
+    return payload;
+  });
 
 // Marks replies once reply.send() was called.
 const SEND_CALLED = Symbol("send-called");
@@ -127,7 +114,9 @@ async function handler(request, reply) {
   const props = { request, reply };
 
   // Check for static file and store result for later processing.
-  reply.file = await tryFile(request);
+  const file = await tryFile(request);
+  reply.file = file;
+  closeFileWithResponse(reply, file);
 
   // Execute route handlers for current request
   for (const route of generateRoutes(request.path)) {
@@ -151,40 +140,29 @@ async function handler(request, reply) {
     }
 
     // Module was not loaded yet?
-    try {
-      if (typeof module === "string") {
-        // Production: Load and cache module only via pre-calculated path.
-        // This avoids potential path traversal vulnerabilities caused
-        // by unexpected `route` values.
-        module = MODULE_BY_ROUTE[route] = await import(pathToFileURL(join(CWD, module)).href);
-      } else if (module === undefined && NODE_ENV_IS_DEVELOPMENT) {
-        // Only map module paths depending on `route` during development.
-        const modulePath = join(CWD, "dist", `${route}.js`);
-        if (typeof require === "function" && require.cache[modulePath]) {
-          // Bun: Remove module from cache before importing
-          // as query parameter for import is ignored.
-          delete require.cache[modulePath];
-        }
-        // Use timestamp as query parameter to update modules.
-        const mtime = (await stat(modulePath)).mtime.getTime();
-        // Dynamic imports are restricted to development environments;
-        // therefore, production-level path validation is not required here.
-        module = await import(`${pathToFileURL(modulePath).href}?${mtime}`);
+    // Errors of import() are never ignored, whatever their code is: a guard which
+    // fails to load (e.g. as it can't read a file) must not be skipped.
+    if (typeof module === "string") {
+      // Production: Load and cache module only via pre-calculated path.
+      // This avoids potential path traversal vulnerabilities caused
+      // by unexpected `route` values.
+      module = MODULE_BY_ROUTE[route] = await import(pathToFileURL(join(CWD, module)).href);
+    } else if (module === undefined && NODE_ENV_IS_DEVELOPMENT) {
+      // Only map module paths depending on `route` during development.
+      const modulePath = join(CWD, "dist", `${route}.js`);
+      const mtime = await getModifiedTime(modulePath);
+      if (mtime === undefined) {
+        continue;
       }
-    } catch (e) {
-      // Only stat() reports a missing route module (development).
-      // A path too long for the file system can't name a module either.
-      // ERR_MODULE_NOT_FOUND isn't ignored, as it is also thrown
-      // for missing imports of an existing module.
-      switch (/** @type {any} */ (e)?.code) {
-        case "ENOENT":
-        case "ENOTDIR":
-        case "ENAMETOOLONG":
-          continue;
-        default:
-          // Module exists, but fails to load.
-          throw e;
+      if (typeof require === "function" && require.cache[modulePath]) {
+        // Bun: Remove module from cache before importing
+        // as query parameter for import is ignored.
+        delete require.cache[modulePath];
       }
+      // Use timestamp as query parameter to update modules.
+      // Dynamic imports are restricted to development environments;
+      // therefore, production-level path validation is not required here.
+      module = await import(`${pathToFileURL(modulePath).href}?${mtime}`);
     }
 
     // Store current route in request.
@@ -251,6 +229,50 @@ async function handler(request, reply) {
 }
 
 /**
+ * Closes the stream of a static file once the response is finished or aborted,
+ * otherwise its file handle leaks if nobody reads it. Waiting for the response
+ * also covers routes which send the stream via reply.send().
+ * @param {import("fastify").FastifyReply} reply
+ * @param {import("@fastify/send").BaseSendResult | undefined} file
+ */
+function closeFileWithResponse(reply, file) {
+  const close = () => {
+    // Guards may drop or replace reply.file, so the original file is closed, too.
+    file?.stream.destroy();
+    reply.file?.stream.destroy();
+  };
+  // The client may be gone already, e.g. while an async hook was running or the file
+  // was looked up. "close" isn't emitted again then. Only the stream tells for HTTP/2.
+  const { destroyed } = /** @type {any} */ (reply.raw).stream ?? reply.raw;
+  if (destroyed) {
+    close();
+  } else {
+    reply.raw.once("close", close);
+  }
+}
+
+/**
+ * Returns the modification time of a route module or undefined if it doesn't exist.
+ * @param {string} modulePath
+ * @returns {Promise<number | undefined>}
+ */
+async function getModifiedTime(modulePath) {
+  try {
+    return (await stat(modulePath)).mtime.getTime();
+  } catch (e) {
+    switch (/** @type {any} */ (e)?.code) {
+      case "ENOENT":
+      case "ENOTDIR":
+      // A path too long for the file system can't name a module either.
+      case "ENAMETOOLONG":
+        return undefined;
+      default:
+        throw e;
+    }
+  }
+}
+
+/**
  * Checks for an object literal (or an object without prototype),
  * so arrays, maps or class instances aren't mistaken for props.
  * @param {unknown} value
@@ -267,6 +289,12 @@ function isPlainObject(value) {
 // Names of special routes which must not be requested as "/a/b/[c]".
 const SPECIAL_SEGMENTS = new Set(["index", "...guard", "...path"]);
 
+// Number of folders above the most deeply nested route, including the root,
+// e.g. 3 for "/a/b/[c]". Unknown in development, as routes may be added.
+const MAX_FOLDERS = NODE_ENV_IS_DEVELOPMENT
+  ? Infinity
+  : Math.max(1, ...Object.keys(MODULE_BY_ROUTE).map((route) => route.split("/").length - 1));
+
 /**
  * Generates all possible routes based on the given input path.
  *
@@ -280,11 +308,15 @@ const SPECIAL_SEGMENTS = new Set(["index", "...guard", "...path"]);
  *  "/a/b/c/[404]","/a/b/[404]","/a/[404]","/[404]"
  * ]
  *
+ * In production, guards, paths and 404s are only generated for folders which may
+ * contain routes. Otherwise a long path like "/a/a/a/..." would take quadratic
+ * time and block the server.
+ *
  * @param {string} path
  * @returns {Generator<string | typeof STATIC_FILE_ROUTE>}
  */
 function* generateRoutes(path) {
-  // Transform given path into array of all its segments.
+  // Transform given path into array of all its segments (up to MAX_FOLDERS).
   // "/a/b/c" => ["", "/a", "/a/b", "/a/b/c"]
   const segments = [""];
   let edgeSegment = "";
@@ -292,7 +324,9 @@ function* generateRoutes(path) {
     // Ignore redundant slashes.
     if (segment !== "") {
       edgeSegment += `/${segment}`;
-      segments.push(edgeSegment);
+      if (segments.length < MAX_FOLDERS) {
+        segments.push(edgeSegment);
+      }
     }
   }
 
@@ -326,14 +360,20 @@ function* generateRoutes(path) {
   }
 }
 
-// Start of the query string or fragment.
-const QUERY_OR_FRAGMENT = /[?#]/;
 // Scheme and host of urls in absolute form ("http://host").
 const ABSOLUTE_FORM = /^[a-z][a-z\d+.-]*:\/\/[^/]*/i;
 // Repeated slashes or backslashes.
 const SLASHES = /[\\/]{2,}|\\/;
 // "." or ".." as a path segment.
 const DOT_SEGMENT = /(^|\/)\.\.?(\/|$)/;
+
+// End of the path in a url: start of the query string or fragment.
+// Fastify can be configured to start the query string at ";", too.
+const PATH_END =
+  (FASTIFY_SERVER_OPTIONS?.routerOptions?.useSemicolonDelimiter ??
+  FASTIFY_SERVER_OPTIONS?.useSemicolonDelimiter)
+    ? /[?#;]/
+    : /[?#]/;
 
 /**
  * Extracts the path from a request url (dropping the query string and a fragment,
@@ -344,7 +384,7 @@ const DOT_SEGMENT = /(^|\/)\.\.?(\/|$)/;
  * them: ".." could escape the project directory, and "." would be resolved by the
  * file system in development, but not in production. Malformed encodings never get
  * here, as Fastify rejects them with status 400 before any hook runs. Fastify only
- * checks the path up to "?" or "#", so it must be cut at the same place.
+ * checks the path up to PATH_END, so it must be cut at the same place.
  * Urls in absolute form ("http://host/path"), which servers must accept (RFC 9112),
  * are reduced to their path; all other paths must start with a slash (e.g. not "*").
  *
@@ -354,7 +394,7 @@ const DOT_SEGMENT = /(^|\/)\.\.?(\/|$)/;
 function decodePath(url) {
   // Each step only runs if needed, as most paths start with a slash,
   // contain no encoded characters and no repeated slashes.
-  const index = url.search(QUERY_OR_FRAGMENT);
+  const index = url.search(PATH_END);
   let path = index === -1 ? url : url.slice(0, index);
   if (!path.startsWith("/")) {
     path = path.replace(ABSOLUTE_FORM, "") || "/";
@@ -459,3 +499,14 @@ async function sendFile(request, path) {
   }
   return result;
 }
+
+// Enhance Fastify server from userland
+/** @typedef {import("fastify").FastifyInstance} FastifyInstance */
+/** @type {(fastify: FastifyInstance) => FastifyInstance | Promise<FastifyInstance>} */
+const FASTIFY_SERVER = CONFIG.FASTIFY_SERVER ?? ((fastify) => fastify);
+
+// Must stay at the end: FASTIFY_SERVER may already send requests, e.g. with inject(),
+// which need all constants above.
+// A Fastify instance is thenable: awaiting it loads the plugins registered so far
+// and resolves to the instance itself, so further plugins and routes can still be added.
+export default await FASTIFY_SERVER(server);
