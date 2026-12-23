@@ -9,24 +9,38 @@
  */
 export default function endGracefully(stream, fallback) {
   const reader = stream.getReader();
+  // Once the client is gone, the controller is closed: using it again would throw.
+  let cancelled = false;
   return new ReadableStream({
     async pull(controller) {
       try {
         const { done, value } = await reader.read();
+        if (cancelled) {
+          return;
+        }
         if (done) {
           controller.close();
         } else {
           controller.enqueue(value);
         }
       } catch (error) {
+        if (cancelled) {
+          return;
+        }
         try {
-          controller.enqueue(await fallback(error));
+          const markup = await fallback(error);
+          if (!cancelled) {
+            controller.enqueue(markup);
+          }
         } finally {
-          controller.close();
+          if (!cancelled) {
+            controller.close();
+          }
         }
       }
     },
     cancel(reason) {
+      cancelled = true;
       return reader.cancel(reason);
     },
   });
