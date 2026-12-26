@@ -16,7 +16,7 @@ export default {
     sourcemap: NODE_ENV_IS_DEVELOPMENT && "inline",
     loader: { ".svg": "file" },
     plugins: [
-      (await import("unplugin-vue")).default.esbuild({ ssr: true, sourceMap: false }),
+      (await import("unplugin-vue/esbuild")).default({ ssr: true, sourceMap: false }),
       (await import("esbuild-svelte")).default({
         compilerOptions: { generate: "server", css: "external" },
       }),
@@ -37,7 +37,7 @@ export default {
     },
     sourcemap: NODE_ENV_IS_DEVELOPMENT ? "inline" : "none",
     plugins: [
-      (await import("unplugin-vue")).default.bun({ ssr: true, sourceMap: false }),
+      (await import("unplugin-vue/bun")).default({ ssr: true, sourceMap: false }),
       (await import("esbuild-svelte")).default({
         compilerOptions: { generate: "server", css: "external" },
       }),
@@ -62,7 +62,7 @@ export default {
     loader: { ".svg": "file" },
     plugins: [
       (await import("./jeasx.plugins.js")).buildFileMap(FILE_MAP_PATH),
-      (await import("unplugin-vue")).default.esbuild({ sourceMap: false }),
+      (await import("unplugin-vue/esbuild")).default({ sourceMap: false }),
       (await import("esbuild-svelte")).default({
         compilerOptions: { generate: "client", css: "external" },
       }),
@@ -81,7 +81,7 @@ export default {
     },
     plugins: [
       (await import("./jeasx.plugins.js")).buildFileMap(FILE_MAP_PATH),
-      (await import("unplugin-vue")).default.bun({ sourceMap: false }),
+      (await import("unplugin-vue/bun")).default({ sourceMap: false }),
       (await import("esbuild-svelte")).default({
         compilerOptions: { generate: "client", css: "external" },
       }),
