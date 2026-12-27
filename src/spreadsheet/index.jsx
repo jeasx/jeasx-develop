@@ -26,12 +26,18 @@ form.addEventListener("input", async () => {
 });
 
 // After editing a cell: save the sheet in the background, so it survives a reload.
-form.addEventListener("change", () => {
-  fetch("/spreadsheet", {
-    method: "POST",
-    headers: { accept: "application/json" },
-    body: new URLSearchParams(/** @type {any} */ (new FormData(form))),
-  });
+form.addEventListener("change", async () => {
+  const unsaved = /** @type {HTMLElement} */ (form.querySelector(".unsaved"));
+  try {
+    const response = await fetch("/spreadsheet", {
+      method: "POST",
+      headers: { accept: "application/json" },
+      body: new URLSearchParams(/** @type {any} */ (new FormData(form))),
+    });
+    unsaved.hidden = response.ok;
+  } catch {
+    unsaved.hidden = false; // E.g. the network is down.
+  }
 });
 
 // Moving between cells like in a spreadsheet: Enter confirms a cell and moves down,

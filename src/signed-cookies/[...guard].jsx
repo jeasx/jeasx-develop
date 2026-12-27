@@ -12,6 +12,9 @@ export default function ({ request, reply }) {
     return;
   }
 
+  // The pages contain the token and the notes of a visitor, so caches must not keep them.
+  reply.header("cache-control", "private, no-store");
+
   const { token, rejection } = csrf({ request, reply }, "/signed-cookies");
   if (rejection) {
     return rejection;

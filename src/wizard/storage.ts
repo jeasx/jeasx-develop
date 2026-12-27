@@ -23,7 +23,8 @@ export function saveAnswers(reply: FastifyReply, data: Data) {
 
 /**
  * Turns the answers into a booking: they move to a cookie of their own, which the
- * confirmation page reads, so a new booking starts empty.
+ * confirmation page reads, so a new booking starts empty. Returns false and keeps the
+ * answers if the booking, which is a bit larger, doesn't fit into its cookie.
  */
 export function book(reply: FastifyReply, data: Data) {
   const booking: Booking = {
@@ -31,8 +32,11 @@ export function book(reply: FastifyReply, data: Data) {
     bookedAt: new Date().toISOString(),
     data,
   };
-  writeJsonCookie(reply, "booking", booking, COOKIE.path);
+  if (!writeJsonCookie(reply, "booking", booking, COOKIE.path)) {
+    return false;
+  }
   reply.clearCookie("data", COOKIE);
+  return true;
 }
 
 export function loadBooking(request: FastifyRequest): Booking | undefined {

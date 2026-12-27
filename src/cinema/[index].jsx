@@ -2,7 +2,15 @@ import Layout from "../Layout";
 import SeatMap from "./SeatMap";
 import Summary from "./Summary";
 
-export default function () {
+/**
+ * @this {import("./store/server").ServerContext}
+ */
+export default async function () {
+  // Reading the selection removes its message from the cookie. That must happen before the
+  // page is streamed: once the first part is sent, it's too late to set cookies.
+  const selection = await this.store.selection();
+  this.store.selection = async () => selection;
+
   return (
     <Layout
       title="Cinema seat booking"

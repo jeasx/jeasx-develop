@@ -137,10 +137,21 @@ export function createServerStore(request, reply) {
   };
 }
 
-/** @param {string} id */
+/**
+ * Accepts only the exact id, e.g. "A1": with a spelling like "A01" or "A1.0", a seat
+ * which is taken already could be booked again.
+ *
+ * @param {string} id
+ */
 function isSeat(id) {
   const number = Number(id.slice(1));
-  return ROWS.includes(id[0]) && Number.isInteger(number) && number >= 1 && number <= SEATS_PER_ROW;
+  return (
+    ROWS.includes(id[0]) &&
+    Number.isInteger(number) &&
+    number >= 1 &&
+    number <= SEATS_PER_ROW &&
+    id === `${id[0]}${number}`
+  );
 }
 
 /**

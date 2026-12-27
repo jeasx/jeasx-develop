@@ -1,4 +1,4 @@
-import { readListCookie, writeListCookie } from "../../@helpers/cookies";
+import { fitsCookie, readListCookie, writeListCookie } from "../../@helpers/cookies";
 import { STATUSES } from "../columns";
 
 const PATH = "/kanban";
@@ -40,16 +40,12 @@ export function createServerStore(request, reply) {
      */
     apply(body) {
       const changed = new Set();
+      const before = tasks;
       const title = String(body["title"] ?? "")
         .trim()
         .slice(0, MAX_TITLE_LENGTH);
       if (title) {
-        tasks.push({
-          id: crypto.randomUUID().slice(0, 8),
-          title,
-          status: "todo",
-        });
-        tasks = tasks.slice(-MAX_TASKS);
+        tasks = [...tasks, { id: crypto.randomUUID().slice(0, 8), title, status: "todo" }];
         changed.add("todo");
       }
       const task = tasks.find(({ id }) => id === body["id"]);
@@ -65,6 +61,17 @@ export function createServerStore(request, reply) {
         ];
       }
       if (changed.size) {
+        // Make room for the new or moved card at the end by dropping the oldest ones.
+        while (
+          tasks.length > MAX_TASKS ||
+          (tasks.length > 1 && !fitsCookie(reply, JSON.stringify(tasks)))
+        ) {
+          tasks = tasks.slice(1);
+        }
+        // Columns which lost a card have to be rendered again as well.
+        before
+          .filter(({ id }) => !tasks.some((other) => other.id === id))
+          .forEach(({ status }) => changed.add(status));
         tasks = writeListCookie(reply, "kanban", tasks, PATH);
       }
       return [...changed];

@@ -20,10 +20,15 @@ export default function ({ request, reply }) {
   if (request.method === "POST") {
     // The cells are stored as one object, e.g. { "A1": "Trip budget" }.
     const cells = toCells(formBody(request));
-    writeJsonCookie(reply, "spreadsheet", cells, PATH);
-    // The background save with fetch only needs to know it worked.
+    const saved = writeJsonCookie(reply, "spreadsheet", cells, PATH);
+    // The background save with fetch only needs to know whether it worked.
     if (wantsJson(request)) {
-      return reply.status(204).send();
+      return reply.status(saved ? 204 : 413).send();
+    }
+    if (!saved) {
+      // Show the sheet as it was sent, so nothing typed is lost.
+      reply.status(413).header("cache-control", "private, no-store");
+      return { cells, unsaved: true };
     }
     // A form sent without JavaScript is answered with 303, which makes the browser load
     // the sheet with GET, so a reload doesn't send the form again.

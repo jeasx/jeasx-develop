@@ -96,6 +96,9 @@
 .command-output[data-status="4"] {
   --tone: var(--warning);
 }
+.command-output[data-status="error"] {
+  --tone: var(--error);
+}
 .command-status {
   display: flex;
   flex-wrap: wrap;

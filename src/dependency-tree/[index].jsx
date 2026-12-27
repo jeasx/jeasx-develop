@@ -1,4 +1,6 @@
 import Layout from "../Layout";
+import cachedManifest from "./cachedManifest";
+import { createRegistry } from "./registry";
 import Tree from "./Tree";
 
 const EXAMPLES = ["jeasx", "express", "vite", "eslint", "fastify", "next"];
@@ -47,7 +49,11 @@ export default function () {
             ))}
           </div>
           <div id="result" class="result">
-            <Tree name="jeasx" where="on the server" />
+            <Tree
+              name="jeasx"
+              where="on the server"
+              registry={createRegistry(undefined, cachedManifest)}
+            />
           </div>
         </section>
         <aside class="sidebar">
@@ -72,7 +78,8 @@ export default function () {
           <ol class="panel steps">
             <li>
               <strong>Prefetch</strong>
-              All registry requests of the visible tree start at once.
+              All registry requests of the visible tree start at once. The server keeps the answers
+              for ten minutes.
             </li>
             <li>
               <strong>Await</strong>

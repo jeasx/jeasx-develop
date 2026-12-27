@@ -12,5 +12,7 @@ export default function ({ request, reply }) {
   if (reply.file) {
     return;
   }
+  // The pages depend on a cookie, so caches must not hand them to other visitors.
+  reply.header("cache-control", "private, no-store");
   this.store = createServerStore(request, reply);
 }

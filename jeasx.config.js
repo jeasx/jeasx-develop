@@ -98,7 +98,7 @@ export default {
   FASTIFY_SERVER_OPTIONS: () => ({
     logger: { level: NODE_ENV_IS_DEVELOPMENT ? "error" : "info" },
     bodyLimit: 2 * 1024 * 1024,
-    trustProxy: process.env.VERCEL === "1" || process.env.TRUST_PROXY === "true",
+    trustProxy: trustProxy(),
     // Close open connections on shutdown, otherwise long-lived responses
     // like Server-Sent Events keep the server from stopping.
     forceCloseConnections: true,
@@ -110,6 +110,9 @@ export default {
     // the socket with reply.hijack(). Bun never passes them to the request handler, and Node
     // only does since 24.9 if no "upgrade" listener exists, so this works the same everywhere.
     fastify.server.on("upgrade", (request, socket, head) => {
+      // Node leaves the socket to this listener, including its errors: without a handler,
+      // a client which resets the connection would crash the server.
+      socket.on("error", () => socket.destroy());
       // Give back bytes the client sent right after the handshake.
       if (head?.length) {
         socket.unshift(head);
@@ -139,3 +142,23 @@ export default {
       .addContentTypeParser("multipart/form-data", async () => {});
   },
 };
+
+/**
+ * Which proxies in front of the server to trust. Each proxy adds the address it was called
+ * from to the end of "X-Forwarded-For", while a client can send anything in front of that. So
+ * the visitor is the last address which isn't one of our own proxies. Trusting all of them
+ * would let everyone pick an address and get around the limits per IP address.
+ */
+function trustProxy() {
+  // Vercel replaces the header instead of adding to it.
+  if (process.env.VERCEL === "1") {
+    return true;
+  }
+  const value = process.env.TRUST_PROXY || "false";
+  if (value === "true") {
+    // Proxies on the same machine or in a private network, e.g. of Docker.
+    return "loopback, linklocal, uniquelocal";
+  }
+  // Otherwise a list of addresses or networks. Fastify refuses to start with an invalid one.
+  return value === "false" ? false : value;
+}

@@ -14,6 +14,8 @@ export default function ({ request, reply }: RouteProps) {
   if (reply.file) {
     return;
   }
+  // The pages depend on a cookie, so caches must not hand them to other visitors.
+  reply.header("cache-control", "private, no-store");
   const step = request.path.replace(/\/+$/, "").slice("/wizard/".length);
   if (step === "done") {
     const booking = loadBooking(request);
@@ -75,8 +77,10 @@ function submit(step: StepId, { request, reply }: RouteProps) {
     if (missing) {
       return reply.redirect(`${href(missing)}?check`, 303);
     }
-    book(reply, data);
-    return reply.redirect(href("done"), 303);
+    if (book(reply, data)) {
+      return reply.redirect(href("done"), 303);
+    }
+    errors.size = "Your booking is too long to be stored. Please shorten your answers.";
   }
 
   // Show the page again with what was typed, so it can be fixed.

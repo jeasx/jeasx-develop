@@ -6,6 +6,13 @@ const GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
 // Stop sending to a client which doesn't read, so messages don't pile up in memory.
 const MAX_BUFFERED = 64 * 1024;
 
+// Milliseconds a client gets to close its side of the connection before it is cut off.
+const CLOSE_TIMEOUT = 2000;
+
+// Milliseconds between two pings. Browsers answer them on their own, so a client which stays
+// silent until the next ping is gone, e.g. because its network connection was lost.
+const PING_INTERVAL = 30_000;
+
 /**
  * @typedef {object} Socket
  * @property {(text: string) => void} send Sends a text message (dropped while the client lags).
@@ -58,6 +65,7 @@ export function accept({ request, reply }, { onMessage, onClose, maxPayload = 40
   socket.setTimeout(0);
 
   let open = true;
+  let alive = true;
   /** @type {Buffer} */
   let buffer = Buffer.alloc(0);
 
@@ -73,17 +81,46 @@ export function accept({ request, reply }, { onMessage, onClose, maxPayload = 40
     socket.write(Buffer.concat([header, payload]));
   }
 
+  /** Ends our side of the connection and doesn't wait forever for the client to follow. */
+  function end() {
+    buffer = Buffer.alloc(0);
+    socket.end();
+    setTimeout(() => socket.destroy(), CLOSE_TIMEOUT).unref();
+  }
+
   function close(code = 1000) {
     if (!open) {
       return;
     }
-    open = false;
+    leave();
     const payload = Buffer.alloc(2);
     payload.writeUInt16BE(code);
     frame(0x8, payload);
-    socket.end();
-    onClose?.();
+    end();
   }
+
+  /** From now on the client is gone for the application. */
+  function leave() {
+    if (open) {
+      open = false;
+      clearInterval(heartbeat);
+      onClose?.();
+    }
+  }
+
+  const heartbeat = setInterval(() => {
+    if (!alive) {
+      leave();
+      socket.destroy();
+      return;
+    }
+    alive = false;
+    // A client which doesn't read would only collect pings.
+    if (socket.writableLength < MAX_BUFFERED) {
+      frame(0x9);
+    }
+  }, PING_INTERVAL);
+  heartbeat.unref();
 
   /** Reads one frame from the buffer; returns false if more data is needed. */
   function readFrame() {
@@ -139,7 +176,10 @@ export function accept({ request, reply }, { onMessage, onClose, maxPayload = 40
         close(payload.length >= 2 ? payload.readUInt16BE(0) : 1000);
         break;
       case 0x9:
-        frame(0xa, payload); // Answer a ping with a pong
+        // Answer a ping with a pong, unless the client doesn't read them.
+        if (socket.writableLength < MAX_BUFFERED) {
+          frame(0xa, payload);
+        }
         break;
       case 0xa:
         break;
@@ -150,23 +190,28 @@ export function accept({ request, reply }, { onMessage, onClose, maxPayload = 40
   }
 
   socket.on("data", (/** @type {Buffer} */ chunk) => {
+    // Ignore what arrives after closing, it would only pile up in memory.
+    if (!open) {
+      return;
+    }
+    alive = true;
     buffer = buffer.length ? Buffer.concat([buffer, chunk]) : chunk;
     while (open && readFrame()) {
       /* empty */
     }
   });
-  const cleanUp = () => {
-    if (open) {
-      open = false;
-      onClose?.();
-    }
-  };
-  socket.on("close", cleanUp);
-  socket.on("error", cleanUp);
+  // HTTP servers keep a socket half-open when the client hangs up without a close frame:
+  // "close" only fires once our side has ended as well.
+  socket.on("end", () => {
+    leave();
+    end();
+  });
+  socket.on("close", leave);
+  socket.on("error", leave);
   // The client may have left before the route ran: then "close" won't fire anymore.
   // Report it asynchronously, so the caller can finish setting up first.
   if (socket.destroyed) {
-    queueMicrotask(cleanUp);
+    queueMicrotask(leave);
   }
 
   return {

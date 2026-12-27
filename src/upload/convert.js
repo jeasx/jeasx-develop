@@ -3,12 +3,19 @@ import limiter, { QueueFullError } from "../sharp/limiter";
 
 export const FORMATS = ["avif", "webp"];
 
-// The image formats sharp can read from a buffer. "raw" is bare pixel data, and SVG
-// is skipped because rendering it can be costly and exposes the SVG parser.
-// "heif" covers AVIF, as the prebuilt sharp binaries don't decode HEIC.
-const INPUT_FORMATS = Object.values(sharp.format)
-  .filter((f) => f.input.buffer && !["raw", "svg"].includes(f.id))
-  .map((f) => f.id);
+// The accepted image formats with the bytes their files start with ("." is any byte). Checking
+// them first keeps everything else away from sharp: even reading the metadata of an SVG would
+// run the SVG parser, and rendering one can be costly.
+// "heif" is AVIF, as the prebuilt sharp binaries don't decode HEIC.
+/** @type {Record<string, RegExp>} */
+const SIGNATURES = {
+  jpeg: /^\xff\xd8\xff/,
+  png: /^\x89PNG\r\n.\n/s,
+  webp: /^RIFF.{4}WEBP/s,
+  gif: /^GIF8[79]a/,
+  tiff: /^(II[*+]\0|MM\0[*+])/,
+  heif: /^.{4}ftyp/s,
+};
 
 export const SIZES = [160, 320, 640];
 
@@ -25,6 +32,17 @@ const MAX_INPUT_PIXELS = 25_000_000;
 
 // Waiting uploads keep their file in memory (up to MAX_UPLOAD_MB each), so limit the line too.
 const limit = limiter(2, 8);
+
+/**
+ * Detects the image format from the content of a file, as its name could be anything.
+ * Returns undefined if the format isn't accepted.
+ *
+ * @param {Buffer} buffer
+ */
+export function detectFormat(buffer) {
+  const start = buffer.toString("latin1", 0, 12);
+  return Object.keys(SIGNATURES).find((format) => SIGNATURES[format].test(start));
+}
 
 /** An error with a message meant for the visitor and the HTTP status to answer with. */
 export class ConvertError extends Error {
@@ -67,12 +85,16 @@ export async function convert(form) {
   }
 
   const buffer = Buffer.from(await upload.arrayBuffer());
+  const detected = detectFormat(buffer);
   try {
+    if (!detected) {
+      throw new Error("Unsupported format");
+    }
     return await limit(async () => {
       const input = sharp(buffer, { limitInputPixels: MAX_INPUT_PIXELS });
-      // Sharp detects the format from the file's content, not its name.
+      // Sharp detects the format on its own, so make sure it agrees.
       const original = await input.metadata();
-      if (!INPUT_FORMATS.includes(original.format)) {
+      if (original.format !== detected) {
         throw new Error(`Unsupported format: ${original.format}`);
       }
       const { data, info } = await input

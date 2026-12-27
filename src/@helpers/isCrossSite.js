@@ -20,6 +20,17 @@ export default function isCrossSite(request) {
     // "same-site" includes other subdomains, which may be run by someone else.
     return site !== "same-origin" && site !== "none";
   }
+  return isForeignOrigin(request);
+}
+
+/**
+ * Tells whether the "Origin" header names another site. Browsers send it with every POST and
+ * every WebSocket handshake. The latter is a GET request without CORS checks, so a WebSocket
+ * route has to check the origin itself.
+ *
+ * @param {import("fastify").FastifyRequest} request
+ */
+export function isForeignOrigin(request) {
   const origin = request.headers["origin"];
   if (!origin) {
     return false;

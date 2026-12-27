@@ -2,8 +2,19 @@
 // run exactly the same code. Formulas support numbers, cell references, + - * /,
 // parentheses and SUM over a range, e.g. "=SUM(B2:B6) / 2".
 
-/** All references of a range, e.g. "A1", "A2", "B1", "B2" for "A1:B2". */
+import { COLS, ROWS } from "./grid";
+
+const isOnSheet = (ref) => COLS.includes(ref[0]) && ROWS.includes(Number(ref.slice(1)));
+
+/**
+ * All references of a range, e.g. "A1", "A2", "B1", "B2" for "A1:B2".
+ * Ranges must stay on the sheet: a visitor could otherwise keep the server busy
+ * until it runs out of memory, e.g. with "=SUM(A1:Z99999999)".
+ */
 function expand(from, to) {
+  if (!isOnSheet(from) || !isOnSheet(to)) {
+    throw new Error("#REF!");
+  }
   const refs = [];
   for (let col = from.charCodeAt(0); col <= to.charCodeAt(0); col++) {
     for (let row = Number(from.slice(1)); row <= Number(to.slice(1)); row++) {

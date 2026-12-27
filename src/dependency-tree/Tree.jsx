@@ -35,7 +35,7 @@ function Stats({ stats, started, where }) {
   const ms = Math.round(performance.now() - started);
   return (
     <p class="stats" data-requests={requests} data-ms={ms}>
-      ✓ Rendered {where} from {requests} registry requests in {ms.toLocaleString("en-US")} ms.
+      ✓ Rendered {where} from {requests} packages in {ms.toLocaleString("en-US")} ms.
     </p>
   );
 }

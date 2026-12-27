@@ -1,7 +1,7 @@
 import { jsxToString } from "jsx-async-runtime";
 import sharp from "sharp";
 import limiter, { QueueFullError } from "../sharp/limiter";
-import Card, { MAX_SUBTITLE, MAX_TITLE, THEMES } from "./Card";
+import Card, { MAX_SUBTITLE, MAX_TITLE, THEMES, cardText } from "./Card";
 
 // Rendering is expensive, so keep recent results and limit parallel work.
 const MAX_CACHE_ENTRIES = 200;
@@ -15,8 +15,8 @@ const limit = limiter(2, 50);
  */
 export default async function ({ request, reply }) {
   const query = /** @type {Record<string, string | undefined>} */ (request.query);
-  const title = String(query["title"] || "Hello Jeasx").slice(0, MAX_TITLE);
-  const subtitle = String(query["subtitle"] ?? "").slice(0, MAX_SUBTITLE);
+  const title = cardText(query["title"], MAX_TITLE) || "Hello Jeasx";
+  const subtitle = cardText(query["subtitle"], MAX_SUBTITLE);
   const theme = /** @type {keyof typeof THEMES} */ (
     Object.hasOwn(THEMES, query["theme"] ?? "") ? query["theme"] : "sunset"
   );

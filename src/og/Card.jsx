@@ -14,6 +14,19 @@ export const MAX_TITLE = 80;
 export const MAX_SUBTITLE = 120;
 
 /**
+ * Prepares a text from the query for the card. SVG is XML, which doesn't allow most control
+ * characters, not even escaped ones: a single one would make the whole image invalid.
+ *
+ * @param {unknown} value
+ * @param {number} maxLength
+ */
+export function cardText(value, maxLength) {
+  return String(value ?? "")
+    .replace(/[^\t\n\r\x20-\ud7ff\ue000-\ufffd\u{10000}-\u{10ffff}]/gu, "")
+    .slice(0, maxLength);
+}
+
+/**
  * An Open Graph card (1200 × 630 pixels) drawn as SVG with plain JSX.
  * SVG has no automatic line breaks, so title and subtitle are wrapped by hand.
  *

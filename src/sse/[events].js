@@ -1,9 +1,22 @@
 let clients = 0;
 
+const headers = {
+  "content-type": "text/event-stream; charset=utf-8",
+  "cache-control": "no-cache",
+};
+
 /**
  * Streams server stats as Server-Sent Events.
+ *
+ * @param {import("../types").RouteProps} props
  */
-export default function () {
+export default function ({ request }) {
+  // HEAD asks for the headers only. The server would wait for the end of the stream before
+  // answering, but this one never ends.
+  if (request.method === "HEAD") {
+    return new Response(null, { headers });
+  }
+
   const encoder = new TextEncoder();
   let timer;
 
@@ -33,10 +46,5 @@ export default function () {
     },
   });
 
-  return new Response(stream, {
-    headers: {
-      "content-type": "text/event-stream; charset=utf-8",
-      "cache-control": "no-cache",
-    },
-  });
+  return new Response(stream, { headers });
 }

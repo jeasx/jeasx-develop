@@ -3,9 +3,9 @@ import Sheet from "./Sheet";
 import { evaluate } from "./formula";
 
 /**
- * @param {import("../types").RouteProps & { cells: Record<string, string> }} props
+ * @param {import("../types").RouteProps & { cells: Record<string, string>, unsaved?: boolean }} props
  */
-export default function ({ cells }) {
+export default function ({ cells, unsaved }) {
   return (
     <Layout
       title="Spreadsheet"
@@ -28,7 +28,7 @@ export default function ({ cells }) {
       <p>
         Change a cost, or try a formula like <code>=SUM(B2:B5)</code> or <code>=(B2+B3)/2</code>.
       </p>
-      <Sheet cells={cells} values={evaluate(cells)} />
+      <Sheet cells={cells} values={evaluate(cells)} unsaved={unsaved} />
     </Layout>
   );
 }

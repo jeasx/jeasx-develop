@@ -1,12 +1,16 @@
+import { isForeignOrigin } from "../@helpers/isCrossSite";
 import { accept, isUpgrade } from "./websocket";
 
 const MAX_CLIENTS = 200;
+// Keeps a single visitor from taking all places. Several people can share an address, so
+// it's not too low. Behind a proxy, request.ip needs "trustProxy" (see jeasx.config.js).
+const MAX_CLIENTS_PER_IP = 20;
 const MIN_INTERVAL = 25; // milliseconds between two messages of a client
 const COLORS = ["#22d3ee", "#a855f7", "#f472b6", "#facc15", "#4ade80", "#fb923c", "#60a5fa"];
 const NAMES = ["Otter", "Lynx", "Heron", "Panda", "Gecko", "Koala", "Bison", "Raven", "Moose"];
 
 /**
- * @typedef {{ id: number, name: string, color: string, x: number, y: number,
+ * @typedef {{ id: number, ip: string, name: string, color: string, x: number, y: number,
  *   send: (text: string) => void, last: number }} Client
  */
 
@@ -27,14 +31,23 @@ export default function ({ request, reply }) {
       headers: { "content-type": "text/plain; charset=utf-8" },
     });
   }
+  // Browsers let any site open a WebSocket to this one, with the cookies of the visitor.
+  if (isForeignOrigin(request)) {
+    return new Response("Only pages of this site can connect.", { status: 403 });
+  }
   if (room.clients.size >= MAX_CLIENTS) {
     return new Response("The room is full.", { status: 503 });
+  }
+  const sameIp = [...room.clients.values()].filter(({ ip }) => ip === request.ip);
+  if (sameIp.length >= MAX_CLIENTS_PER_IP) {
+    return new Response("Too many connections from your address.", { status: 429 });
   }
 
   const id = ++room.lastId;
   /** @type {Client} */
   const client = {
     id,
+    ip: request.ip,
     name: NAMES[id % NAMES.length],
     color: COLORS[id % COLORS.length],
     x: -1,

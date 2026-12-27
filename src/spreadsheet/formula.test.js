@@ -26,6 +26,14 @@ test("reports errors", () => {
   assert.equal(value({ A1: "=B1+1", B1: "=1/0" }), "#DIV/0!");
 });
 
+test("rejects ranges beyond the sheet", () => {
+  assert.equal(value({ A1: "=SUM(B1:D8)", D8: "5" }), 5);
+  assert.equal(value({ A1: "=SUM(B1:B9)" }), "#REF!");
+  assert.equal(value({ A1: "=SUM(B1:E1)" }), "#REF!");
+  // Would run out of memory if the range was expanded.
+  assert.equal(value({ A1: "=SUM(A1:Z99999999)" }), "#REF!");
+});
+
 test("calculates the default sheet", () => {
   const values = evaluate(DEFAULT_CELLS);
   assert.equal(values.B6, 2650);
