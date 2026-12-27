@@ -1,0 +1,450 @@
+@import "../@styles/buttons.css";
+@import "../@styles/forms.css";
+
+.mu-songs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 2rem 0 0;
+  scroll-margin-top: 5.5rem;
+
+  & a {
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--input-bg);
+    padding: 0.5rem 1rem;
+    color: inherit;
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      border-color: var(--primary);
+    }
+    &[aria-current] {
+      border-color: var(--primary);
+      background: var(--primary-bg);
+      color: #fff;
+    }
+  }
+}
+
+.mu-player {
+  --progress: 0;
+  margin: 2rem 0;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--input-bg);
+  overflow: hidden;
+
+  & audio {
+    display: block;
+    padding: 0.75rem 1rem 0;
+    width: 100%;
+  }
+}
+
+[data-track="0"] {
+  --track: #ff5fb0;
+}
+[data-track="1"] {
+  --track: #35c8ff;
+}
+[data-track="2"] {
+  --track: #9bea3c;
+}
+[data-track="3"] {
+  --track: #ffb42e;
+}
+[data-track="4"] {
+  --track: #a78bff;
+}
+
+/* The stage: all lengths depend on its width, so it looks the same on every screen. */
+.mu-view {
+  position: relative;
+  container-type: inline-size;
+}
+.mu-stage {
+  --road: 38cqw;
+  --keys: 11cqw;
+  --distance: 66cqw;
+  position: relative;
+  background:
+    radial-gradient(60% 45% at 20% 25%, rgb(168 38 145 / 0.35), transparent),
+    radial-gradient(55% 45% at 82% 20%, rgb(18 104 190 / 0.4), transparent),
+    linear-gradient(#05060f, #0b0c24 60%, #05060f);
+  height: calc(var(--road) + var(--keys));
+  overflow: hidden;
+}
+@container (max-width: 40rem) {
+  .mu-stage {
+    --road: 62cqw;
+    --keys: 18cqw;
+    --distance: 108cqw;
+  }
+}
+
+/* The glow where the road ends */
+.mu-horizon {
+  position: absolute;
+  inset: 0 0 var(--keys);
+  background: radial-gradient(
+    60% 16% at 50% 15%,
+    rgb(255 170 225 / 0.4),
+    rgb(237 42 172 / 0.18) 45%,
+    transparent
+  );
+}
+
+/* A sun of the eighties: the stripes get wider towards the bottom. */
+[data-scene="neon"] {
+  background:
+    radial-gradient(70% 60% at 50% 40%, rgb(255 60 170 / 0.35), transparent),
+    linear-gradient(#0a0524, #2a0b4f 45%, #0a0524 75%);
+
+  & .mu-horizon {
+    inset: 1.5cqw auto auto 50%;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: linear-gradient(#ffe45e, #ff8a4c 40%, #ff2e97 75%);
+    width: 24cqw;
+    height: 24cqw;
+    mask-image: linear-gradient(
+      #000 38%,
+      transparent 38% 40%,
+      #000 40% 49%,
+      transparent 49% 52%,
+      #000 52% 59%,
+      transparent 59% 63%,
+      #000 63% 69%,
+      transparent 69%
+    );
+  }
+  & .mu-lane {
+    stroke: rgb(255 80 200 / 0.55);
+  }
+}
+
+/* These sceneries are pictures, see Cavern.jsx and NightSky.jsx. */
+[data-scene="king"],
+[data-scene="lofi"] {
+  & .mu-horizon {
+    background: none;
+
+    & svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  }
+  & .mu-lane {
+    stroke: rgb(255 255 255 / 0.2);
+  }
+}
+/* The fire grows with the song, but in steps, as the browser draws the picture for each one. */
+.mu-fire {
+  opacity: calc(0.35 + 0.65 * round(var(--progress), 0.05));
+}
+.mu-eyes {
+  transform: scaleY(clamp(0, (var(--progress) - var(--at)) * 60, 1));
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.mu-caption {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  padding: 1rem 1.25rem;
+  color: #fff;
+  font-weight: 700;
+  font-size: clamp(1rem, 2.6cqw, 1.5rem);
+  line-height: 1.3;
+  text-shadow: 0 1px 0.5rem rgb(0 0 0 / 0.6);
+
+  & small {
+    display: block;
+    opacity: 0.75;
+    font-weight: 400;
+    font-size: 0.65em;
+  }
+}
+
+/* The perspective: the plane is hinged at the keys and leans away from the viewer. */
+.mu-road {
+  position: absolute;
+  inset: 0 0 var(--keys);
+  mask-image: linear-gradient(transparent 14%, #000 55%);
+  overflow: hidden;
+  perspective: var(--distance);
+  perspective-origin: 50% 100%;
+}
+.mu-plane {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  transform: rotateX(60deg);
+  transform-origin: 50% 100%;
+  background: linear-gradient(90deg, transparent, rgb(120 130 255 / 0.08) 8% 92%, transparent);
+  width: 100%;
+  height: 420cqw;
+  overflow: hidden;
+}
+.mu-notes {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  transform: translateY(calc(var(--progress) * 100%));
+  width: 100%;
+  will-change: transform;
+
+  & rect {
+    fill: color-mix(in oklab, var(--track) 82%, #0b0c24);
+    stroke: color-mix(in oklab, var(--track), #fff 55%);
+    stroke-width: 1.5;
+  }
+  & .mu-on {
+    fill: color-mix(in oklab, var(--track), #fff 65%);
+    stroke: #fff;
+  }
+}
+.mu-lane {
+  stroke: rgb(150 160 255 / 0.22);
+  stroke-width: 2;
+}
+
+/* The piano */
+.mu-keys {
+  position: absolute;
+  inset: auto 0 0;
+  box-shadow: 0 0 2cqw 0.4cqw rgb(237 42 172 / 0.5);
+  background: #05060f;
+  height: var(--keys);
+}
+.mu-key {
+  position: absolute;
+  top: 0;
+  transition: background-color 0.35s;
+  border: 1px solid #05060f;
+  border-radius: 0 0 0.5cqw 0.5cqw;
+  background: linear-gradient(rgb(0 0 0 / 0.35), transparent 30%) #f4f1ff;
+  height: 100%;
+
+  &.mu-black {
+    z-index: 1;
+    background: linear-gradient(90deg, transparent 70%, rgb(255 255 255 / 0.12)) #15162b;
+    height: 62%;
+  }
+
+  /* A beam of light over a playing key, which fades out slowly */
+  &::before {
+    position: absolute;
+    inset: auto -40% 100%;
+    /* Hidden and not just transparent, so the browser has less to draw. */
+    visibility: hidden;
+    transition:
+      opacity 0.7s ease-out,
+      visibility 0.7s;
+    background: radial-gradient(50% 100% at 50% 100%, var(--track, transparent), transparent);
+    height: 20cqw;
+    pointer-events: none;
+    content: "";
+    opacity: 0;
+  }
+
+  /* The flash where the note hits the key */
+  &::after {
+    position: absolute;
+    top: -1.6cqw;
+    left: 50%;
+    transform: translateX(-50%) scale(0.3);
+    visibility: hidden;
+    transition:
+      opacity 0.5s,
+      visibility 0.5s,
+      transform 0.5s ease-out;
+    background: radial-gradient(closest-side, #fff, var(--track, transparent) 35%, transparent);
+    width: 9cqw;
+    height: 3.2cqw;
+    pointer-events: none;
+    content: "";
+    opacity: 0;
+  }
+
+  &.mu-on {
+    transition-duration: 0s;
+    background-color: var(--track);
+
+    &::before,
+    &::after {
+      visibility: visible;
+      transition-duration: 0.05s;
+      opacity: 0.85;
+    }
+    &::after {
+      transform: translateX(-50%);
+      opacity: 1;
+    }
+  }
+}
+
+/* The button covers the whole stage and is only seen as long as nothing plays. */
+.mu-play {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  width: 100%;
+
+  &[hidden] {
+    display: none;
+  }
+  &:hover {
+    background: none;
+  }
+  &:focus-visible {
+    outline-offset: -4px;
+  }
+
+  & svg {
+    transition:
+      opacity 0.3s,
+      transform 0.3s;
+    filter: drop-shadow(0 0 1.5rem rgb(237 42 172 / 0.8));
+    width: clamp(4rem, 12cqw, 7rem);
+  }
+  &:hover svg {
+    transform: scale(1.08);
+  }
+  .mu-playing & svg {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+
+/* Above the play button, which covers the whole stage */
+.mu-next {
+  display: inline-flex;
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  align-items: center;
+  gap: 0.5rem;
+  z-index: 3;
+  box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 0.4);
+  border-radius: 999px;
+  background: #fff;
+  padding: 0.5rem 1rem;
+  color: #1a1033;
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-decoration: none;
+
+  &:hover {
+    background: #ffd9f0;
+    color: #1a1033;
+  }
+  &:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  & svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    width: 1.2em;
+    height: 1.2em;
+  }
+}
+
+/* The whole song: what has been played is bright. */
+.mu-roll {
+  position: relative;
+  cursor: pointer;
+  background: #05060f;
+  height: 4.5rem;
+
+  & svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  & rect {
+    fill: var(--track);
+  }
+
+  &::after {
+    position: absolute;
+    inset: 0 0 0 calc(var(--progress) * 100%);
+    border-left: 2px solid #fff;
+    background: rgb(5 6 15 / 0.62);
+    content: "";
+  }
+}
+
+.mu-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0;
+  padding: 0.75rem 1rem 0;
+}
+.mu-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+
+  &::before {
+    box-shadow: 0 0 0.6rem var(--track);
+    border-radius: 50%;
+    background: var(--track);
+    width: 0.7rem;
+    height: 0.7rem;
+    content: "";
+  }
+}
+
+.mu-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 1rem;
+
+  & label {
+    flex: 1 1 9rem;
+    margin: 0;
+  }
+
+  & select {
+    margin: 0.25rem 0 0;
+  }
+
+  & button,
+  & .btn {
+    padding: 0.75rem 1.25rem;
+    width: auto;
+  }
+}
+
+.mu-primitives {
+  display: grid;
+  gap: 0.75rem 2rem;
+
+  & dd {
+    margin: 0.25rem 0 0;
+  }
+}
+@media (min-width: 768px) {
+  .mu-primitives {
+    grid-template-columns: 1fr 1fr;
+  }
+}

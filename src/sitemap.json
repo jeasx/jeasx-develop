@@ -95,11 +95,12 @@
       },
       {
         "title": "Beyond HTML: images, PDFs, emails and live streams",
-        "description": "A route is just a function answering a request: generate SVG, emails, PDFs and preview images, process uploads, and push live updates via Server-Sent Events or WebSockets.",
+        "description": "A route is just a function answering a request: generate SVG, emails, PDFs, music and preview images, process uploads, and push live updates via Server-Sent Events or WebSockets.",
         "links": [
           { "path": "/svg", "title": "JSX for SVG" },
           { "path": "/email", "title": "JSX for emails" },
           { "path": "/pdf", "title": "JSX for PDF" },
+          { "path": "/music", "title": "JSX for music" },
           { "path": "/og", "title": "Open Graph images" },
           { "path": "/sharp", "title": "Image scaling" },
           { "path": "/upload", "title": "Image upload" },

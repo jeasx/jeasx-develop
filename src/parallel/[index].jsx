@@ -8,14 +8,14 @@ const BUDGETS = [25, 250, 1000];
 /**
  * @param {import("../types").RouteProps} props
  */
-export default function ({ request }) {
+export default function ({ request, reply }) {
   const budget = BUDGETS.includes(Number(request.query["budget"]))
     ? Number(request.query["budget"])
     : 1000;
   const start = Date.now();
 
   // One signal for all requests: it fires when the budget is spent or the client disconnects.
-  const signal = requestSignal(request, budget);
+  const signal = requestSignal(reply, budget);
 
   // Start every request right away, before any card is rendered. Each promise always resolves
   // (never rejects), so a failing service becomes a result of its own, like Promise.allSettled.
