@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { ServerResponse } from "node:http";
 import querystring from "node:querystring";
+import { buildFileMap, mdx } from "./jeasx.plugins.js";
 
 const NODE_ENV_IS_DEVELOPMENT = process.env.NODE_ENV === "development";
 
@@ -16,16 +17,10 @@ export default {
     sourcemap: NODE_ENV_IS_DEVELOPMENT && "inline",
     loader: { ".svg": "file" },
     plugins: [
+      await mdx(),
       (await import("unplugin-vue/esbuild")).default({ ssr: true, sourceMap: false }),
       (await import("esbuild-svelte")).default({
         compilerOptions: { generate: "server", css: "external" },
-      }),
-      (await import("@mdx-js/esbuild")).default({
-        development: NODE_ENV_IS_DEVELOPMENT,
-        jsxImportSource: "jsx-async-runtime",
-        elementAttributeNameCase: "html",
-        stylePropertyNameCase: "css",
-        rehypePlugins: [(await import("rehype-prism-plus")).default],
       }),
     ],
   }),
@@ -37,16 +32,10 @@ export default {
     },
     sourcemap: NODE_ENV_IS_DEVELOPMENT ? "inline" : "none",
     plugins: [
+      await mdx(),
       (await import("unplugin-vue/bun")).default({ ssr: true, sourceMap: false }),
       (await import("esbuild-svelte")).default({
         compilerOptions: { generate: "server", css: "external" },
-      }),
-      (await import("@mdx-js/esbuild")).default({
-        development: NODE_ENV_IS_DEVELOPMENT,
-        jsxImportSource: "jsx-async-runtime",
-        elementAttributeNameCase: "html",
-        stylePropertyNameCase: "css",
-        rehypePlugins: [(await import("rehype-prism-plus")).default],
       }),
     ],
   }),
@@ -61,7 +50,7 @@ export default {
     },
     loader: { ".svg": "file" },
     plugins: [
-      (await import("./jeasx.plugins.js")).buildFileMap(FILE_MAP_PATH),
+      buildFileMap(FILE_MAP_PATH),
       (await import("unplugin-vue/esbuild")).default({ sourceMap: false }),
       (await import("esbuild-svelte")).default({
         compilerOptions: { generate: "client", css: "external" },
@@ -80,7 +69,7 @@ export default {
       __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: "false",
     },
     plugins: [
-      (await import("./jeasx.plugins.js")).buildFileMap(FILE_MAP_PATH),
+      buildFileMap(FILE_MAP_PATH),
       (await import("unplugin-vue/bun")).default({ sourceMap: false }),
       (await import("esbuild-svelte")).default({
         compilerOptions: { generate: "client", css: "external" },
