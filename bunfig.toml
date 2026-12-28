@@ -1,9 +1,10 @@
-# Disable Bun's automatic loading of .env files.
 env = false
 
 [run]
-# Run scripts with Bun.
 bun = true
+
+[test]
+root = "src"
 
 [lint.rules]
 "react/jsx-key" = "off"
