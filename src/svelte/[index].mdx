@@ -14,35 +14,33 @@ import Svelte from "./Svelte";
 
 <details>
 <summary>How do I integrate Svelte with Jeasx?</summary>
-Install Svelte and its esbuild plugin:
+Install Svelte:
 
 ```bash
-npm install svelte esbuild-svelte
+npm install svelte
 ```
 
-Then register the plugin for the server and the browser build in `jeasx.config.js`:
+Copy the `svelte` plugin from [jeasx.plugins.js](https://github.com/jeasx/jeasx-expo/blob/main/jeasx.plugins.js) into your project. It's a thin wrapper around the Svelte compiler and works with esbuild and Bun. Then register it for the server and the browser build in `jeasx.config.js`:
 
 ```js
-export default {
-  // The server imports this config at startup too, so import build-only plugins lazily:
-  // loading the Svelte compiler would slow down every server start.
-  ESBUILD_SERVER_OPTIONS: async () => {
-    const { default: sveltePlugin } = await import("esbuild-svelte");
-    return {
-      plugins: [sveltePlugin({ compilerOptions: { generate: "server", css: "external" } })],
-    };
-  },
+import { svelte } from "./jeasx.plugins.js";
 
-  ESBUILD_BROWSER_OPTIONS: async () => {
-    const { default: sveltePlugin } = await import("esbuild-svelte");
-    return {
-      plugins: [sveltePlugin({ compilerOptions: { generate: "client", css: "external" } })],
-    };
-  },
+export default {
+  // The server imports this config at startup too, so the plugin loads the Svelte compiler
+  // only when it's called: loading it right away would slow down every server start.
+  ESBUILD_SERVER_OPTIONS: async () => ({
+    plugins: [await svelte({ generate: "server" })],
+  }),
+
+  ESBUILD_BROWSER_OPTIONS: async () => ({
+    plugins: [await svelte({ generate: "client" })],
+  }),
 };
 ```
 
-With `css: "external"`, the styles of all components imported by a browser bundle end up in a CSS file next to it (e.g. `index.css` next to `index.js`). Link it in your page, so the components are styled right away, even before hydration and without JavaScript.
+If you bundle with Bun, use `BUN_SERVER_OPTIONS` and `BUN_BROWSER_OPTIONS` instead.
+
+The styles of all components imported by a browser bundle end up in a CSS file next to it (e.g. `index.css` next to `index.js`). Link it in your page, so the components are styled right away, even before hydration and without JavaScript.
 
 View the [source code of this page](https://github.com/jeasx/jeasx-expo/tree/main/src/svelte) for an implementation of a Svelte integration with hydration support. Feel free to improve it as you like.
 

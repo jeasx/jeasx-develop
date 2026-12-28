@@ -13,27 +13,27 @@ import { loadRecipes } from "./recipes";
 
 <details>
 <summary>How do I configure MDX for Jeasx?</summary>
-If you want to use MDX with Jeasx, simply run `npm install @mdx-js/esbuild` and add the configuration below to `ESBUILD_SERVER_OPTIONS` in `jeasx.config.js`. Visit [jeasx.dev/jsx](https://www.jeasx.dev/jsx) to learn how to enhance MDX with additional plugins.
+Install the MDX compiler and the plugin for syntax highlighting:
+
+```bash
+npm install @mdx-js/mdx rehype-prism-plus
+```
+
+Copy the `mdx` plugin from [jeasx.plugins.js](https://github.com/jeasx/jeasx-expo/blob/main/jeasx.plugins.js) into your project. It's a thin wrapper around the MDX compiler and works with esbuild and Bun. Then register it for the server build in `jeasx.config.js`:
 
 ```js
+import { mdx } from "./jeasx.plugins.js";
+
 export default {
-  // The server imports this config at startup too, so import build-only plugins lazily.
-  /** @type {() => Promise<import("esbuild").BuildOptions>} */
-  ESBUILD_SERVER_OPTIONS: async () => {
-    const { default: mdx } = await import("@mdx-js/esbuild");
-    return {
-      plugins: [
-        mdx({
-          development: process.env.NODE_ENV === "development",
-          jsxImportSource: "jsx-async-runtime",
-          elementAttributeNameCase: "html",
-          stylePropertyNameCase: "css",
-        }),
-      ],
-    };
-  },
+  // The server imports this config at startup too, so the plugin loads the MDX compiler
+  // only when it's called: loading it right away would slow down every server start.
+  ESBUILD_SERVER_OPTIONS: async () => ({
+    plugins: [await mdx()],
+  }),
 };
 ```
+
+If you bundle with Bun, use `BUN_SERVER_OPTIONS` instead. Visit [jeasx.dev/jsx](https://www.jeasx.dev/jsx) to learn how to enhance MDX with additional plugins.
 
 </details>
 

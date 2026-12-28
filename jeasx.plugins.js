@@ -78,3 +78,67 @@ export async function mdx() {
     },
   };
 }
+
+/**
+ * Compiles Svelte components and modules with runes (".svelte.js"). Works as a plugin for both
+ * esbuild and Bun. The styles of a component are imported as a virtual CSS file, so the bundler
+ * writes them to the CSS file next to the entry point.
+ *
+ * @param {{ generate: "server" | "client" }} options
+ */
+export async function svelte({ generate }) {
+  const { compile, compileModule } = await import("svelte/compiler");
+
+  return {
+    name: "svelte",
+    setup(build) {
+      /** Maps virtual CSS files to their content, e.g. "/project/src/Card.svelte.css". */
+      const styles = new Map();
+
+      build.onLoad({ filter: /\.svelte(\.js)?$/ }, async ({ path }) => {
+        const source = await readFile(path, "utf8");
+        const lines = source.split(/\r?\n/);
+
+        // Errors and warnings share the same format. Lines are one-based, columns zero-based.
+        const toMessage = ({ message, start, end }) => ({
+          text: message,
+          location: start && {
+            file: path,
+            line: start.line,
+            column: start.column,
+            length: end?.line === start.line ? end.column - start.column : 0,
+            lineText: lines[start.line - 1],
+          },
+        });
+
+        try {
+          const { js, css, warnings } = path.endsWith(".js")
+            ? compileModule(source, { filename: path, generate })
+            : compile(source, { filename: path, generate, css: "external" });
+
+          let contents = js.code;
+          if (css) {
+            const cssPath = `${path}.css`;
+            styles.set(cssPath, `${css.code}\n/*# sourceMappingURL=${css.map.toUrl()} */`);
+            contents += `\nimport ${JSON.stringify(cssPath)};`;
+          }
+          contents += `\n//# sourceMappingURL=${js.map.toUrl()}`;
+          return { contents, loader: "js", warnings: warnings.map(toMessage) };
+        } catch (error) {
+          return { errors: [toMessage(error)] };
+        }
+      });
+
+      build.onResolve({ filter: /\.svelte\.css$/ }, ({ path }) =>
+        styles.has(path) ? { path, namespace: "svelte-css" } : undefined,
+      );
+
+      build.onLoad({ filter: /\.svelte\.css$/, namespace: "svelte-css" }, ({ path }) => ({
+        contents: styles.get(path),
+        loader: "css",
+        // Resolves relative URLs in the styles from the directory of the component.
+        resolveDir: dirname(path),
+      }));
+    },
+  };
+}

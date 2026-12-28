@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { ServerResponse } from "node:http";
 import querystring from "node:querystring";
-import { buildFileMap, mdx } from "./jeasx.plugins.js";
+import { buildFileMap, mdx, svelte } from "./jeasx.plugins.js";
 
 const NODE_ENV_IS_DEVELOPMENT = process.env.NODE_ENV === "development";
 
@@ -18,10 +18,8 @@ export default {
     loader: { ".svg": "file" },
     plugins: [
       await mdx(),
+      await svelte({ generate: "server" }),
       (await import("unplugin-vue/esbuild")).default({ ssr: true, sourceMap: false }),
-      (await import("esbuild-svelte")).default({
-        compilerOptions: { generate: "server", css: "external" },
-      }),
     ],
   }),
 
@@ -33,10 +31,8 @@ export default {
     sourcemap: NODE_ENV_IS_DEVELOPMENT ? "inline" : "none",
     plugins: [
       await mdx(),
+      await svelte({ generate: "server" }),
       (await import("unplugin-vue/bun")).default({ ssr: true, sourceMap: false }),
-      (await import("esbuild-svelte")).default({
-        compilerOptions: { generate: "server", css: "external" },
-      }),
     ],
   }),
 
@@ -51,10 +47,8 @@ export default {
     loader: { ".svg": "file" },
     plugins: [
       buildFileMap(FILE_MAP_PATH),
+      await svelte({ generate: "client" }),
       (await import("unplugin-vue/esbuild")).default({ sourceMap: false }),
-      (await import("esbuild-svelte")).default({
-        compilerOptions: { generate: "client", css: "external" },
-      }),
     ],
   }),
 
@@ -70,10 +64,8 @@ export default {
     },
     plugins: [
       buildFileMap(FILE_MAP_PATH),
+      await svelte({ generate: "client" }),
       (await import("unplugin-vue/bun")).default({ sourceMap: false }),
-      (await import("esbuild-svelte")).default({
-        compilerOptions: { generate: "client", css: "external" },
-      }),
     ],
   }),
 
