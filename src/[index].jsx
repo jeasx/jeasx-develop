@@ -2,7 +2,6 @@ import Layout from "./Layout";
 import sitemap from "./sitemap.json";
 
 const TOPICS = sitemap.flatMap(({ topics }) => topics);
-const EXAMPLE_COUNT = TOPICS.reduce((sum, { links }) => sum + links.length, 0);
 
 export default function () {
   return (
@@ -19,27 +18,11 @@ export default function () {
           Render pages on the server with async JSX, and run the same components in the browser when
           you need to.
         </p>
-        <p class="home-actions">
-          <a href="#examples" role="button">
-            Browse examples
-          </a>
-          <a href="https://www.jeasx.dev" role="button" class="outline">
-            Visit jeasx.dev
-          </a>
+        <p class="home-more">
+          <a href="https://www.jeasx.dev">Learn more at jeasx.dev &rarr;</a>
         </p>
-        <ul class="home-stats">
-          <li>
-            <strong>{EXAMPLE_COUNT}</strong> examples
-          </li>
-          <li>
-            <strong>100%</strong> HTML first
-          </li>
-          <li>
-            <strong>0</strong> magic
-          </li>
-        </ul>
       </section>
-      <nav id="examples" class="home-topics" aria-label="Topics">
+      <nav class="home-topics" aria-label="Topics">
         {TOPICS.map(({ title }) => (
           <a href={`#${slug(title)}`}>{title}</a>
         ))}

@@ -60,10 +60,13 @@ export default function Layout({
                   </li>
                   <li>
                     <a href="/" class="shell-back">
-                      &larr; All examples
+                      <span aria-hidden="true">&larr;</span> All examples
                     </a>
                   </li>
                 </ul>
+                <a href="https://www.jeasx.dev" class="shell-about">
+                  What is Jeasx?
+                </a>
                 <ul>
                   <li>
                     <a
