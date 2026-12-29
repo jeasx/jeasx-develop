@@ -1,3 +1,5 @@
+import { html } from "jsx-async-runtime";
+import icons from "./icons";
 import Layout from "./Layout";
 import sitemap from "./sitemap.json";
 
@@ -72,10 +74,15 @@ export default function () {
                 </div>
               </header>
               <div class="home-grid">
-                {links.map(({ title, path }) => (
+                {links.map(({ title, icon, description, path }) => (
                   <a href={path} class="home-tile">
-                    <strong>{title}</strong>
-                    <code>{path}</code>
+                    <svg class="home-icon" viewBox="0 0 24 24" aria-hidden="true">
+                      {html(icons[icon])}
+                    </svg>
+                    <div>
+                      <strong>{title}</strong>
+                      <p>{description}</p>
+                    </div>
                   </a>
                 ))}
               </div>

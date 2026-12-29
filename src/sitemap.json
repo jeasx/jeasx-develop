@@ -12,66 +12,276 @@
         "title": "Server-side JSX",
         "description": "JSX on the server, where every component returns HTML: what JSX can render, context instead of prop drilling, slots, component caching, global HTML tweaks, web components and unit tests.",
         "links": [
-          { "path": "/playground", "title": "JSX playground" },
-          { "path": "/essentials", "title": "JSX essentials" },
-          { "path": "/context", "title": "'this' as context" },
-          { "path": "/slots", "title": "Component slots" },
-          { "path": "/toc", "title": "Collect on render" },
-          { "path": "/interceptor", "title": "Intercept JSX" },
-          { "path": "/xml", "title": "XML output" },
-          { "path": "/component-cache", "title": "Component caching" },
-          { "path": "/loader", "title": "Data loaders" },
-          { "path": "/shadow-dom", "title": "Web components" },
-          { "path": "/testing", "title": "Unit tests" }
+          {
+            "path": "/playground",
+            "title": "JSX playground",
+            "icon": "square-terminal",
+            "description": "Write JSX and watch the page stream in"
+          },
+          {
+            "path": "/essentials",
+            "title": "JSX essentials",
+            "icon": "graduation-cap",
+            "description": "A step-by-step tour for newcomers"
+          },
+          {
+            "path": "/context",
+            "title": "'this' as context",
+            "icon": "share-2",
+            "description": "Share data without prop drilling"
+          },
+          {
+            "path": "/slots",
+            "title": "Component slots",
+            "icon": "puzzle",
+            "description": "Pass markup or functions as props"
+          },
+          {
+            "path": "/toc",
+            "title": "Collect on render",
+            "icon": "table-of-contents",
+            "description": "Headings build their own table of contents"
+          },
+          {
+            "path": "/interceptor",
+            "title": "Intercept JSX",
+            "icon": "wand-sparkles",
+            "description": "Change the markup of existing components"
+          },
+          {
+            "path": "/xml",
+            "title": "XML output",
+            "icon": "rss",
+            "description": "RSS feeds, sitemaps and SVG files from JSX"
+          },
+          {
+            "path": "/component-cache",
+            "title": "Component caching",
+            "icon": "archive",
+            "description": "Render expensive components only once"
+          },
+          {
+            "path": "/loader",
+            "title": "Data loaders",
+            "icon": "database-zap",
+            "description": "Query shared data once per request"
+          },
+          {
+            "path": "/shadow-dom",
+            "title": "Web components",
+            "icon": "component",
+            "description": "Encapsulated styles without JavaScript"
+          },
+          {
+            "path": "/testing",
+            "title": "Unit tests",
+            "icon": "flask-conical",
+            "description": "Test components without a browser"
+          }
         ]
       },
       {
         "title": "Streaming",
         "description": "Show what's ready right away and stream slower parts as they arrive: parallel loading, out-of-order placeholders, lazy loading, async iterables and ReadableStreams.",
         "links": [
-          { "path": "/parallel", "title": "Parallel loading" },
-          { "path": "/streaming", "title": "Streaming HTML" },
-          { "path": "/rendering-race", "title": "Rendering race" },
-          { "path": "/out-of-order", "title": "Slotted streaming" },
-          { "path": "/lazy-load", "title": "Lazy loading" },
-          { "path": "/async-iterable", "title": "Async iterables" },
-          { "path": "/html-stream", "title": "Stream markup" },
-          { "path": "/micro-frontends", "title": "Micro frontends" },
-          { "path": "/mandelbrot", "title": "Mandelbrot explorer" },
-          { "path": "/raytracer", "title": "Live ray tracer" },
-          { "path": "/connect-four", "title": "Connect Four" },
-          { "path": "/story", "title": "Streamed story" }
+          {
+            "path": "/parallel",
+            "title": "Parallel loading",
+            "icon": "git-fork",
+            "description": "Six APIs queried at once"
+          },
+          {
+            "path": "/streaming",
+            "title": "Streaming HTML",
+            "icon": "waves",
+            "description": "Compare a streamed page with a buffered one"
+          },
+          {
+            "path": "/rendering-race",
+            "title": "Rendering race",
+            "icon": "flag",
+            "description": "Wait, stream or fetch: which is faster?"
+          },
+          {
+            "path": "/out-of-order",
+            "title": "Slotted streaming",
+            "icon": "shuffle",
+            "description": "Slow parts don't hold back the rest"
+          },
+          {
+            "path": "/lazy-load",
+            "title": "Lazy loading",
+            "icon": "arrow-down-to-line",
+            "description": "Components load as you scroll to them"
+          },
+          {
+            "path": "/async-iterable",
+            "title": "Async iterables",
+            "icon": "repeat",
+            "description": "Use generators and streams as children"
+          },
+          {
+            "path": "/html-stream",
+            "title": "Stream markup",
+            "icon": "file-code-2",
+            "description": "Embed a fetched HTML fragment as it arrives"
+          },
+          {
+            "path": "/micro-frontends",
+            "title": "Micro frontends",
+            "icon": "blocks",
+            "description": "One page composed from several services"
+          },
+          {
+            "path": "/mandelbrot",
+            "title": "Mandelbrot explorer",
+            "icon": "aperture",
+            "description": "A fractal computed on the server as SVG"
+          },
+          {
+            "path": "/raytracer",
+            "title": "Live ray tracer",
+            "icon": "box",
+            "description": "Watch the server render a scene tile by tile"
+          },
+          {
+            "path": "/connect-four",
+            "title": "Connect Four",
+            "icon": "circle-dot",
+            "description": "Play the server without client-side JavaScript"
+          },
+          {
+            "path": "/story",
+            "title": "Streamed story",
+            "icon": "book-open",
+            "description": "An illustrated tale, sent scene by scene"
+          }
         ]
       },
       {
         "title": "Isomorphic apps",
         "description": "The same JSX runs on server and browser: a fast server-rendered first page, then client-side re-rendering without virtual DOM or hydration. Turn off JavaScript and they still work.",
         "links": [
-          { "path": "/todos", "title": "Todos" },
-          { "path": "/lottery", "title": "Lottery" },
-          { "path": "/jokes", "title": "Jokes" },
-          { "path": "/kanban", "title": "Kanban board" },
-          { "path": "/cinema", "title": "Cinema seats" },
-          { "path": "/cart", "title": "Shopping cart" },
-          { "path": "/spreadsheet", "title": "Spreadsheet" },
-          { "path": "/pace", "title": "Pace calculator" },
-          { "path": "/offline", "title": "Offline notes" }
+          {
+            "path": "/todos",
+            "title": "Todos",
+            "icon": "list-todo",
+            "description": "The classic, with and without JavaScript"
+          },
+          {
+            "path": "/lottery",
+            "title": "Lottery",
+            "icon": "clover",
+            "description": "Pick six numbers and reveal the draw"
+          },
+          {
+            "path": "/jokes",
+            "title": "Jokes",
+            "icon": "laugh",
+            "description": "Pick a joke and fetch new ones"
+          },
+          {
+            "path": "/kanban",
+            "title": "Kanban board",
+            "icon": "square-kanban",
+            "description": "Columns built from async components"
+          },
+          {
+            "path": "/cinema",
+            "title": "Cinema seats",
+            "icon": "armchair",
+            "description": "Book seats and re-render only what changed"
+          },
+          {
+            "path": "/cart",
+            "title": "Shopping cart",
+            "icon": "shopping-cart",
+            "description": "Discounts and totals from shared code"
+          },
+          {
+            "path": "/spreadsheet",
+            "title": "Spreadsheet",
+            "icon": "table-2",
+            "description": "Formulas that recalculate while you type"
+          },
+          {
+            "path": "/pace",
+            "title": "Pace calculator",
+            "icon": "timer",
+            "description": "Turn your running pace into race times"
+          },
+          {
+            "path": "/offline",
+            "title": "Offline notes",
+            "icon": "wifi-off",
+            "description": "A service worker renders the same JSX"
+          }
         ]
       },
       {
         "title": "Client-side apps and games",
         "description": "jsx-async-runtime also renders in the browser: data-fetching components, live feeds and small games, all without a big frontend framework.",
         "links": [
-          { "path": "/client-jsx", "title": "Solar system" },
-          { "path": "/social-feed", "title": "Social feed" },
-          { "path": "/dependency-tree", "title": "Dependency tree" },
-          { "path": "/password-generator", "title": "Password generator" },
-          { "path": "/guitar-tuner", "title": "Guitar tuner" },
-          { "path": "/game-of-life", "title": "Game of Life" },
-          { "path": "/maze-chase", "title": "Maze chase" },
-          { "path": "/racer", "title": "Racer" },
-          { "path": "/sky-fortress", "title": "Sky fortress" },
-          { "path": "/air-mail", "title": "Air mail" }
+          {
+            "path": "/client-jsx",
+            "title": "Solar system",
+            "icon": "orbit",
+            "description": "Async components rendered in the browser"
+          },
+          {
+            "path": "/social-feed",
+            "title": "Social feed",
+            "icon": "messages-square",
+            "description": "Posts, comments and reactions keep arriving"
+          },
+          {
+            "path": "/dependency-tree",
+            "title": "Dependency tree",
+            "icon": "network",
+            "description": "Explore the dependencies of npm packages"
+          },
+          {
+            "path": "/password-generator",
+            "title": "Password generator",
+            "icon": "key-round",
+            "description": "Strong passwords which never leave your browser"
+          },
+          {
+            "path": "/guitar-tuner",
+            "title": "Guitar tuner",
+            "icon": "guitar",
+            "description": "Tune your guitar with the microphone"
+          },
+          {
+            "path": "/game-of-life",
+            "title": "Game of Life",
+            "icon": "grid-3x3",
+            "description": "Conway's classic, drawn with markup"
+          },
+          {
+            "path": "/maze-chase",
+            "title": "Maze chase",
+            "icon": "ghost",
+            "description": "An arcade game without a canvas"
+          },
+          {
+            "path": "/racer",
+            "title": "Racer",
+            "icon": "car",
+            "description": "Pseudo-3D arcade racing in SVG"
+          },
+          {
+            "path": "/sky-fortress",
+            "title": "Sky fortress",
+            "icon": "rocket",
+            "description": "An isometric arcade shooter in SVG"
+          },
+          {
+            "path": "/air-mail",
+            "title": "Air mail",
+            "icon": "plane",
+            "description": "Fly over a landscape streamed by the server"
+          }
         ]
       }
     ]
@@ -85,49 +295,204 @@
         "title": "Server-rendered websites and apps",
         "description": "Classic server-rendered sites like a blog, product catalog, MDX cookbook and booking form. They work without JavaScript and get progressively enhanced when it's available.",
         "links": [
-          { "path": "/blog", "title": "Blog" },
-          { "path": "/products", "title": "Products" },
-          { "path": "/pagination", "title": "Periodic table" },
-          { "path": "/wizard", "title": "Flight booking" },
-          { "path": "/validation", "title": "Form validation" },
-          { "path": "/mdx", "title": "Cookbook" },
-          { "path": "/repositories", "title": "GitHub repos" },
-          { "path": "/sqlite", "title": "SQLite CRUD" },
-          { "path": "/ab-testing", "title": "A/B testing" },
-          { "path": "/i18n", "title": "Internationalization" }
+          {
+            "path": "/blog",
+            "title": "Blog",
+            "icon": "newspaper",
+            "description": "Write posts which are stored in a cookie"
+          },
+          {
+            "path": "/products",
+            "title": "Products",
+            "icon": "store",
+            "description": "A catalog loaded from a remote API"
+          },
+          {
+            "path": "/pagination",
+            "title": "Periodic table",
+            "icon": "atom",
+            "description": "Split a long list into pages with plain links"
+          },
+          {
+            "path": "/wizard",
+            "title": "Flight booking",
+            "icon": "ticket",
+            "description": "Book a trip in four steps"
+          },
+          {
+            "path": "/validation",
+            "title": "Form validation",
+            "icon": "clipboard-check",
+            "description": "One set of rules for server and browser"
+          },
+          {
+            "path": "/mdx",
+            "title": "Cookbook",
+            "icon": "chef-hat",
+            "description": "Recipes in Markdown with JSX components"
+          },
+          {
+            "path": "/repositories",
+            "title": "GitHub repos",
+            "icon": "folder-git-2",
+            "description": "Search GitHub and stream the results"
+          },
+          {
+            "path": "/sqlite",
+            "title": "SQLite CRUD",
+            "icon": "database",
+            "description": "Edit a movie list with plain HTML forms"
+          },
+          {
+            "path": "/ab-testing",
+            "title": "A/B testing",
+            "icon": "split",
+            "description": "Assign variants on the server, without flicker"
+          },
+          {
+            "path": "/i18n",
+            "title": "Internationalization",
+            "icon": "languages",
+            "description": "Translated pages with the locale in the URL"
+          }
         ]
       },
       {
         "title": "Beyond HTML: images, PDFs, emails and live streams",
         "description": "A route is just a function answering a request: generate SVG, emails, PDFs, music and preview images, process uploads, and push live updates via Server-Sent Events or WebSockets.",
         "links": [
-          { "path": "/svg", "title": "JSX for SVG" },
-          { "path": "/email", "title": "JSX for emails" },
-          { "path": "/pdf", "title": "JSX for PDF" },
-          { "path": "/music", "title": "JSX for music" },
-          { "path": "/og", "title": "Open Graph images" },
-          { "path": "/sharp", "title": "Image scaling" },
-          { "path": "/upload", "title": "Image upload" },
-          { "path": "/sse", "title": "Server-Sent Events" },
-          { "path": "/websocket", "title": "WebSocket" },
-          { "path": "/response", "title": "Response objects" },
-          { "path": "/api-server", "title": "JSON API" }
+          {
+            "path": "/svg",
+            "title": "JSX for SVG",
+            "icon": "chart-line",
+            "description": "Line charts, bar charts and sparklines"
+          },
+          {
+            "path": "/email",
+            "title": "JSX for emails",
+            "icon": "mail",
+            "description": "HTML and plain text from one template"
+          },
+          {
+            "path": "/pdf",
+            "title": "JSX for PDF",
+            "icon": "file-text",
+            "description": "Edit an invoice and watch the PDF update"
+          },
+          {
+            "path": "/music",
+            "title": "JSX for music",
+            "icon": "music",
+            "description": "Songs composed from components"
+          },
+          {
+            "path": "/og",
+            "title": "Open Graph images",
+            "icon": "image",
+            "description": "Social preview images drawn with JSX"
+          },
+          {
+            "path": "/sharp",
+            "title": "Image scaling",
+            "icon": "crop",
+            "description": "Crop, resize and convert images on the fly"
+          },
+          {
+            "path": "/upload",
+            "title": "Image upload",
+            "icon": "upload",
+            "description": "Convert, resize and rotate your own image"
+          },
+          {
+            "path": "/sse",
+            "title": "Server-Sent Events",
+            "icon": "radio-tower",
+            "description": "Push live updates over one connection"
+          },
+          {
+            "path": "/websocket",
+            "title": "WebSocket",
+            "icon": "mouse-pointer-2",
+            "description": "See the cursors of all visitors live"
+          },
+          {
+            "path": "/response",
+            "title": "Response objects",
+            "icon": "reply",
+            "description": "One route as HTML, JSON, CSV or plain text"
+          },
+          {
+            "path": "/api-server",
+            "title": "JSON API",
+            "icon": "braces",
+            "description": "List and add books with a single route"
+          }
         ]
       },
       {
         "title": "Security, errors and post-processing",
         "description": "Ready for production: login and sessions, signed cookies, Content Security Policy, bot protection, rate limiting, error boundaries and post-processing of the final HTML.",
         "links": [
-          { "path": "/login", "title": "Login and sessions" },
-          { "path": "/basic-auth", "title": "Basic auth" },
-          { "path": "/signed-cookies", "title": "Signed cookies" },
-          { "path": "/escaping", "title": "Escaping and XSS" },
-          { "path": "/csp", "title": "CSP nonces" },
-          { "path": "/cap", "title": "Bot protection" },
-          { "path": "/rate-limit", "title": "Rate limiting" },
-          { "path": "/error-handler", "title": "Error boundaries" },
-          { "path": "/post-processing", "title": "Post-process HTML" },
-          { "path": "/head", "title": "Merge head tags" }
+          {
+            "path": "/login",
+            "title": "Login and sessions",
+            "icon": "log-in",
+            "description": "Session cookies and CSRF protection"
+          },
+          {
+            "path": "/basic-auth",
+            "title": "Basic auth",
+            "icon": "lock",
+            "description": "Protect a part of your site with a guard"
+          },
+          {
+            "path": "/signed-cookies",
+            "title": "Signed cookies",
+            "icon": "cookie",
+            "description": "Detect cookies edited by visitors"
+          },
+          {
+            "path": "/escaping",
+            "title": "Escaping and XSS",
+            "icon": "shield-alert",
+            "description": "What is escaped, and what you have to check"
+          },
+          {
+            "path": "/csp",
+            "title": "CSP nonces",
+            "icon": "shield-check",
+            "description": "Only run the scripts you allowed"
+          },
+          {
+            "path": "/cap",
+            "title": "Bot protection",
+            "icon": "bot",
+            "description": "A captcha based on proof of work"
+          },
+          {
+            "path": "/rate-limit",
+            "title": "Rate limiting",
+            "icon": "gauge",
+            "description": "A token bucket for each IP address"
+          },
+          {
+            "path": "/error-handler",
+            "title": "Error boundaries",
+            "icon": "bug",
+            "description": "Handle errors before and while streaming"
+          },
+          {
+            "path": "/post-processing",
+            "title": "Post-process HTML",
+            "icon": "wand",
+            "description": "Rewrite the finished page before it is sent"
+          },
+          {
+            "path": "/head",
+            "title": "Merge head tags",
+            "icon": "heading",
+            "description": "Set title and meta tags from any component"
+          }
         ]
       }
     ]
@@ -141,25 +506,90 @@
         "title": "Hypermedia with HTMX",
         "description": "HTMX adds interactivity with HTML attributes by swapping in HTML snippets from the server, which any Jeasx route can return. Patterns include inline editing, active search and infinite scroll.",
         "links": [
-          { "path": "/htmx", "title": "Click to edit" },
-          { "path": "/active-search", "title": "Active search" },
-          { "path": "/fragments", "title": "Template fragments" },
-          { "path": "/infinite-scroll", "title": "Infinite scroll" },
-          { "path": "/hx-live", "title": "Reactive scripting" }
+          {
+            "path": "/htmx",
+            "title": "Click to edit",
+            "icon": "pencil",
+            "description": "Edit contact cards in place"
+          },
+          {
+            "path": "/active-search",
+            "title": "Active search",
+            "icon": "search",
+            "description": "Find addresses while you type"
+          },
+          {
+            "path": "/fragments",
+            "title": "Template fragments",
+            "icon": "scissors",
+            "description": "Render just a named part of a page"
+          },
+          {
+            "path": "/infinite-scroll",
+            "title": "Infinite scroll",
+            "icon": "scroll-text",
+            "description": "Load more rows as you reach the end"
+          },
+          {
+            "path": "/hx-live",
+            "title": "Reactive scripting",
+            "icon": "zap",
+            "description": "Keep state in data attributes"
+          }
         ]
       },
       {
         "title": "JavaScript libraries and frameworks",
         "description": "Keep using your favorite framework for small interactive islands on otherwise static server-rendered pages, set up in plain code, even mixed on one page.",
         "links": [
-          { "path": "/react", "title": "React" },
-          { "path": "/preact", "title": "Preact" },
-          { "path": "/vue", "title": "Vue" },
-          { "path": "/svelte", "title": "Svelte" },
-          { "path": "/lit", "title": "Lit" },
-          { "path": "/alpine", "title": "Alpine.js" },
-          { "path": "/islands", "title": "Mixed islands" },
-          { "path": "/showdown", "title": "Showdown" }
+          {
+            "path": "/react",
+            "title": "React",
+            "icon": "hexagon",
+            "description": "Hydrate React components as islands"
+          },
+          {
+            "path": "/preact",
+            "title": "Preact",
+            "icon": "layers",
+            "description": "Islands which share state with signals"
+          },
+          {
+            "path": "/vue",
+            "title": "Vue",
+            "icon": "mountain",
+            "description": "Hydrate Vue components as islands"
+          },
+          {
+            "path": "/svelte",
+            "title": "Svelte",
+            "icon": "flame",
+            "description": "Hydrate compiled Svelte components"
+          },
+          {
+            "path": "/lit",
+            "title": "Lit",
+            "icon": "feather",
+            "description": "Web components on server-rendered pages"
+          },
+          {
+            "path": "/alpine",
+            "title": "Alpine.js",
+            "icon": "triangle",
+            "description": "Add behavior right in your markup"
+          },
+          {
+            "path": "/islands",
+            "title": "Mixed islands",
+            "icon": "tree-palm",
+            "description": "Four frameworks on one page"
+          },
+          {
+            "path": "/showdown",
+            "title": "Showdown",
+            "icon": "swords",
+            "description": "One shopping list, built eight times"
+          }
         ]
       }
     ]
