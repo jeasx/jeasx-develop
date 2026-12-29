@@ -1,5 +1,6 @@
 import { html } from "jsx-async-runtime";
 import hashedPath from "../@helpers/hashedPath";
+import KeepScroll from "../@helpers/KeepScroll";
 import Layout from "../Layout";
 import Picture from "./Picture";
 import {
@@ -13,9 +14,6 @@ import {
   planeWidth,
   render,
 } from "./fractal";
-
-/** Key in sessionStorage for the scroll position, see RestoreScroll and index.js. */
-const SCROLL_KEY = "mandelbrot-scroll";
 
 /** The quick preview is rendered at 1/PREVIEW of the final resolution. */
 const PREVIEW = 8;
@@ -76,28 +74,16 @@ export default function ({ request }) {
         <header class="mb-bar">
           <nav class="mb-places" aria-label="Places">
             {PLACES.map((place) => (
-              <a
-                href={link(place)}
-                data-keep-scroll
-                aria-current={isAt(view, place) ? "page" : undefined}
-              >
+              <a href={link(place)} aria-current={isAt(view, place) ? "page" : undefined}>
                 {place.name}
               </a>
             ))}
           </nav>
           <nav class="mb-renderer" aria-label="Rendered by">
-            <a
-              href={toLink(view, false)}
-              data-keep-scroll
-              aria-current={workers ? undefined : "page"}
-            >
+            <a href={toLink(view, false)} aria-current={workers ? undefined : "page"}>
               Server
             </a>
-            <a
-              href={toLink(view, true)}
-              data-keep-scroll
-              aria-current={workers ? "page" : undefined}
-            >
+            <a href={toLink(view, true)} aria-current={workers ? "page" : undefined}>
               Web Workers
             </a>
           </nav>
@@ -105,7 +91,6 @@ export default function ({ request }) {
             <a
               class="mb-icon"
               href={link({ ...view, zoom: Math.max(1, view.zoom / 4) })}
-              data-keep-scroll
               title="Zoom out"
               aria-label="Zoom out"
             >
@@ -140,7 +125,7 @@ export default function ({ request }) {
           data-renderer={workers ? "browser" : "server"}
         >
           {workers ? <div class="mb-preview" data-slot="preview"></div> : <Preview view={view} />}
-          <RestoreScroll />
+          <KeepScroll within=".mb-explorer" />
           {workers ? (
             <Slots />
           ) : (
@@ -256,55 +241,6 @@ function Slots() {
       ))}
     </svg>
   );
-}
-
-/**
- * Restores the scroll position saved by the zoom script before the page was reloaded.
- * It runs inline right after the preview, so the page jumps back while the strips are
- * still streaming instead of after the whole image is loaded.
- *
- * Safari ignores or resets a scroll position set before its first layout, and while
- * streaming the document may still be too short for it. So the script reserves enough
- * height and applies the position again on every frame until the page is loaded,
- * unless the user starts scrolling on their own.
- */
-function RestoreScroll() {
-  return html(`<script>
-(() => {
-  let y;
-  try {
-    y = sessionStorage.getItem("${SCROLL_KEY}");
-    sessionStorage.removeItem("${SCROLL_KEY}");
-  } catch {}
-  if (y === null || y === undefined) {
-    return;
-  }
-  y = Number(y);
-  const root = document.documentElement;
-  root.style.minHeight = y + innerHeight + "px";
-  let active = true;
-  const stop = () => {
-    active = false;
-    root.style.minHeight = "";
-    ["wheel", "touchstart", "keydown"].forEach((type) => removeEventListener(type, stop));
-  };
-  ["wheel", "touchstart", "keydown"].forEach((type) =>
-    addEventListener(type, stop, { passive: true }),
-  );
-  const apply = () => {
-    if (!active) {
-      return;
-    }
-    if (Math.abs(scrollY - y) > 1) {
-      scrollTo(0, y);
-    }
-    requestAnimationFrame(apply);
-  };
-  apply();
-  // Keep it a moment after loading, Safari may reset the position once more.
-  addEventListener("load", () => setTimeout(() => active && stop(), 100));
-})();
-</script>`);
 }
 
 /**

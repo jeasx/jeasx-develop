@@ -1,12 +1,9 @@
-import { html } from "jsx-async-runtime";
+import KeepScroll from "../@helpers/KeepScroll";
 import toInt from "../@helpers/toInt";
 import Layout from "../Layout";
 import elements, { FAMILIES, family } from "./elements";
 
 const PAGE_SIZE = 12;
-
-/** Where "index.js" saves the scroll position before a page link is followed. */
-const SCROLL_KEY = "pagination-scroll";
 
 /** One color per element family, in the order of FAMILIES. */
 const COLORS = [
@@ -37,7 +34,6 @@ export default function ({ request }) {
       title="Pagination"
       description="Split a long list into pages with plain links and a query parameter."
       css="/pagination/index.css"
-      script="/pagination/index.js"
     >
       <h1>Pagination</h1>
       <p class="lead">
@@ -93,7 +89,7 @@ export default function ({ request }) {
 function Pagination({ page, pages }) {
   return (
     <>
-      <nav class="pg-nav" aria-label="Pages" data-pagination={SCROLL_KEY}>
+      <nav class="pg-nav" aria-label="Pages">
         <PageLink page={page - 1} pages={pages} label="← Previous" />
         <ol>
           {pageNumbers(page, pages).map((number) =>
@@ -110,21 +106,7 @@ function Pagination({ page, pages }) {
         </ol>
         <PageLink page={page + 1} pages={pages} label="Next →" />
       </nav>
-      {/* Restores the saved scroll position. Inline, it runs while the page is parsed, so before
-          the page is first shown; a deferred script would make the page visibly jump. The rest
-          of the page isn't parsed yet, so a minimum height makes room to scroll that far. */}
-      <script>
-        {html(`try {
-  const y = sessionStorage.getItem("${SCROLL_KEY}");
-  if (y !== null) {
-    sessionStorage.removeItem("${SCROLL_KEY}");
-    const root = document.documentElement;
-    root.style.minHeight = \`\${+y + innerHeight}px\`;
-    scrollTo({ top: +y, behavior: "instant" });
-    addEventListener("DOMContentLoaded", () => root.style.removeProperty("min-height"));
-  }
-} catch {}`)}
-      </script>
+      <KeepScroll within=".pg-nav" />
     </>
   );
 }

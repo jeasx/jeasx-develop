@@ -51,7 +51,8 @@
           { "path": "/cinema", "title": "Cinema seats" },
           { "path": "/cart", "title": "Shopping cart" },
           { "path": "/spreadsheet", "title": "Spreadsheet" },
-          { "path": "/pace", "title": "Pace calculator" }
+          { "path": "/pace", "title": "Pace calculator" },
+          { "path": "/offline", "title": "Offline notes" }
         ]
       },
       {

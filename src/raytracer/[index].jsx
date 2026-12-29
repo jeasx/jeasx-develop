@@ -1,7 +1,7 @@
 import { html } from "jsx-async-runtime";
 import hashedPath from "../@helpers/hashedPath";
+import KeepScroll from "../@helpers/KeepScroll";
 import Layout from "../Layout";
-import KeepScroll from "./keep-scroll";
 import { THREADS, traceTile } from "./pool";
 import { HEIGHT, TILE, WIDTH, parseView, tiles } from "./tracer";
 
@@ -22,7 +22,7 @@ export default function ({ request }) {
   const workers = query.renderer === "browser";
   const link = (change) => {
     const { angle, samples, browser } = { ...view, browser: workers, ...change };
-    // The anchor brings the reloaded page back to the image instead of the top.
+    // Without JavaScript, the anchor brings the reloaded page back to the image (see KeepScroll).
     return `?angle=${angle}&samples=${samples}${browser ? "&renderer=browser" : ""}#studio`;
   };
   const start = Date.now();
@@ -90,7 +90,7 @@ export default function ({ request }) {
             </a>
           </nav>
         </header>
-        <KeepScroll />
+        <KeepScroll within=".rt-bar" />
 
         <div class="rt-progress" aria-hidden="true">
           <span></span>

@@ -13,20 +13,6 @@ const CLICK = 6;
  */
 const PREVIEW = 8;
 
-/** Remembers the scroll position, the page restores it inline while it is streamed. */
-function saveScroll() {
-  try {
-    sessionStorage.setItem("mandelbrot-scroll", String(scrollY));
-  } catch {
-    /* empty */
-  }
-}
-
-// The links to places and "Zoom out" keep the scroll position, too.
-document.querySelectorAll("[data-keep-scroll]").forEach((link) => {
-  link.addEventListener("click", saveScroll);
-});
-
 if (canvas) {
   const box = document.createElement("div");
   box.className = "mb-box";
@@ -91,12 +77,15 @@ if (canvas) {
   function zoomTo(fx, fy, factor) {
     const { x, y, zoom, span } = canvas.dataset;
     const { width, height } = canvas.getBoundingClientRect();
-    saveScroll();
     const params = new URLSearchParams(location.search);
     params.set("x", String(Number(x) + (fx - 0.5) * Number(span)));
     params.set("y", String(Number(y) + ((fy - 0.5) * Number(span) * height) / width));
     params.set("zoom", String(Number(zoom) * factor));
-    location.search = params.toString();
+    // A click on a link keeps the scroll position, like for the places (see KeepScroll).
+    const link = document.createElement("a");
+    link.href = `?${params}`;
+    canvas.append(link);
+    link.click();
   }
 
   if (canvas.dataset.renderer === "browser") {
