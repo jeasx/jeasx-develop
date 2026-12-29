@@ -1,0 +1,470 @@
+@import "../@styles/buttons.css";
+
+.race {
+  --race-line: rgb(255 255 255 / 0.08);
+  --race-frame: #94a3b8;
+  --race-product: #ed2aac;
+  --race-reviews: #facc15;
+  --race-suggestions: #22d3c5;
+
+  /* Clears the sticky site header. */
+  scroll-margin-top: 5rem;
+  margin: 2rem 0;
+  border: 1px solid transparent;
+  border-radius: calc(var(--radius) * 4);
+  background:
+    linear-gradient(#0b0d15, #0b0d15) padding-box,
+    linear-gradient(135deg, var(--primary), #6d5dfc 50%, #22d3c5) border-box;
+  box-shadow: 0 1.5rem 4rem -1.5rem rgb(34 211 197 / 0.3);
+  overflow: hidden;
+
+  & > footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+    border-top: 1px solid var(--race-line);
+    padding: 1rem clamp(0.75rem, 2vw, 1.5rem);
+    min-height: 6.5rem;
+
+    & p {
+      margin: 0;
+      color: var(--heading);
+    }
+
+    & button {
+      flex-shrink: 0;
+      border-radius: 999px;
+      padding: 0.5rem 1.25rem;
+    }
+  }
+}
+
+.race-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--race-line);
+  padding: 0.6rem;
+}
+
+.race-pills {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--race-line);
+  border-radius: 999px;
+  padding: 0.2rem;
+  font-size: 0.85rem;
+
+  & span {
+    opacity: 0.6;
+    padding: 0 0.4rem 0 0.75rem;
+  }
+
+  & a {
+    border-radius: 999px;
+    padding: 0.25rem 0.75rem;
+    color: var(--color);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  & a:hover {
+    color: var(--heading);
+  }
+
+  & a[aria-current] {
+    background: linear-gradient(135deg, var(--primary), #6d5dfc);
+    color: #fff;
+  }
+}
+
+.race-lanes {
+  display: grid;
+  grid-template-rows: auto auto auto auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 clamp(0.5rem, 2vw, 1.5rem);
+  padding: clamp(0.75rem, 2vw, 1.5rem);
+
+  & article {
+    display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+  }
+
+  & h2 {
+    margin: 0;
+    font-size: 1.25rem;
+    text-align: left;
+  }
+
+  & article > p {
+    margin: 0.15rem 0 0.75rem;
+    font-size: 0.85rem;
+    line-height: 1.4;
+  }
+
+  & dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    margin: 0.75rem 0 0;
+  }
+
+  & dt {
+    opacity: 0.6;
+    font-size: 0.75rem;
+  }
+
+  & dd {
+    margin: 0;
+    color: var(--heading);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.race-window {
+  border: 1px solid var(--race-line);
+  border-radius: 0.6rem;
+  background: #1f2430;
+  overflow: hidden;
+
+  & header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.3rem 0.75rem;
+  }
+
+  /* Three dots like the buttons of a window. */
+  & header i {
+    border-radius: 50%;
+    box-shadow:
+      0.9rem 0 #febc2e,
+      1.8rem 0 #28c840;
+    background: #ff5f57;
+    width: 0.6rem;
+    height: 0.6rem;
+  }
+
+  & output {
+    color: var(--color);
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-state="complete"] & output {
+    color: #4ade80;
+  }
+
+  [data-state="failed"] & output {
+    color: #f87171;
+  }
+}
+
+.race-screen {
+  position: relative;
+  background: #fff;
+  /* In pixels, as the shop has its own font size. */
+  height: 410px;
+  overflow: hidden;
+
+  & iframe {
+    display: block;
+    border: 0;
+    background: #fff;
+    width: 100%;
+    height: 100%;
+  }
+
+  [data-state="failed"] &::after {
+    display: grid;
+    position: absolute;
+    place-items: center;
+    inset: 0;
+    color: #94a3b8;
+    font-size: clamp(0.8rem, 2vw, 1.1rem);
+    text-align: center;
+    content: "Nothing to see here";
+  }
+}
+
+/* One track for each page: grey while the page is empty, colored from its first content on. */
+.race-chart {
+  padding: 0.5rem clamp(0.75rem, 2vw, 1.5rem) 1rem;
+
+  & ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin: 0.75rem 0 0 5rem;
+    padding: 0;
+    font-size: 0.8rem;
+  }
+
+  & li {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+    list-style: none;
+  }
+
+  & [data-marker] {
+    border: 3px solid #0b0d15;
+    border-radius: 50%;
+    background: var(--marker);
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+
+  & [data-marker="frame"] {
+    --marker: var(--race-frame);
+  }
+  & [data-marker="product"] {
+    --marker: var(--race-product);
+  }
+  & [data-marker="reviews"] {
+    --marker: var(--race-reviews);
+  }
+  & [data-marker="suggestions"] {
+    --marker: var(--race-suggestions);
+  }
+}
+
+.race-row {
+  display: grid;
+  grid-template-columns: 4rem 1fr;
+  align-items: center;
+  gap: 1rem;
+  min-height: 2.25rem;
+
+  & b {
+    color: var(--heading);
+    font-size: 0.9rem;
+  }
+}
+
+.race-track {
+  --now: 0;
+  --first: 1;
+  position: relative;
+  border-radius: 999px;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 calc(var(--step) * 100% - 1px),
+    var(--race-line) calc(var(--step) * 100% - 1px) calc(var(--step) * 100%)
+  );
+  height: 1.5rem;
+
+  &::before,
+  & span {
+    position: absolute;
+    top: 0.5rem;
+    left: 0;
+    border-radius: 999px;
+    height: 0.5rem;
+    content: "";
+  }
+
+  &::before {
+    background: #3b4252;
+    width: calc(min(var(--now), var(--first)) * 100%);
+  }
+
+  & span {
+    left: calc(var(--first) * 100%);
+    background: linear-gradient(90deg, #6d5dfc, #22d3c5);
+    width: calc(max(0, var(--now) - var(--first)) * 100%);
+  }
+
+  & [data-marker] {
+    position: absolute;
+    top: 0.175rem;
+    transform: translateX(-50%);
+    animation: race-pop 0.25s ease-out;
+  }
+}
+
+@keyframes race-pop {
+  from {
+    transform: translateX(-50%) scale(2.2);
+  }
+}
+
+.race-axis {
+  min-height: 1rem;
+
+  & div {
+    position: relative;
+    height: 1rem;
+  }
+
+  & small {
+    position: absolute;
+    transform: translateX(-50%);
+    opacity: 0.6;
+    font-size: 0.7rem;
+    line-height: 1;
+    white-space: nowrap;
+  }
+}
+
+/* On small screens, the pages are shown at a third of their size. */
+@media (max-width: 767px) {
+  .race-screen {
+    height: 150px;
+
+    & iframe {
+      transform: scale(calc(1 / 3));
+      transform-origin: 0 0;
+      width: 300%;
+      height: 300%;
+    }
+  }
+
+  .race-window header i {
+    display: none;
+  }
+
+  .race-chart ul {
+    margin-left: 0;
+  }
+
+  .race > footer {
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 13rem;
+  }
+}
+
+/* The pages which compete: a small shop with a light design of its own. */
+.shop {
+  color-scheme: light;
+  background: #fff;
+  color: #334155;
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+
+  & body {
+    margin: 0;
+  }
+
+  & header {
+    display: flex;
+    justify-content: space-between;
+    background: #14532d;
+    padding: 0.75rem 1rem;
+    color: #fff;
+  }
+
+  & main {
+    display: grid;
+    gap: 1rem;
+    padding: 1rem;
+  }
+
+  /* Dots until the last part has arrived. */
+  & main:not(:has([data-part="suggestions"]))::after {
+    animation: shop-wait 0.8s steps(4) infinite;
+    width: 1.5em;
+    overflow: hidden;
+    color: #94a3b8;
+    font-weight: 700;
+    font-size: 1.5rem;
+    line-height: 1;
+    content: "•••";
+  }
+
+  & section {
+    animation: shop-appear 0.25s ease-out;
+  }
+
+  & :is(h1, h2, p, ul) {
+    margin: 0;
+    padding: 0;
+  }
+
+  & h1 {
+    color: #0f172a;
+    font-size: 1.3rem;
+    line-height: 1.2;
+  }
+
+  & h2 {
+    color: #0f172a;
+    font-size: 1rem;
+  }
+
+  & i {
+    display: grid;
+    place-items: center;
+    border-radius: 0.6rem;
+    background: linear-gradient(135deg, #fef3c7, #fdba74);
+    font-style: normal;
+    font-size: 1.6rem;
+    aspect-ratio: 1;
+  }
+
+  & p {
+    font-size: 0.85rem;
+  }
+
+  & p span {
+    color: #d97706;
+  }
+
+  & small {
+    color: #94a3b8;
+  }
+
+  & ul {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.6rem;
+    margin-top: 0.4rem;
+    list-style: none;
+  }
+
+  & li {
+    font-size: 0.8rem;
+
+    & i {
+      aspect-ratio: 3 / 2;
+    }
+  }
+
+  & b {
+    display: block;
+  }
+}
+
+.shop-product {
+  display: grid;
+  grid-template-columns: 6rem 1fr;
+  align-items: center;
+  gap: 1rem;
+
+  & i {
+    font-size: 3rem;
+  }
+}
+
+@keyframes shop-wait {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes shop-appear {
+  from {
+    transform: translateY(0.4rem);
+    opacity: 0;
+  }
+}

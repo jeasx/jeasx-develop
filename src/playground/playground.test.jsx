@@ -15,15 +15,14 @@ const render = async (code) => {
   return chunks;
 };
 
-test("renders all examples", { concurrency: true }, async (t) => {
-  await Promise.all(
-    EXAMPLES.map(({ id, code }) =>
-      t.test(id, async () => {
-        assert.match((await render(code)).join(""), /^<[a-z]/);
-      }),
-    ),
-  );
-});
+/** The examples take their time on purpose, so their timers run faster here. */
+const FASTER = "const setTimeout = (callback, ms) => globalThis.setTimeout(callback, ms / 50);";
+
+for (const { id, code } of EXAMPLES) {
+  test(`renders the example "${id}"`, async () => {
+    assert.match((await render(FASTER + code)).join(""), /^<[a-z]/);
+  });
+}
 
 test("streams a chunk for each item of a generator", async () => {
   const chunks = await render(`

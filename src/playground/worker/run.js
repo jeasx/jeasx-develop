@@ -2,10 +2,12 @@ import * as runtime from "jsx-async-runtime";
 import * as jsxRuntime from "jsx-async-runtime/jsx-runtime";
 
 /** What the code can import. */
-const MODULES = new Map([
-  ["jsx-async-runtime", runtime],
-  ["jsx-async-runtime/jsx-runtime", jsxRuntime],
-]);
+const MODULES = new Map(
+  /** @type {[string, object][]} */ ([
+    ["jsx-async-runtime", runtime],
+    ["jsx-async-runtime/jsx-runtime", jsxRuntime],
+  ]),
+);
 
 /** Endless output would fill the memory, e.g. of a generator which never stops to yield. */
 const MAX_CHUNKS = 1000;

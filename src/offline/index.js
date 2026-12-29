@@ -15,9 +15,9 @@ if ("serviceWorker" in navigator) {
   addEventListener("offline", refresh);
 }
 
-const [navigation] = performance.getEntriesByType("navigation");
-if (navigation instanceof PerformanceNavigationTiming) {
-  showTime(navigation.responseEnd - navigation.startTime);
+const [pageLoad] = performance.getEntriesByType("navigation");
+if (pageLoad instanceof PerformanceNavigationTiming) {
+  showTime(pageLoad.responseEnd - pageLoad.startTime);
 }
 
 /** The button to go offline is of no use without a service worker, so it is hidden at first. */

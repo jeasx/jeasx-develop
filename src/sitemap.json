@@ -31,6 +31,7 @@
         "links": [
           { "path": "/parallel", "title": "Parallel loading" },
           { "path": "/streaming", "title": "Streaming HTML" },
+          { "path": "/rendering-race", "title": "Rendering race" },
           { "path": "/out-of-order", "title": "Slotted streaming" },
           { "path": "/lazy-load", "title": "Lazy loading" },
           { "path": "/async-iterable", "title": "Async iterables" },
