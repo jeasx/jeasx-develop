@@ -12,6 +12,7 @@
         "title": "Server-side JSX",
         "description": "JSX on the server, where every component returns HTML: what JSX can render, context instead of prop drilling, slots, component caching, global HTML tweaks, web components and unit tests.",
         "links": [
+          { "path": "/playground", "title": "JSX playground" },
           { "path": "/essentials", "title": "JSX essentials" },
           { "path": "/context", "title": "'this' as context" },
           { "path": "/slots", "title": "Component slots" },
@@ -37,6 +38,7 @@
           { "path": "/micro-frontends", "title": "Micro frontends" },
           { "path": "/mandelbrot", "title": "Mandelbrot explorer" },
           { "path": "/raytracer", "title": "Live ray tracer" },
+          { "path": "/connect-four", "title": "Connect Four" },
           { "path": "/story", "title": "Streamed story" }
         ]
       },
