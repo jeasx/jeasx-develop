@@ -175,8 +175,17 @@ document.getElementById("run").addEventListener("click", run);
 
 // On small screens, the examples are in one long row: show the current one.
 const current = /** @type {HTMLElement} */ (document.querySelector(".pl-examples [aria-current]"));
-current.parentElement.scrollLeft =
-  current.offsetLeft - (current.parentElement.clientWidth - current.offsetWidth) / 2;
+const examples = current.parentElement;
+examples.scrollLeft = current.offsetLeft - (examples.clientWidth - current.offsetWidth) / 2;
+
+/** Marks the sides with hidden examples, where the stylesheet shows a fade and an arrow. */
+function hintScroll() {
+  const { scrollLeft, scrollWidth, clientWidth } = examples;
+  examples.parentElement.toggleAttribute("data-before", scrollLeft > 4);
+  examples.parentElement.toggleAttribute("data-after", scrollWidth - clientWidth - scrollLeft > 4);
+}
+examples.addEventListener("scroll", hintScroll, { passive: true });
+new ResizeObserver(hintScroll).observe(examples);
 
 // Browsers keep the text of the field on a reload, so it may differ from the one of the server.
 paint();

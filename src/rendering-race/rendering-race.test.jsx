@@ -25,8 +25,10 @@ test("waiting sends everything at once, streaming part by part", async () => {
   const [waited, streamed] = await Promise.all([race(waiting), race(streaming)]);
   const all = PARTS.map(({ id }) => id);
 
-  assert.deepEqual(partsIn(waited[0].chunk), all);
+  // Nothing until the slowest data is there, then all chunks right after each other.
+  assert.deepEqual(partsIn(waited.map(({ chunk }) => chunk).join("")), all);
   assert.ok(waited[0].time > 170);
+  assert.ok(waited.at(-1).time - waited[0].time < 50);
 
   assert.deepEqual(partsIn(streamed[0].chunk), ["frame"]);
   assert.ok(streamed[0].time < waited[0].time / 2);

@@ -6,13 +6,15 @@ import { LANES, PARTS } from "./lanes";
 import { DATA, NETWORK, toQuery } from "./settings";
 
 const SNIPPET = `
+async function Reviews({ reviews }) {
+  return <ul>{(await reviews).map(({ text }) => <li>{text}</li>)}</ul>;
+}
+
 // Wait: nothing is sent until the reviews are there.
-const reviews = await loadReviews();
-return <Page><Reviews reviews={reviews} /></Page>;
+return <Page><Reviews reviews={await loadReviews()} /></Page>;
 
 // Stream: the page is sent right away, the reviews follow.
-const reviews = loadReviews();
-return <Page>{reviews.then((reviews) => <Reviews reviews={reviews} />)}</Page>;
+return <Page><Reviews reviews={loadReviews()} /></Page>;
 `;
 
 /**
@@ -43,7 +45,7 @@ export default function () {
         load. <strong>Wait</strong> sends the page once everything is there. <strong>Stream</strong>{" "}
         sends what it has and adds the rest bit by bit. The <strong>single-page app</strong> (SPA)
         sends an empty page and leaves the work to the browser. For Jeasx, waiting and streaming
-        differ by little more than an <code>await</code>:
+        differ by a single <code>await</code>:
       </p>
       <CodeBlock language="jsx">{SNIPPET}</CodeBlock>
       <p>

@@ -13,6 +13,12 @@ for (const level of ["log", "info", "warn", "error"]) {
   };
 }
 
+// The policy in "../Sandbox.jsx" blocks all requests. Browsers only report "Failed to fetch" then,
+// which looks like a mistake in the code, so say what is going on.
+globalThis.fetch = async () => {
+  throw new Error("fetch is blocked in the playground. Use a timer to simulate slow data.");
+};
+
 addEventListener("message", async ({ data }) => {
   if (data.type === "ping") {
     postMessage({ type: "pong" });

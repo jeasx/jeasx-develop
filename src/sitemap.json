@@ -545,37 +545,37 @@
           {
             "path": "/react",
             "title": "React",
-            "icon": "hexagon",
+            "icon": "react",
             "description": "Hydrate React components as islands"
           },
           {
             "path": "/preact",
             "title": "Preact",
-            "icon": "layers",
+            "icon": "preact",
             "description": "Islands which share state with signals"
           },
           {
             "path": "/vue",
             "title": "Vue",
-            "icon": "mountain",
+            "icon": "vue",
             "description": "Hydrate Vue components as islands"
           },
           {
             "path": "/svelte",
             "title": "Svelte",
-            "icon": "flame",
+            "icon": "svelte",
             "description": "Hydrate compiled Svelte components"
           },
           {
             "path": "/lit",
             "title": "Lit",
-            "icon": "feather",
+            "icon": "lit",
             "description": "Web components on server-rendered pages"
           },
           {
             "path": "/alpine",
             "title": "Alpine.js",
-            "icon": "triangle",
+            "icon": "alpine",
             "description": "Add behavior right in your markup"
           },
           {
