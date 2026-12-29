@@ -289,13 +289,44 @@ main:has(> .home-hero:first-child) {
     gap: 0.5rem;
   }
 
+  /* A small icon next to the title, and the description below both. */
   .home-tile {
-    flex-direction: column;
-    gap: 0.6rem;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: start;
+    align-items: center;
+    gap: 0.4rem 0.45rem;
     padding: 0.7rem;
+  }
+
+  .home-tile div {
+    display: contents;
+  }
+
+  .home-tile strong {
+    font-size: 0.9rem;
+  }
+
+  .home-tile p {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+
+  .home-icon {
+    border-radius: 0.4rem;
+    padding: 0.3rem;
+    width: 1.6rem;
+    height: 1.6rem;
   }
 
   .home-number {
     font-size: 1.75rem;
+  }
+}
+
+/* Too narrow for two columns: long words of the titles would break. */
+@media (max-width: 359px) {
+  .home-grid {
+    grid-template-columns: 1fr;
   }
 }
