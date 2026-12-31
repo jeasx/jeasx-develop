@@ -6,7 +6,7 @@ import { parseRange, toWav } from "./wav";
 
 // Playing takes a moment. The written songs have only fifteen versions, so each is played just once.
 const written = cache({ ttl: Infinity });
-// There are thousands of the others with some megabytes each, so only the latest stay in memory.
+// There are thirty versions of the others with some megabytes each, so only the latest stay in memory.
 const composed = cache({ ttl: Infinity, max: 8 });
 
 /**

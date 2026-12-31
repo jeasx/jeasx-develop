@@ -325,6 +325,11 @@
   }
 }
 
+/* The form takes no space, so its button is placed on the stage. */
+.mu-new {
+  display: contents;
+}
+
 /* Above the play button, which covers the whole stage */
 .mu-next {
   display: inline-flex;
@@ -335,13 +340,13 @@
   gap: 0.5rem;
   z-index: 3;
   box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 0.4);
+  border: 0;
   border-radius: 999px;
   background: #fff;
   padding: 0.5rem 1rem;
   color: #1a1033;
   font-weight: 700;
   font-size: 0.95rem;
-  text-decoration: none;
 
   &:hover {
     background: #ffd9f0;

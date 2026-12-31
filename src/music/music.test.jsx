@@ -103,22 +103,25 @@ test("the page passes the changing tempo to the script", async () => {
 });
 
 test("the page shows a song which composes itself and leads to another one", async () => {
-  const { body } = await pages.inject("/music?song=lofi&seed=42&speed=calm");
-  assert.match(body, /src="\/music\/song\.wav\?song=lofi&amp;speed=calm&amp;seed=42"/);
-  assert.match(body, /No\. 42</);
-  assert.match(body, /<input type="hidden" name="seed" value="42"/);
+  const { body } = await pages.inject("/music?song=lofi&seed=7&speed=calm");
+  assert.match(body, /src="\/music\/song\.wav\?song=lofi&amp;speed=calm&amp;seed=7"/);
+  assert.match(body, /No\. 7</);
+  assert.match(body, /<input type="hidden" name="seed" value="7"/);
   assert.doesNotMatch(body, /<select[^>]*name="sound"/);
   assert.doesNotMatch(body, /NaN|undefined/);
-  // The rest is the same each time, only the link to the next song is random.
-  const next = /\?song=lofi&(?:amp;)?speed=calm&(?:amp;)?seed=(\d+)#player/g;
+  // The rest is the same each time, only the number of the next song is random.
+  const next = /<button class="mu-next" name="seed" value="(\d+)"/g;
   const [[, seed]] = [...body.matchAll(next)];
-  assert.ok(seed !== "42" && Number(seed) >= 1 && Number(seed) <= SEEDS);
-  const again = await pages.inject("/music?song=lofi&seed=42&speed=calm");
+  assert.ok(seed !== "7" && Number(seed) >= 1 && Number(seed) <= SEEDS);
+  const again = await pages.inject("/music?song=lofi&seed=7&speed=calm");
   assert.equal(again.body.replace(next, ""), body.replace(next, ""));
 
-  const file = await load("?song=lofi&seed=42&download");
-  assert.equal(file.headers["content-disposition"], 'attachment; filename="lofi-42.wav"');
-  assert.ok(!file.rawPayload.equals((await load("?song=lofi&seed=43")).rawPayload));
+  // Crawlers follow links, so there are none to other songs or files.
+  assert.doesNotMatch(body, /<a [^>]*href="[^"]*(seed=|song\.wav)/);
+
+  const file = await load("?song=lofi&seed=7&speed=calm&download=");
+  assert.equal(file.headers["content-disposition"], 'attachment; filename="lofi-7.wav"');
+  assert.ok(!file.rawPayload.equals((await load("?song=lofi&seed=8")).rawPayload));
 });
 
 for (const id of Object.keys(SONGS)) {

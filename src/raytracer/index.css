@@ -32,25 +32,31 @@ html {
   display: flex;
   align-items: center;
   gap: 0.25rem;
+  margin: 0;
   border: 1px solid var(--rt-line);
   border-radius: 999px;
   padding: 0.2rem;
 
-  & a,
+  & button,
   & span {
     border-radius: 999px;
     padding: 0.25rem 0.85rem;
     color: var(--color);
     font-size: 0.85rem;
     font-variant-numeric: tabular-nums;
-    text-decoration: none;
   }
 
-  & a:hover {
+  & button {
+    cursor: pointer;
+    border: 0;
+    background: none;
+  }
+
+  & button:hover {
     color: var(--heading);
   }
 
-  & a[aria-current] {
+  & button[aria-current] {
     background: linear-gradient(135deg, var(--primary), #6d5dfc);
     color: #fff;
   }

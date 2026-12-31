@@ -7,7 +7,7 @@ import NeonTide from "./NeonTide";
 export const SPEEDS = { calm: 0.75, normal: 1, lively: 1.25 };
 
 /** Number of songs which compose themselves. */
-export const SEEDS = 999;
+export const SEEDS = 10;
 
 /**
  * @typedef {{ label: string, tempo: number, sounds: import("./synth").Instrument[], Song: (props: { tempo: number, sound: import("./synth").Instrument, seed: number }) => JSX.Element }} Entry
@@ -60,7 +60,7 @@ export function readChoice(request) {
 
 /** @returns {number} */
 function readSeed(text) {
-  const seed = typeof text === "string" && /^\d{1,4}$/.test(text) ? Number(text) : 1;
+  const seed = typeof text === "string" && /^\d{1,2}$/.test(text) ? Number(text) : 1;
   return seed >= 1 && seed <= SEEDS ? seed : 1;
 }
 

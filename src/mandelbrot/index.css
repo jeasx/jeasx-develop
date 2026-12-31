@@ -76,24 +76,27 @@ html {
 .mb-renderer {
   display: flex;
   flex: none;
+  margin: 0;
   border: 1px solid var(--mb-line);
   border-radius: 999px;
   padding: 2px;
 
-  & a {
+  & button {
+    cursor: pointer;
+    border: 0;
     border-radius: 999px;
+    background: none;
     padding: 0.2rem 0.7rem;
     color: var(--color);
     font-size: 0.8rem;
     white-space: nowrap;
-    text-decoration: none;
   }
 
-  & a:hover {
+  & button:hover {
     color: var(--heading);
   }
 
-  & a[aria-current] {
+  & button[aria-current] {
     background: var(--mb-teal);
     color: #0b0d15;
   }
@@ -103,6 +106,10 @@ html {
   display: flex;
   flex: none;
   gap: 0.4rem;
+
+  & form {
+    margin: 0;
+  }
 }
 
 .mb-icon {
@@ -115,6 +122,8 @@ html {
   border: 1px solid var(--mb-line);
   border-radius: 50%;
   background: rgb(255 255 255 / 0.03);
+  cursor: pointer;
+  padding: 0;
   width: 2.25rem;
   height: 2.25rem;
   color: var(--color);

@@ -99,21 +99,21 @@ test("each song offers its own sounds", () => {
 const lofi = (seed) => readSong(choose({ song: "lofi", seed: String(seed) }).song);
 
 test("the same seed always gives the same song", async () => {
-  assert.deepEqual(await lofi(42), await lofi(42));
-  const songs = await Promise.all(Array.from({ length: 50 }, (_, index) => lofi(index + 1)));
-  assert.equal(new Set(songs.map((song) => JSON.stringify(song.tracks))).size, 50);
+  assert.deepEqual(await lofi(7), await lofi(7));
+  const songs = await Promise.all(Array.from({ length: SEEDS }, (_, index) => lofi(index + 1)));
+  assert.equal(new Set(songs.map((song) => JSON.stringify(song.tracks))).size, SEEDS);
 });
 
 test("unknown seeds get the first song", () => {
-  assert.equal(choose({ song: "lofi", seed: "999" }).params, "song=lofi&speed=normal&seed=999");
-  for (const seed of [undefined, "", "0", "1000", "-1", "1.5", "1e2", "99999", ["2", "3"]]) {
+  assert.equal(choose({ song: "lofi", seed: "10" }).params, "song=lofi&speed=normal&seed=10");
+  for (const seed of [undefined, "", "0", "11", "-1", "1.5", "1e2", "99999", ["2", "3"]]) {
     assert.equal(choose({ song: "lofi", seed }).params, "song=lofi&speed=normal&seed=1");
   }
   // The other songs have no seed.
   assert.equal(choose({ seed: "5" }).params, "song=canon&speed=normal&sound=strings");
 });
 
-test("every song of the 999 is complete", async () => {
+test("every song which composes itself is complete", async () => {
   for (let seed = 1; seed <= SEEDS; seed++) {
     const { title, tempos, beats, tracks } = await lofi(seed);
     const [[, tempo]] = tempos;

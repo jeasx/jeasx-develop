@@ -79,32 +79,34 @@ export default function ({ request }) {
               </a>
             ))}
           </nav>
-          <nav class="mb-renderer" aria-label="Rendered by">
-            <a href={toLink(view, false)} aria-current={workers ? undefined : "page"}>
+          {/* Forms instead of links: crawlers follow links, and each view takes time to compute. */}
+          <form method="get" class="mb-renderer" aria-label="Rendered by">
+            <Fields {...view} />
+            <button name="renderer" value="server" aria-current={workers ? undefined : "true"}>
               Server
-            </a>
-            <a href={toLink(view, true)} aria-current={workers ? "page" : undefined}>
+            </button>
+            <button name="renderer" value="browser" aria-current={workers ? "true" : undefined}>
               Web Workers
-            </a>
-          </nav>
+            </button>
+          </form>
           <div class="mb-actions">
-            <a
-              class="mb-icon"
-              href={link({ ...view, zoom: Math.max(1, view.zoom / 4) })}
-              title="Zoom out"
-              aria-label="Zoom out"
-            >
-              <Icon d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM21 21l-5-5M8 11h6" />
-            </a>
-            <a
-              class="mb-icon"
-              href={`svg${toLink(view, false)}`}
-              target="_blank"
-              title="Open SVG in new tab"
-              aria-label="Open SVG in new tab"
-            >
-              <Icon d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
-            </a>
+            <form method="get">
+              <Fields
+                x={view.x}
+                y={view.y}
+                zoom={Math.max(1, view.zoom / 4)}
+                renderer={workers ? "browser" : undefined}
+              />
+              <button class="mb-icon" title="Zoom out" aria-label="Zoom out">
+                <Icon d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM21 21l-5-5M8 11h6" />
+              </button>
+            </form>
+            <form method="get" action="/mandelbrot/svg" target="_blank">
+              <Fields {...view} />
+              <button class="mb-icon" title="Open SVG in new tab" aria-label="Open SVG in new tab">
+                <Icon d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+              </button>
+            </form>
           </div>
         </header>
 
@@ -260,6 +262,14 @@ function Icon({ d }) {
     <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
       <path d={d} />
     </svg>
+  );
+}
+
+/** Hidden fields of a form, which end up in the query of the URL. */
+function Fields({ x, y, zoom, renderer = undefined }) {
+  return Object.entries({ x, y, zoom, renderer }).map(
+    ([name, value]) =>
+      value !== undefined && <input type="hidden" name={name} value={String(value)} />,
   );
 }
 

@@ -13,11 +13,12 @@ import { html } from "jsx-async-runtime";
  * So the height is reserved and the position applied on every frame until the page is loaded,
  * unless the visitor starts scrolling.
  *
- * Without JavaScript, the page opens at the top. A link can name an anchor like "?page=2#list"
- * for this case: the script removes it, so the browser doesn't scroll there.
+ * Without JavaScript, the page opens at the top. A link or the action of a form can name an
+ * anchor like "?page=2#list" for this case: the script removes it, so the browser doesn't
+ * scroll there.
  *
  * @param {{ within: string }} props Selector of the element with the links and forms. All of its
- *   links have to lead to the same page, except for those which open in a new tab.
+ *   links and forms have to lead to the same page, except for those which open in a new tab.
  */
 export default function KeepScroll({ within }) {
   return html(/*js*/ `<script>
@@ -32,7 +33,15 @@ export default function KeepScroll({ within }) {
       // Storage can be blocked, e.g. in private windows: then the page opens at the top.
     }
   };
-  element.addEventListener("submit", save);
+  element.addEventListener("submit", (event) => {
+    const form = event.target;
+    if (form.getAttribute("target") !== "_blank") {
+      if (form.hasAttribute("action")) {
+        form.setAttribute("action", form.getAttribute("action").split("#")[0]);
+      }
+      save();
+    }
+  });
   element.addEventListener("click", (event) => {
     const link = event.target.closest("a[href]");
     const newTab = event.metaKey || event.ctrlKey || event.shiftKey || link?.target === "_blank";

@@ -20,11 +20,7 @@ export default function ({ request }) {
   const view = parseView(query);
   // "browser" traces the image in Web Workers instead of on the server.
   const workers = query.renderer === "browser";
-  const link = (change) => {
-    const { angle, samples, browser } = { ...view, browser: workers, ...change };
-    // Without JavaScript, the anchor brings the reloaded page back to the image (see KeepScroll).
-    return `?angle=${angle}&samples=${samples}${browser ? "&renderer=browser" : ""}#studio`;
-  };
+  const renderer = workers ? "browser" : undefined;
   const start = Date.now();
 
   return (
@@ -62,33 +58,45 @@ export default function ({ request }) {
 
       <section class="rt-studio" id="studio" aria-label="Ray tracer">
         <header class="rt-bar">
-          <nav class="rt-pills" aria-label="Camera">
-            <a href={link({ angle: view.angle - 30 })} title="Orbit left" aria-label="Orbit left">
+          {/* Forms instead of links: crawlers follow links, and each view takes seconds to trace. */}
+          <ViewForm label="Camera" samples={view.samples} renderer={renderer}>
+            <button
+              name="angle"
+              value={(view.angle + 330) % 360}
+              title="Orbit left"
+              aria-label="Orbit left"
+            >
               <Icon d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5" />
-            </a>
+            </button>
             <span>{view.angle}°</span>
-            <a href={link({ angle: view.angle + 30 })} title="Orbit right" aria-label="Orbit right">
+            <button
+              name="angle"
+              value={(view.angle + 30) % 360}
+              title="Orbit right"
+              aria-label="Orbit right"
+            >
               <Icon d="M21 12a9 9 0 1 1-9-9 9.75 9.75 0 0 1 6.74 2.74L21 8M21 3v5h-5" />
-            </a>
-          </nav>
-          <nav class="rt-pills" aria-label="Quality">
+            </button>
+          </ViewForm>
+          <ViewForm label="Quality" angle={view.angle} renderer={renderer}>
             {QUALITY.map(({ samples, name }) => (
-              <a
-                href={link({ samples })}
-                aria-current={view.samples === samples ? "page" : undefined}
+              <button
+                name="samples"
+                value={samples}
+                aria-current={view.samples === samples ? "true" : undefined}
               >
                 {name}
-              </a>
+              </button>
             ))}
-          </nav>
-          <nav class="rt-pills" aria-label="Rendered by">
-            <a href={link({ browser: false })} aria-current={workers ? undefined : "page"}>
+          </ViewForm>
+          <ViewForm label="Rendered by" angle={view.angle} samples={view.samples}>
+            <button name="renderer" value="server" aria-current={workers ? undefined : "true"}>
               Server
-            </a>
-            <a href={link({ browser: true })} aria-current={workers ? "page" : undefined}>
+            </button>
+            <button name="renderer" value="browser" aria-current={workers ? "true" : undefined}>
               Web Workers
-            </a>
-          </nav>
+            </button>
+          </ViewForm>
         </header>
         <KeepScroll within=".rt-bar" />
 
@@ -142,6 +150,26 @@ export default function ({ request }) {
         </dl>
       </section>
     </Layout>
+  );
+}
+
+/** A form whose buttons change one part of the view, the hidden fields keep the others. */
+function ViewForm({
+  label,
+  angle = undefined,
+  samples = undefined,
+  renderer = undefined,
+  children,
+}) {
+  return (
+    // Without JavaScript, the anchor brings the reloaded page back to the image (see KeepScroll).
+    <form method="get" action="/raytracer#studio" class="rt-pills" aria-label={label}>
+      {Object.entries({ angle, samples, renderer }).map(
+        ([name, value]) =>
+          value !== undefined && <input type="hidden" name={name} value={String(value)} />,
+      )}
+      {children}
+    </form>
   );
 }
 

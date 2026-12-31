@@ -221,16 +221,17 @@ export default async function ({ request }) {
             </svg>
           </button>
           {seed && (
-            <a
-              class="mu-next"
-              href={`?${new URLSearchParams({ song: id, speed, seed: String(anotherSeed(seed)) })}#player`}
-              rel="nofollow"
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M3 7h3.5c5 0 6 10 11 10H21M3 17h3.5c1.6 0 2.8-1 3.7-2.4M13.8 9.4C14.7 8 15.9 7 17.5 7H21M18 4l3 3-3 3M18 14l3 3-3 3" />
-              </svg>
-              New song
-            </a>
+            // No link on purpose: crawlers would follow it from song to song, even with "nofollow".
+            <form method="get" action="/music#player" class="mu-new">
+              <input type="hidden" name="song" value={id} />
+              <input type="hidden" name="speed" value={speed} />
+              <button class="mu-next" name="seed" value={anotherSeed(seed)}>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 7h3.5c5 0 6 10 11 10H21M3 17h3.5c1.6 0 2.8-1 3.7-2.4M13.8 9.4C14.7 8 15.9 7 17.5 7H21M18 4l3 3-3 3M18 14l3 3-3 3" />
+                </svg>
+                New song
+              </button>
+            </form>
           )}
         </div>
         <PianoRoll score={score} />
@@ -250,9 +251,10 @@ export default async function ({ request }) {
           {seed && <input type="hidden" name="seed" value={seed} />}
           <Choice name="speed" label="Tempo" options={Object.keys(SPEEDS)} selected={speed} />
           <button type="submit">Change</button>
-          <a class="btn secondary" href={`${src}&download`}>
+          {/* Also no link, as each file has some megabytes. */}
+          <button class="btn secondary" formaction="/music/song.wav" name="download" value="">
             Download
-          </a>
+          </button>
         </form>
       </section>
 
