@@ -145,12 +145,6 @@
             "description": "Watch the server render a scene tile by tile"
           },
           {
-            "path": "/connect-four",
-            "title": "Connect Four",
-            "icon": "circle-dot",
-            "description": "Play the server without client-side JavaScript"
-          },
-          {
             "path": "/story",
             "title": "Streamed story",
             "icon": "book-open",
